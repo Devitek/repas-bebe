@@ -5,6 +5,11 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de release à construire et publier (ex. v1.0.0)'
+        type: string
+        required: false
   # Appelé par release-please.yml avec le tag de release (ex. v1.0.0) :
   # ne dépend ni du message de commit ni de la méthode de merge.
   workflow_call:
