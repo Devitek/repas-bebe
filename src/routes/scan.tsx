@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { scanBarcode, registerBarcode, listProducts, updateProduct } from '../server/products'
 import type { ScanResult } from '../server/products'
 import type { Category } from '../db/schema'
-import { suggestFromName } from '../lib/suggest'
+import { suggestFromName, suggestUnits } from '../lib/suggest'
 
 export const Route = createFileRoute('/scan')({
   loader: async () => ({ products: await listProducts() }),
@@ -29,12 +29,21 @@ function ScanPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [manualCode, setManualCode] = useState('')
   const [scanning, setScanning] = useState(false)
-  const scannerRef = useRef<{ stop: () => Promise<void> } | null>(null)
+  const [paused, setPaused] = useState(false)
+  const scannerRef = useRef<{
+    stop: () => Promise<void>
+    pause: () => void
+    resume: () => void
+  } | null>(null)
   const busyRef = useRef(false)
 
   const handleCode = async (code: string) => {
     if (busyRef.current) return
     busyRef.current = true
+    // Pause immédiate : la caméra décode plusieurs frames par seconde,
+    // sans ça un pot connu part en rafale (+1, +1, +1…).
+    scannerRef.current?.pause()
+    setPaused(true)
     try {
       const res = await scanBarcode({ data: { code } })
       setResult(res)
@@ -44,12 +53,20 @@ function ScanPage() {
         setMessage(null)
         await stopScanner()
       }
+    } catch {
+      // en cas d'erreur réseau, on laisse reprendre le scan
+      scannerRef.current?.resume()
+      setPaused(false)
     } finally {
-      // petit délai anti-double-scan
-      setTimeout(() => {
-        busyRef.current = false
-      }, 2000)
+      busyRef.current = false
     }
+  }
+
+  const scanNext = () => {
+    setMessage(null)
+    setResult(null)
+    scannerRef.current?.resume()
+    setPaused(false)
   }
 
   const startScanner = async () => {
@@ -71,6 +88,16 @@ function ScanPage() {
           scanner.clear()
         } catch {}
       },
+      pause: () => {
+        try {
+          scanner.pause(true)
+        } catch {}
+      },
+      resume: () => {
+        try {
+          scanner.resume()
+        } catch {}
+      },
     }
     await scanner.start(
       { facingMode: 'environment' },
@@ -84,6 +111,7 @@ function ScanPage() {
     await scannerRef.current?.stop()
     scannerRef.current = null
     setScanning(false)
+    setPaused(false)
   }
 
   useEffect(() => {
@@ -102,9 +130,12 @@ function ScanPage() {
           {!scanning ? (
             <button onClick={startScanner}>📷 Démarrer la caméra</button>
           ) : (
-            <button className="secondary" onClick={stopScanner}>
-              ⏹ Arrêter
-            </button>
+            <>
+              {paused && <button onClick={scanNext}>📷 Scanner le pot suivant</button>}
+              <button className="secondary" onClick={stopScanner}>
+                ⏹ Arrêter
+              </button>
+            </>
           )}
         </div>
         <form
@@ -218,12 +249,13 @@ function NewBarcodeForm({
   onDone: (msg: string) => void
 }) {
   const guess = suggestFromName(result.suggestion?.name)
+  const guessedUnits = suggestUnits(result.suggestion?.quantity)
   const [mode, setMode] = useState<'new' | 'existing'>('new')
   const [name, setName] = useState(result.suggestion?.name ?? '')
   const [brand, setBrand] = useState(result.suggestion?.brand ?? '')
   const [category, setCategory] = useState<Category>(guess.category)
   const [slot, setSlot] = useState<'midi' | 'soir'>(guess.slot)
-  const [units, setUnits] = useState(1)
+  const [units, setUnits] = useState(guessedUnits)
   const [existingId, setExistingId] = useState<number | ''>('')
   const [busy, setBusy] = useState(false)
 
@@ -265,6 +297,12 @@ function NewBarcodeForm({
       )}
       {!result.suggestion && (
         <p className="muted">Produit introuvable sur Open Food Facts — saisie manuelle.</p>
+      )}
+      {result.suggestion && !result.suggestion.name && (
+        <p className="muted">
+          ⚠️ Open Food Facts connaît ce code mais sans nom de produit — saisis le nom depuis
+          l'étiquette.
+        </p>
       )}
 
       <label>Ce code correspond à…</label>
@@ -325,12 +363,31 @@ function NewBarcodeForm({
       )}
 
       <label>Nombre de pots dans ce code-barres (pack)</label>
-      <input
-        type="number"
-        min={1}
-        value={units}
-        onChange={(e) => setUnits(Math.max(1, Number(e.target.value)))}
-      />
+      <div className="row stepper">
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => setUnits((u) => Math.max(1, u - 1))}
+          disabled={units <= 1}
+          aria-label="Moins"
+        >
+          −
+        </button>
+        <span className="stepper-value">{units}</span>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => setUnits((u) => Math.min(12, u + 1))}
+          aria-label="Plus"
+        >
+          +
+        </button>
+        {guessedUnits > 1 && (
+          <span className="muted">
+            pack de {guessedUnits} détecté ({result.suggestion?.quantity})
+          </span>
+        )}
+      </div>
 
       <div style={{ marginTop: '1rem' }}>
         <button

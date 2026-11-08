@@ -24,6 +24,22 @@ function normalize(s: string): string {
     .replace(/œ/g, 'oe')
 }
 
+// Devine le nombre de pots dans le pack depuis la quantité OFF
+// (ex. « 2 x 200 g », « 2x200g », « 200 g x 2 »).
+export function suggestUnits(quantity: string | null | undefined): number {
+  if (!quantity) return 1
+  const q = quantity.toLowerCase()
+  const leading = q.match(/^\s*(\d{1,2})\s*[x×*]/)
+  if (leading) return clampUnits(Number(leading[1]))
+  const trailing = q.match(/[x×*]\s*(\d{1,2})\s*$/)
+  if (trailing) return clampUnits(Number(trailing[1]))
+  return 1
+}
+
+function clampUnits(n: number): number {
+  return Number.isFinite(n) && n >= 1 && n <= 12 ? n : 1
+}
+
 // Devine catégorie et créneau à partir du nom du produit (Open Food Facts).
 // Les pots du soir sont toujours végé.
 export function suggestFromName(name: string | null | undefined): Suggestion {
