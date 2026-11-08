@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/CaporalDead/repas-bebe/compare/v1.0.0...v1.1.0) (2026-11-08)
+
+
+### Features
+
+* **scan:** correction du créneau/catégorie directement après le scan d'un pot connu ([5582116](https://github.com/CaporalDead/repas-bebe/commit/5582116b171f48bf70965510445113290e00abde))
+* **scan:** packs auto-détectés, stepper d'unités, anti-rafale et nom manquant ([6daa144](https://github.com/CaporalDead/repas-bebe/commit/6daa1444f67a16355e1ac06dbf952effb6f463bd))
+
 ## 1.0.0 (2026-11-08)
 
 
