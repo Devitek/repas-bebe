@@ -1,6 +1,8 @@
 import type { Product, Category } from '../db/schema'
+import { nameSimilarity } from '../lib/match'
 
 export type Group = 'vege' | 'viande' | 'poisson' | 'autre'
+export type Rng = () => number
 
 export function groupOf(cat: Category): Group {
   if (cat === 'vege') return 'vege'
@@ -9,11 +11,19 @@ export function groupOf(cat: Category): Group {
   return 'viande'
 }
 
+function isoLocal(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 export function mondayOf(d: Date): string {
   const date = new Date(d)
   const day = (date.getDay() + 6) % 7 // 0 = lundi
   date.setDate(date.getDate() - day)
-  return date.toISOString().slice(0, 10)
+  // Date locale (toISOString décalerait d'un jour autour de minuit)
+  return isoLocal(date)
 }
 
 export function addDays(iso: string, n: number): string {
@@ -22,111 +32,285 @@ export function addDays(iso: string, n: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-// Rotation cible du midi sur 7 jours : ~3 viandes, 2 poissons, 2 végé,
-// sans deux jours consécutifs du même groupe, et en variant les viandes.
+// Générateur pseudo-aléatoire reproductible (tests).
+export function seededRng(seed: number): Rng {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// Seuil à partir duquel deux plats sont jugés « proches »
+// (ex. « pâtes façon bolognaise » bœuf vs « pâtes bolognaises » végé : 0,67).
+export const SIMILAR = 0.5
+
+export function similarity(a: Product | null | undefined, b: Product | null | undefined): number {
+  if (!a || !b) return 0
+  if (a.id === b.id) return 1
+  return nameSimilarity(a.name, b.name)
+}
+
+function groupClash(p: Product, q: Product | null | undefined): boolean {
+  if (!q) return false
+  const g = groupOf(p.category)
+  const h = groupOf(q.category)
+  if (g !== h) return false
+  // Deux viandes de suite : seulement si c'est la même viande
+  return g !== 'viande' || p.category === q.category
+}
+
+// Choisit le meilleur candidat en relâchant progressivement les contraintes.
+function pickBest(
+  pool: Product[],
+  passes: ((p: Product) => boolean)[],
+  score: (p: Product) => number,
+): Product | null {
+  for (const allowed of passes) {
+    let best: Product | null = null
+    let bestScore = -Infinity
+    for (const p of pool) {
+      if (!allowed(p)) continue
+      const s = score(p)
+      if (s > bestScore) {
+        best = p
+        bestScore = s
+      }
+    }
+    if (best) return best
+  }
+  return null
+}
+
+// Midi : rotation cible ~3 viandes, 2 poissons, 2 végé. On évite :
+//  - deux jours de suite du même groupe (ou la même viande),
+//  - deux plats proches de suite (bolognaise bœuf puis bolognaise végé),
+//  - de répéter le même pot dans la semaine.
+// Une part d'aléatoire fait que « Régénérer » propose un autre menu.
 export function generateLunchPlan(
   available: Product[],
   sharedStock?: Map<number, number>,
+  rng: Rng = Math.random,
 ): (Product | null)[] {
   const stock = sharedStock ?? new Map<number, number>(available.map((p) => [p.id, p.stock]))
   const quotas: Record<Group, number> = { viande: 3, poisson: 2, vege: 2, autre: 0 }
+  const used = new Map<number, number>()
+  const maxStock = Math.max(1, ...available.map((p) => p.stock))
   const plan: (Product | null)[] = []
-  let prevGroup: Group | null = null
-  let prevCategory: Category | null = null
-
-  const hasStock = (p: Product) => (stock.get(p.id) ?? 0) > 0
 
   for (let day = 0; day < 7; day++) {
-    // Groupes candidats triés par quota restant décroissant
-    const groups = (Object.keys(quotas) as Group[])
-      .filter((g) => available.some((p) => groupOf(p.category) === g && hasStock(p)))
-      .sort((a, b) => quotas[b] - quotas[a])
+    const prev = plan[day - 1] ?? null
+    const pool = available.filter((p) => (stock.get(p.id) ?? 0) > 0)
+    const notSimilar = (p: Product) => similarity(p, prev) < SIMILAR
+    const varied = (p: Product) => !groupClash(p, prev)
 
-    let picked: Product | null = null
-    for (const allowSameGroup of [false, true]) {
-      for (const g of groups) {
-        if (!allowSameGroup && g === prevGroup && g !== 'viande') continue
-        let candidates = available.filter((p) => groupOf(p.category) === g && hasStock(p))
-        if (g === 'viande') {
-          // Varier le type de viande : éviter la même viande que la veille
-          const varied = candidates.filter((p) => p.category !== prevCategory)
-          if (varied.length > 0) candidates = varied
-          else if (!allowSameGroup && prevGroup === 'viande') continue
-        }
-        if (candidates.length === 0) continue
-        // Prendre le produit avec le plus de stock pour écouler en priorité
-        candidates.sort((a, b) => (stock.get(b.id) ?? 0) - (stock.get(a.id) ?? 0))
-        picked = candidates[0]
-        break
-      }
-      if (picked) break
-    }
+    const picked = pickBest(
+      pool,
+      [(p) => varied(p) && notSimilar(p), notSimilar, varied, () => true],
+      (p) =>
+        quotas[groupOf(p.category)] * 1.5 -
+        (used.get(p.id) ?? 0) * 2.5 -
+        similarity(p, prev) * 4 +
+        ((stock.get(p.id) ?? 0) / maxStock) * 0.5 +
+        rng() * 2,
+    )
 
     if (picked) {
       stock.set(picked.id, (stock.get(picked.id) ?? 0) - 1)
+      used.set(picked.id, (used.get(picked.id) ?? 0) + 1)
       const g = groupOf(picked.category)
       if (quotas[g] > 0) quotas[g]--
-      prevGroup = g
-      prevCategory = picked.category
-    } else {
-      prevGroup = null
-      prevCategory = null
     }
     plan.push(picked)
   }
   return plan
 }
 
-// Soir : rotation simple en évitant le même pot deux soirs de suite
 export type DinnerPick = { product: Product | null; fallback: boolean }
 
+// Soir : pots « spécial soir » en évitant le même pot / un plat proche la
+// veille au soir ou le midi du même jour. S'il n'y en a plus, pot végé du
+// midi (avec avertissement).
 export function generateDinnerPlan(
   available: Product[],
   sharedStock?: Map<number, number>,
   fallbackVege: Product[] = [],
+  rng: Rng = Math.random,
+  lunch: (Product | null)[] = [],
 ): DinnerPick[] {
   const stock =
     sharedStock ??
     new Map<number, number>([...available, ...fallbackVege].map((p) => [p.id, p.stock]))
+  const used = new Map<number, number>()
+  for (const p of lunch) if (p) used.set(p.id, (used.get(p.id) ?? 0) + 1)
+  const maxStock = Math.max(1, ...[...available, ...fallbackVege].map((p) => p.stock))
   const plan: DinnerPick[] = []
-  let prevId: number | null = null
-
-  const pickFrom = (pool: Product[]): Product | null => {
-    let candidates = pool.filter((p) => (stock.get(p.id) ?? 0) > 0)
-    const varied = candidates.filter((p) => p.id !== prevId)
-    if (varied.length > 0) candidates = varied
-    candidates.sort((a, b) => (stock.get(b.id) ?? 0) - (stock.get(a.id) ?? 0))
-    return candidates[0] ?? null
-  }
 
   for (let day = 0; day < 7; day++) {
-    let picked = pickFrom(available)
+    const prev = plan[day - 1]?.product ?? null
+    const lunchToday = lunch[day] ?? null
+    const pick = (pool: Product[]) =>
+      pickBest(
+        pool.filter((p) => (stock.get(p.id) ?? 0) > 0),
+        [
+          (p) => p.id !== prev?.id && similarity(p, prev) < SIMILAR && similarity(p, lunchToday) < SIMILAR,
+          (p) => p.id !== prev?.id,
+          () => true,
+        ],
+        (p) =>
+          -(used.get(p.id) ?? 0) * 2.5 -
+          similarity(p, prev) * 3 -
+          similarity(p, lunchToday) * 2 +
+          ((stock.get(p.id) ?? 0) / maxStock) * 0.5 +
+          rng() * 2,
+      )
+
+    let picked = pick(available)
     let fallback = false
     if (!picked && fallbackVege.length > 0) {
-      // Plus de pots "soir" : on se rabat sur un pot végé du midi (avec avertissement)
-      picked = pickFrom(fallbackVege)
+      picked = pick(fallbackVege)
       fallback = picked !== null
     }
     if (picked) {
       stock.set(picked.id, (stock.get(picked.id) ?? 0) - 1)
-      prevId = picked.id
-    } else {
-      prevId = null
+      used.set(picked.id, (used.get(picked.id) ?? 0) + 1)
     }
     plan.push({ product: picked, fallback })
   }
   return plan
 }
 
-// Plan complet de la semaine avec stock partagé entre midi et soir :
+// Un essai : plan glouton (jour par jour) avec stock partagé midi/soir —
 // le fallback végé du soir ne pioche pas dans les pots déjà prévus le midi.
-export function generateWeekPlan(midi: Product[], soir: Product[]) {
+function greedyWeekPlan(midi: Product[], soir: Product[], baseRng: Rng) {
+  // Intensité de l'aléatoire variable d'un essai à l'autre : certains essais
+  // suivent les préférences (quotas, stock), d'autres explorent davantage.
+  const temperature = 1 + baseRng() * 4
+  const rng: Rng = () => baseRng() * temperature
   const stock = new Map<number, number>([...midi, ...soir].map((p) => [p.id, p.stock]))
-  const lunch = generateLunchPlan(midi, stock)
+  const lunch = generateLunchPlan(midi, stock, rng)
   const dinner = generateDinnerPlan(
     soir,
     stock,
     midi.filter((p) => p.category === 'vege'),
+    rng,
+    lunch,
   )
   return { lunch, dinner }
+}
+
+// Coût global d'une semaine (plus bas = mieux).
+export function planCost(lunch: (Product | null)[], dinner: DinnerPick[]): number {
+  let cost = 0
+  const counts = new Map<number, number>()
+  const groups: Record<Group, number> = { viande: 0, poisson: 0, vege: 0, autre: 0 }
+  lunch.forEach((p, d) => {
+    if (!p) return void (cost += 100)
+    counts.set(p.id, (counts.get(p.id) ?? 0) + 1)
+    groups[groupOf(p.category)]++
+    const prev = lunch[d - 1]
+    if (prev) {
+      if (similarity(p, prev) >= SIMILAR) cost += 10 // bolognaise puis bolognaise
+      if (groupClash(p, prev)) cost += 6 // végé puis végé, bœuf puis bœuf
+    }
+  })
+  cost += Math.abs(groups.viande - 3) + Math.abs(groups.poisson - 2) + Math.abs(groups.vege - 2)
+  dinner.forEach(({ product: p, fallback }, d) => {
+    if (!p) return void (cost += 100)
+    counts.set(p.id, (counts.get(p.id) ?? 0) + 1)
+    if (fallback) cost += 5
+    const prev = dinner[d - 1]?.product
+    if (prev?.id === p.id) cost += 10
+    else if (similarity(p, prev) >= SIMILAR) cost += 4
+    if (similarity(p, lunch[d]) >= SIMILAR) cost += 3
+  })
+  for (const c of counts.values()) cost += (c - 1) * 2 // même pot plusieurs fois
+  return cost
+}
+
+// Plan de la semaine : on génère de nombreux essais (aléatoires) et on tire
+// au sort parmi les meilleurs. Évite les impasses du glouton (ex. le poulet
+// épuisé en début de semaine, il ne reste que des bolognaises à enchaîner)
+// tout en gardant de la variété d'une régénération à l'autre.
+export function generateWeekPlan(
+  midi: Product[],
+  soir: Product[],
+  rng: Rng = Math.random,
+  attempts = 300,
+) {
+  const tries = Array.from({ length: attempts }, () => {
+    const plan = greedyWeekPlan(midi, soir, rng)
+    return { plan, cost: planCost(plan.lunch, plan.dinner) }
+  })
+  const best = Math.min(...tries.map((t) => t.cost))
+  const top = tries.filter((t) => t.cost <= best + 1)
+  return top[Math.floor(rng() * top.length)].plan
+}
+
+// ---------- Remplacement d'un pot dans un menu existant ----------
+
+export type Alternative = {
+  product: Product
+  available: number
+  fallback: boolean
+  notes: string[]
+  score: number
+}
+
+// Classe les pots qui peuvent remplacer celui d'un créneau donné, en tenant
+// compte des jours voisins et du reste du menu. Le premier est la suggestion.
+export function rankAlternatives(opts: {
+  slot: 'midi' | 'soir'
+  dayIndex: number
+  plan: { midi: (Product | null)[]; soir: (Product | null)[] }
+  candidates: { product: Product; available: number }[]
+  currentId: number | null
+}): Alternative[] {
+  const { slot, dayIndex, plan, currentId } = opts
+  const line = plan[slot]
+  const prev = line[dayIndex - 1] ?? null
+  const next = line[dayIndex + 1] ?? null
+  const otherSlot = plan[slot === 'midi' ? 'soir' : 'midi'][dayIndex] ?? null
+  const usedElsewhere = new Map<number, number>()
+  ;[...plan.midi, ...plan.soir].forEach((p, i) => {
+    const isSelf = i === (slot === 'midi' ? dayIndex : 7 + dayIndex)
+    if (p && !isSelf) usedElsewhere.set(p.id, (usedElsewhere.get(p.id) ?? 0) + 1)
+  })
+  const maxAvail = Math.max(1, ...opts.candidates.map((c) => c.available))
+
+  return opts.candidates
+    .filter((c) => c.available > 0 && c.product.id !== currentId)
+    .filter((c) => (slot === 'midi' ? c.product.slot === 'midi' : c.product.slot === 'soir' || c.product.category === 'vege'))
+    .map(({ product: p, available }) => {
+      const fallback = slot === 'soir' && p.slot === 'midi'
+      const notes: string[] = []
+      let score = (available / maxAvail) * 0.3
+      const sPrev = similarity(p, prev)
+      const sNext = similarity(p, next)
+      const sOther = similarity(p, otherSlot)
+      if (sPrev >= SIMILAR) notes.push('proche de la veille')
+      if (sNext >= SIMILAR) notes.push('proche du lendemain')
+      if (sOther >= SIMILAR) notes.push(slot === 'midi' ? 'proche du soir' : 'proche du midi')
+      score -= (sPrev + sNext) * 3 + sOther * 1.5
+      if (slot === 'midi') {
+        if (groupClash(p, prev) || groupClash(p, next)) {
+          notes.push('même type que la veille ou le lendemain')
+          score -= 2
+        }
+      }
+      const used = usedElsewhere.get(p.id) ?? 0
+      if (used > 0) {
+        notes.push(`déjà ${used}× cette semaine`)
+        score -= used * 2
+      }
+      if (fallback) {
+        notes.push('pot du midi')
+        score -= 3
+      }
+      return { product: p, available, fallback, notes, score }
+    })
+    .sort((a, b) => b.score - a.score)
 }
