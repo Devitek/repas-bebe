@@ -13,7 +13,9 @@ Petite app web auto-hébergée pour gérer le stock de petits pots et générer 
 - **🍽️ Menu** : génération d'un menu hebdo (lundi → dimanche), un pot midi + un pot soir.
   - Midi : rotation équilibrée (~3 viandes variées, 2 poissons, 2 végé), jamais deux jours consécutifs du même groupe, en fonction du stock réel.
   - Soir : uniquement les pots « spécial soir », en alternant les produits.
-  - **Valider** le menu décompte le stock.
+  - Jamais deux plats proches de suite (ex. bolognaise bœuf puis bolognaise végé), pots variés dans la semaine ; **Régénérer** tire un nouveau menu parmi les meilleurs.
+  - **Remplacer un pot** : toucher un repas affiche les remplaçants classés (raisons : « proche de la veille », « déjà 2× cette semaine »…).
+  - **Valider** le menu décompte le stock (un remplacement après validation corrige le stock).
 - **📦 Stock** : vue d'ensemble, ajustement manuel (+/−), suppression.
 
 ## Installation (homelab, Node direct)
