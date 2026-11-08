@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0 (2026-11-08)
+
+
+### Features
+
+* **health:** endpoints /api/health (liveness) et /api/ready (readiness, SELECT 1) ([4077168](https://github.com/CaporalDead/repas-bebe/commit/4077168b786991455072469dd46190e992332655)), closes [#4](https://github.com/CaporalDead/repas-bebe/issues/4)
+* **menu:** fallback végétarien du midi pour le soir avec avertissement ([474de05](https://github.com/CaporalDead/repas-bebe/commit/474de05f3292276ff01de0f9cb4c3e6fb8c0d423))
+* **migrations:** migrations versionnées embarquées + script migrate.mjs ([597b9d0](https://github.com/CaporalDead/repas-bebe/commit/597b9d093d0278eeb7775263b79f4e886dd1f8cb)), closes [#1](https://github.com/CaporalDead/repas-bebe/issues/1)
+* **scan:** détection auto catégorie/créneau depuis le nom du produit ([bde8254](https://github.com/CaporalDead/repas-bebe/commit/bde825421e698170fda3f95b025307ae42da80bb))
