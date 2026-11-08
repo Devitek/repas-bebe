@@ -31,6 +31,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Read package version
+        id: pkg
+        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+
+      # Les tags v* créés par release-please (GITHUB_TOKEN) ne déclenchent pas
+      # ce workflow : on tague donc aussi X.Y.Z depuis package.json quand le
+      # commit sur main est le commit de release.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v5
@@ -42,6 +49,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(main): release') }}
+            type=raw,value=v${{ steps.pkg.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(main): release') }}
 
       - name: Build and push
         uses: docker/build-push-action@v6

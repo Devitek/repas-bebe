@@ -52,8 +52,24 @@ docker run -d --name repas-bebe \
   ghcr.io/caporaldead/repas-bebe:latest
 ```
 
-> Le schéma DB doit être appliqué une fois : `pnpm db:push` (ou depuis le repo,
-> `DATABASE_URL=... pnpm exec drizzle-kit push`).
+**Migrations** : les migrations versionnées (`drizzle/`) sont embarquées dans
+l'image. À exécuter avant le démarrage (init container K8s, même image) :
+
+```bash
+docker run --rm -e DATABASE_URL=... ghcr.io/caporaldead/repas-bebe:latest migrate.mjs
+```
+
+(l'`ENTRYPOINT` est `node` : les `args` remplacent la commande srvx)
+Idempotent, exit ≠ 0 en cas d'échec. En dev : `pnpm db:push` reste possible.
+
+**Sondes Kubernetes** :
+- `GET /api/health` → 200 dès que le process sert (liveness, sans dépendance)
+- `GET /api/ready` → `SELECT 1` sur la base, 503 si injoignable (readiness)
+
+L'image tourne en non-root (`USER 1000:1000`, compatible `runAsNonRoot`).
+
+**Releases** : release-please (Conventional Commits) ouvre une PR de release ;
+à la fusion, l'image est aussi publiée en `X.Y.Z` / `vX.Y.Z`.
 
 Build local : `docker build -t repas-bebe .`
 
