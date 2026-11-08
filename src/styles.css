@@ -1,0 +1,133 @@
+:root {
+  --bg: #faf7f2;
+  --card: #ffffff;
+  --text: #3a3330;
+  --accent: #e8927c;
+  --accent-dark: #d4765e;
+  --green: #7cb342;
+  --muted: #9b918c;
+  --border: #eee5dc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+nav.topnav {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+nav.topnav a {
+  text-decoration: none;
+  color: var(--text);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+nav.topnav a.active {
+  background: var(--accent);
+  color: white;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-dark); }
+button:disabled { background: var(--muted); cursor: not-allowed; }
+button.secondary {
+  background: transparent;
+  color: var(--accent-dark);
+  border: 1px solid var(--accent);
+}
+button.small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+
+input, select {
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  width: 100%;
+  background: white;
+}
+
+label { display: block; font-weight: 600; font-size: 0.85rem; margin: 0.6rem 0 0.2rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+}
+.badge.vege { background: #7cb342; }
+.badge.poisson { background: #4a90d9; }
+.badge.boeuf, .badge.veau, .badge.agneau { background: #c0564a; }
+.badge.poulet, .badge.dinde { background: #e0a030; }
+.badge.porc { background: #d4769e; }
+.badge.autre { background: #9b918c; }
+.badge.soir { background: #5c6bc0; }
+
+.menu-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+.menu-day {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem;
+}
+.menu-day .dayname { font-weight: 700; text-transform: capitalize; font-size: 0.9rem; }
+.meal { font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.meal .slotlabel { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.meal.empty { color: var(--muted); font-style: italic; }
+
+#scanner-view { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+.scan-result { margin-top: 1rem; }
+.success { color: var(--green); font-weight: 700; }
+.muted { color: var(--muted); font-size: 0.88rem; }
+.row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+img.thumb { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; background: white; }

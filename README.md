@@ -1,0 +1,88 @@
+# 🍼 Repas Bébé
+
+Petite app web auto-hébergée pour gérer le stock de petits pots et générer les menus de la semaine (midi + soir) en variant végé / viandes / poisson.
+
+**Stack** : TypeScript · TanStack Start (React) · Drizzle ORM · PostgreSQL
+
+## Fonctionnalités
+
+- **📷 Scanner** : scan du code-barres (caméra du téléphone ou saisie manuelle).
+  - Code connu → incrémente le stock automatiquement.
+  - Code inconnu → lookup Open Food Facts (nom, marque, photo pré-remplis), tu choisis la catégorie (végé, bœuf, poulet, dinde, veau, porc, agneau, poisson) et le créneau (midi / soir).
+  - Les **packs** (code-barres différent du pot unitaire) sont liés au produit existant avec une quantité (ex : ×2).
+- **🍽️ Menu** : génération d'un menu hebdo (lundi → dimanche), un pot midi + un pot soir.
+  - Midi : rotation équilibrée (~3 viandes variées, 2 poissons, 2 végé), jamais deux jours consécutifs du même groupe, en fonction du stock réel.
+  - Soir : uniquement les pots « spécial soir », en alternant les produits.
+  - **Valider** le menu décompte le stock.
+- **📦 Stock** : vue d'ensemble, ajustement manuel (+/−), suppression.
+
+## Installation (homelab, Node direct)
+
+Prérequis : Node ≥ 20, pnpm, un PostgreSQL accessible.
+
+```bash
+# 1. Base de données
+createdb repas_bebe   # ou via ton Postgres existant
+
+# 2. Configuration
+cp .env.example .env  # éditer DATABASE_URL
+
+# 3. Dépendances + schéma
+pnpm install
+pnpm db:push
+
+# 4. Build + lancement
+pnpm build
+pnpm start            # écoute sur le port 3000 (PORT=xxxx pour changer)
+```
+
+> ⚠️ **Caméra** : l'API caméra du navigateur nécessite un contexte sécurisé.
+> Sur le homelab, sers l'app en **HTTPS** (reverse proxy Caddy/Traefik/nginx)
+> sinon le scan caméra ne fonctionnera pas depuis le téléphone
+> (la saisie manuelle du code reste possible).
+
+## Docker (prod)
+
+Une image est publiée sur GHCR par la CI à chaque push sur `main` (et tags `v*`) :
+
+```bash
+docker run -d --name repas-bebe \
+  -p 3000:3000 \
+  -e DATABASE_URL=postgres://user:pass@host:5432/repas_bebe \
+  ghcr.io/caporaldead/repas-bebe:latest
+```
+
+> Le schéma DB doit être appliqué une fois : `pnpm db:push` (ou depuis le repo,
+> `DATABASE_URL=... pnpm exec drizzle-kit push`).
+
+Build local : `docker build -t repas-bebe .`
+
+## Développement
+
+```bash
+pnpm dev          # serveur de dev sur :3000
+pnpm db:push      # applique le schéma à la DB
+```
+
+Un Postgres jetable pour tester :
+
+```bash
+docker run -d --name repas-bebe-pg \
+  -e POSTGRES_USER=repas -e POSTGRES_PASSWORD=repas -e POSTGRES_DB=repas_bebe \
+  -p 5432:5432 postgres:17-alpine
+```
+
+## Structure
+
+```
+src/
+├── db/schema.ts          # tables : products, barcodes (→ produit + qté/pack), menus, menu_entries
+├── server/
+│   ├── products.ts       # server fns : scan, enregistrement code-barres, stock
+│   ├── menu.ts           # server fns : génération / lecture / validation du menu
+│   └── menu-logic.ts     # algorithme pur de rotation (testable isolément)
+└── routes/
+    ├── index.tsx         # page Menu de la semaine
+    ├── scan.tsx          # page Scanner (html5-qrcode + Open Food Facts)
+    └── stock.tsx         # page Stock
+```

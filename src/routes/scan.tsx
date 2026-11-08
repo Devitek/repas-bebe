@@ -1,0 +1,266 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { scanBarcode, registerBarcode, listProducts } from '../server/products'
+import type { ScanResult } from '../server/products'
+import type { Category } from '../db/schema'
+
+export const Route = createFileRoute('/scan')({
+  loader: async () => ({ products: await listProducts() }),
+  component: ScanPage,
+})
+
+const CATEGORIES: { value: Category; label: string }[] = [
+  { value: 'vege', label: 'Végétarien' },
+  { value: 'boeuf', label: 'Bœuf' },
+  { value: 'poulet', label: 'Poulet' },
+  { value: 'dinde', label: 'Dinde' },
+  { value: 'veau', label: 'Veau' },
+  { value: 'porc', label: 'Porc / Jambon' },
+  { value: 'agneau', label: 'Agneau' },
+  { value: 'poisson', label: 'Poisson' },
+  { value: 'autre', label: 'Autre' },
+]
+
+function ScanPage() {
+  const { products } = Route.useLoaderData()
+  const [result, setResult] = useState<ScanResult | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [manualCode, setManualCode] = useState('')
+  const [scanning, setScanning] = useState(false)
+  const scannerRef = useRef<{ stop: () => Promise<void> } | null>(null)
+  const busyRef = useRef(false)
+
+  const handleCode = async (code: string) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    try {
+      const res = await scanBarcode({ data: { code } })
+      setResult(res)
+      if (res.status === 'known') {
+        setMessage(`+${res.added} « ${res.product.name} » → stock : ${res.product.stock}`)
+      } else {
+        setMessage(null)
+        await stopScanner()
+      }
+    } finally {
+      // petit délai anti-double-scan
+      setTimeout(() => {
+        busyRef.current = false
+      }, 2000)
+    }
+  }
+
+  const startScanner = async () => {
+    setScanning(true)
+    const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import('html5-qrcode')
+    const scanner = new Html5Qrcode('scanner-view', {
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.CODE_128,
+      ],
+      verbose: false,
+    })
+    scannerRef.current = {
+      stop: async () => {
+        try {
+          await scanner.stop()
+          scanner.clear()
+        } catch {}
+      },
+    }
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 280, height: 160 } },
+      (decodedText) => void handleCode(decodedText),
+      () => {},
+    )
+  }
+
+  const stopScanner = async () => {
+    await scannerRef.current?.stop()
+    scannerRef.current = null
+    setScanning(false)
+  }
+
+  useEffect(() => {
+    return () => {
+      void scannerRef.current?.stop()
+    }
+  }, [])
+
+  return (
+    <div>
+      <h1>Scanner un pot</h1>
+
+      <div className="card">
+        <div id="scanner-view" />
+        <div className="row" style={{ marginTop: '0.5rem' }}>
+          {!scanning ? (
+            <button onClick={startScanner}>📷 Démarrer la caméra</button>
+          ) : (
+            <button className="secondary" onClick={stopScanner}>
+              ⏹ Arrêter
+            </button>
+          )}
+        </div>
+        <form
+          className="row"
+          style={{ marginTop: '0.8rem' }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (manualCode.trim()) void handleCode(manualCode.trim())
+          }}
+        >
+          <input
+            placeholder="…ou saisir le code-barres"
+            value={manualCode}
+            onChange={(e) => setManualCode(e.target.value)}
+            inputMode="numeric"
+            style={{ flex: 1, minWidth: '180px' }}
+          />
+          <button type="submit" className="secondary">
+            OK
+          </button>
+        </form>
+      </div>
+
+      {message && (
+        <div className="card scan-result">
+          <span className="success">✅ {message}</span>
+        </div>
+      )}
+
+      {result?.status === 'unknown' && (
+        <NewBarcodeForm
+          key={result.barcode}
+          result={result}
+          products={products}
+          onDone={(msg) => {
+            setMessage(msg)
+            setResult(null)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function NewBarcodeForm({
+  result,
+  products,
+  onDone,
+}: {
+  result: Extract<ScanResult, { status: 'unknown' }>
+  products: { id: number; name: string }[]
+  onDone: (msg: string) => void
+}) {
+  const [mode, setMode] = useState<'new' | 'existing'>('new')
+  const [name, setName] = useState(result.suggestion?.name ?? '')
+  const [brand, setBrand] = useState(result.suggestion?.brand ?? '')
+  const [category, setCategory] = useState<Category>('vege')
+  const [slot, setSlot] = useState<'midi' | 'soir'>('midi')
+  const [units, setUnits] = useState(1)
+  const [existingId, setExistingId] = useState<number | ''>('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setBusy(true)
+    try {
+      const res = await registerBarcode({
+        data:
+          mode === 'existing' && existingId !== ''
+            ? { code: result.barcode, unitsPerPack: units, existingProductId: existingId }
+            : {
+                code: result.barcode,
+                unitsPerPack: units,
+                newProduct: {
+                  name,
+                  brand: brand || undefined,
+                  imageUrl: result.suggestion?.imageUrl ?? undefined,
+                  category,
+                  slot,
+                },
+              },
+      })
+      onDone(`+${res.added} « ${res.product.name} » → stock : ${res.product.stock}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card scan-result">
+      <h2>Nouveau code-barres : {result.barcode}</h2>
+      {result.suggestion?.imageUrl && (
+        <div className="row">
+          <img className="thumb" src={result.suggestion.imageUrl} alt="" />
+          <span className="muted">
+            {result.suggestion.name} {result.suggestion.quantity ? `(${result.suggestion.quantity})` : ''}
+          </span>
+        </div>
+      )}
+      {!result.suggestion && (
+        <p className="muted">Produit introuvable sur Open Food Facts — saisie manuelle.</p>
+      )}
+
+      <label>Ce code correspond à…</label>
+      <select value={mode} onChange={(e) => setMode(e.target.value as 'new' | 'existing')}>
+        <option value="new">Un nouveau produit</option>
+        <option value="existing">Un pack d'un produit existant</option>
+      </select>
+
+      {mode === 'existing' ? (
+        <>
+          <label>Produit existant</label>
+          <select value={existingId} onChange={(e) => setExistingId(Number(e.target.value))}>
+            <option value="">— choisir —</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : (
+        <>
+          <label>Nom du produit</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} />
+          <label>Marque</label>
+          <input value={brand} onChange={(e) => setBrand(e.target.value)} />
+          <label>Catégorie</label>
+          <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <label>Créneau</label>
+          <select value={slot} onChange={(e) => setSlot(e.target.value as 'midi' | 'soir')}>
+            <option value="midi">Midi</option>
+            <option value="soir">Soir (pot spécial soir)</option>
+          </select>
+        </>
+      )}
+
+      <label>Nombre de pots dans ce code-barres (pack)</label>
+      <input
+        type="number"
+        min={1}
+        value={units}
+        onChange={(e) => setUnits(Math.max(1, Number(e.target.value)))}
+      />
+
+      <div style={{ marginTop: '1rem' }}>
+        <button
+          onClick={submit}
+          disabled={busy || (mode === 'new' ? !name.trim() : existingId === '')}
+        >
+          Enregistrer et ajouter au stock
+        </button>
+      </div>
+    </div>
+  )
+}
