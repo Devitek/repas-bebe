@@ -37,6 +37,9 @@ export type ScanResult =
         stock: number
         category: Category
         slot: 'midi' | 'soir'
+        brand: string | null
+        imageUrl: string | null
+        unitSize: string | null
       }
       added: number
     }
@@ -73,6 +76,9 @@ export const scanBarcode = createServerFn({ method: 'POST' })
           stock: updated.stock,
           category: updated.category,
           slot: updated.slot,
+          brand: updated.brand,
+          imageUrl: updated.imageUrl,
+          unitSize: updated.unitSize,
         },
         added: existing.unitsPerPack,
       }
@@ -119,6 +125,8 @@ export const registerBarcode = createServerFn({ method: 'POST' })
       existingProductId?: number
       // Photo OFF du code rattaché, pour compléter un produit qui n'en a pas
       imageUrl?: string
+      // Contenance d'un pot (« 200 g »), pour compléter un produit qui n'en a pas
+      unitSize?: string
       // Candidats proposés au scan mais refusés (« nouveau produit ») :
       // la fusion avec eux ne sera plus proposée.
       rejectedCandidateIds?: number[]
@@ -126,6 +134,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
         name: string
         brand?: string
         imageUrl?: string
+        unitSize?: string
         category: Category
         slot: 'midi' | 'soir'
       }
@@ -141,6 +150,12 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           .set({ imageUrl: data.imageUrl })
           .where(and(eq(products.id, productId), isNull(products.imageUrl)))
       }
+      if (data.unitSize) {
+        await db
+          .update(products)
+          .set({ unitSize: data.unitSize })
+          .where(and(eq(products.id, productId), isNull(products.unitSize)))
+      }
     } else if (data.newProduct) {
       const [p] = await db
         .insert(products)
@@ -148,6 +163,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           name: data.newProduct.name,
           brand: data.newProduct.brand ?? null,
           imageUrl: data.newProduct.imageUrl ?? null,
+          unitSize: data.newProduct.unitSize ?? null,
           // Les pots du soir sont toujours végé
           category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
           slot: data.newProduct.slot,
@@ -173,6 +189,13 @@ export const registerBarcode = createServerFn({ method: 'POST' })
       .returning()
 
     return { product: { id: updated.id, name: updated.name, stock: updated.stock }, added: data.unitsPerPack }
+  })
+
+export const getProduct = createServerFn()
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    const [p] = await db.select().from(products).where(eq(products.id, data.id))
+    return p ?? null
   })
 
 export const listProducts = createServerFn().handler(async () => {

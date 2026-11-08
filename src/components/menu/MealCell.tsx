@@ -1,0 +1,55 @@
+import { CategoryBadge, StatusBadge, Thumb } from '../ui'
+import { dayName } from '../../lib/dates'
+import { isFallback } from './types'
+import type { MenuEntry } from './types'
+
+// Case repas : deux cibles distinctes.
+//  - la vignette agrandit la photo ;
+//  - le reste de la case ouvre la feuille « Remplacer ».
+// Le bouton principal couvre toute la case (::before), la vignette passe
+// au-dessus.
+export function MealCell({
+  entry,
+  selected,
+  showSlotLabel = true,
+  onReplace,
+  onZoom,
+}: {
+  entry: MenuEntry
+  selected: boolean
+  showSlotLabel?: boolean
+  onReplace: () => void
+  onZoom: () => void
+}) {
+  const slot = entry.slot === 'midi' ? 'midi' : 'soir'
+  const replaceLabel = `Remplacer le ${slot} de ${dayName(entry.day)}`
+  const empty = !entry.productName
+  return (
+    <div className={`cell${selected ? ' is-selected' : ''}${empty ? ' is-empty' : ''}`}>
+      {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? 'Midi' : 'Soir'}</span>}
+      {empty ? (
+        <button type="button" className="cell__main cell__empty" onClick={onReplace} aria-label={replaceLabel}>
+          Aucun pot disponible
+        </button>
+      ) : (
+        <>
+          <Thumb
+            src={entry.productImage}
+            alt={entry.productName!}
+            size={48}
+            onZoom={onZoom}
+            zoomLabel={`Agrandir la photo de ${entry.productName}`}
+          />
+          <button type="button" className="cell__main" onClick={onReplace} aria-label={replaceLabel}>
+            <span className="cell__name">{entry.productName}</span>
+            <span className="cell__meta">
+              {entry.productBrand && <span className="cell__brand">{entry.productBrand}</span>}
+              <CategoryBadge category={entry.productCategory} />
+              {isFallback(entry) && <StatusBadge kind="fallback" />}
+            </span>
+          </button>
+        </>
+      )}
+    </div>
+  )
+}

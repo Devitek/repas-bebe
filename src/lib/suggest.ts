@@ -36,6 +36,17 @@ export function suggestUnits(quantity: string | null | undefined): number {
   return 1
 }
 
+// Contenance d'un pot depuis la quantité OFF : « 2 x 200 g » → « 200 g »,
+// « 200g » → « 200 g ». Inconnue si la quantité ne décrit pas un pot.
+export function unitSizeFrom(quantity: string | null | undefined): string | null {
+  if (!quantity) return null
+  const m = quantity.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)\b/)
+  if (!m) return null
+  const value = Number(m[1].replace(',', '.'))
+  if (!Number.isFinite(value) || value <= 0) return null
+  return `${m[1].replace('.', ',')} ${m[2]}`
+}
+
 function clampUnits(n: number): number {
   return Number.isFinite(n) && n >= 1 && n <= 12 ? n : 1
 }

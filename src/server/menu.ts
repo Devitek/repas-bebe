@@ -59,6 +59,9 @@ async function getMenuPayload(menuId: number) {
       productCategory: products.category,
       productSlot: products.slot,
       productImage: products.imageUrl,
+      productBrand: products.brand,
+      productStock: products.stock,
+      productUnitSize: products.unitSize,
     })
     .from(menuEntries)
     .leftJoin(products, eq(menuEntries.productId, products.id))
@@ -77,6 +80,15 @@ async function getMenuPayload(menuId: number) {
   }
   return { menu, entries, missingLunchGroups }
 }
+
+// Contexte de la semaine (en-tête, état vide) : lundi de la semaine en cours
+// et nombre total de pots en stock.
+export const getWeekInfo = createServerFn().handler(async () => {
+  const [{ total }] = await db
+    .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
+    .from(products)
+  return { weekStart: mondayOf(new Date()), stockTotal: total }
+})
 
 export const getMenuForWeek = createServerFn()
   .validator((data: { weekStart?: string }) => data)
@@ -140,6 +152,8 @@ export const getAlternatives = createServerFn()
     }).map((a) => ({
       productId: a.product.id,
       name: a.product.name,
+      brand: a.product.brand,
+      imageUrl: a.product.imageUrl,
       category: a.product.category,
       available: a.available,
       fallback: a.fallback,

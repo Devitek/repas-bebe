@@ -34,6 +34,8 @@ export const products = pgTable('products', {
   name: text('name').notNull(),
   brand: text('brand'),
   imageUrl: text('image_url'),
+  // Contenance d'un pot (« 200 g »), déduite d'Open Food Facts
+  unitSize: text('unit_size'),
   category: categoryEnum('category').notNull(),
   slot: slotEnum('slot').notNull(),
   stock: integer('stock').notNull().default(0),

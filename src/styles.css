@@ -30,7 +30,7 @@ h2 { font-size: 1.1rem; }
   margin-bottom: 1rem;
 }
 
-button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segmented"]):not([class*="sheet"]):not([class*="toast"]):not([class*="thumb"]) {
+.legacy-page button {
   background: var(--old-accent);
   color: white;
   border: none;
@@ -40,16 +40,16 @@ button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segment
   font-weight: 600;
   cursor: pointer;
 }
-button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segmented"]):not([class*="sheet"]):not([class*="toast"]):not([class*="thumb"]):hover { background: var(--old-accent-dark); }
-button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segmented"]):not([class*="sheet"]):not([class*="toast"]):not([class*="thumb"]):disabled { background: var(--old-muted); cursor: not-allowed; }
-button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segmented"]):not([class*="sheet"]):not([class*="toast"]):not([class*="thumb"]).secondary {
+.legacy-page button:hover { background: var(--old-accent-dark); }
+.legacy-page button:disabled { background: var(--old-muted); cursor: not-allowed; }
+.legacy-page button.secondary {
   background: transparent;
   color: var(--old-accent-dark);
   border: 1px solid var(--old-accent);
 }
-button:not(.btn):not([class*="__"]):not([class*="stepper"]):not([class*="segmented"]):not([class*="sheet"]):not([class*="toast"]):not([class*="thumb"]).small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+.legacy-page button.small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
 
-input:not([class]), select:not([class]) {
+.legacy-page input, .legacy-page select {
   padding: 0.55rem;
   border: 1px solid var(--old-border);
   border-radius: 8px;
