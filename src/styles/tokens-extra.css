@@ -1,0 +1,65 @@
+/* Compléments aux tokens du handoff (design_handoff_repas_bebe/tokens.css).
+   Valeurs citées dans le README du handoff mais absentes de tokens.css :
+   déclarées ici pour que les composants n'utilisent que des variables. */
+
+:root {
+  /* Couleurs ponctuelles (README) */
+  --blanc: #ffffff;
+  --tabbar-bord: #eee3d8;          /* bordure haute de la barre d'onglets */
+  --accent-survol: #b04a32;        /* hover bouton principal */
+  --lien-survol: #8f3722;          /* hover liens */
+  --ligne-survol: #fdf8f4;         /* hover lignes cliquables */
+  --fleche-inactive: #cfc3b8;      /* flèches de semaine désactivées */
+  --brouillon-bord: #d4c3b4;       /* pastille « Brouillon » (pointillés) */
+  --case-vide-bord: #dccbbd;       /* case repas vide (pointillés) */
+  --suggestion-bg: #fff7f3;        /* ligne « ★ Suggestion » */
+  --remarque-bord: #e3d7cb;        /* étiquettes de remarque */
+  --squelette: #efe6dc;            /* squelettes de chargement */
+  --squelette-2: #f4ede5;
+  --compteur-inactif: #cdbfb3;     /* bouton − grisé à 0 */
+  --rupture-bg: #fffaf8;           /* ligne en rupture */
+  --camera-bg: #3a3230;            /* zone caméra au repos */
+  --laser: #ff8f73;                /* ligne de visée */
+  --camera-refus-bord: #f3cfc2;    /* carte « caméra refusée » */
+  --photo-surtitre: #f0c6b8;       /* surtitre de la photo en grand */
+  --pot-contour: #b9aa9d;          /* pictogramme « pot sans photo » */
+  --assombri: rgb(0 0 0 / .35);    /* masque autour du cadre de visée */
+  --contour-photo: rgb(255 255 255 / .5); /* bouton contour sur la photo en grand */
+
+  /* Tailles de police (échelle des maquettes) */
+  --fs-11: 11px;
+  --fs-11-5: 11.5px;
+  --fs-12: 12px;
+  --fs-12-5: 12.5px;
+  --fs-13: 13px;
+  --fs-13-5: 13.5px;
+  --fs-14: 14px;
+  --fs-14-5: 14.5px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-22: 22px;
+  --fs-24: 24px;
+  --fs-26: 26px;
+  --fs-28: 28px;
+  --fs-30: 30px;
+
+  /* Rayons intermédiaires des maquettes */
+  --r-bandeau: 14px;   /* bandeaux, cases repas, segmentés, toasts */
+  --r-carte: 18px;     /* cartes jour, sections */
+  --r-vide: 22px;      /* états vides */
+  --r-photo: 24px;     /* zone caméra, photo en grand */
+
+  /* Animations */
+  --ease-feuille: cubic-bezier(.2, .8, .2, 1);
+  --duree-feuille: 240ms;
+  --duree-voile: 180ms;
+  --duree-toast: 200ms;
+
+  /* Mise en page */
+  --contenu-max: 1200px;
+  --panneau-l: 400px;  /* panneau latéral (ordinateur) */
+  --nav-h: 64px;       /* barre du haut (ordinateur) */
+}

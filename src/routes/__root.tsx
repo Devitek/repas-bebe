@@ -6,16 +6,25 @@ import {
   Scripts,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import appCss from '../styles.css?url'
+import legacyCss from '../styles.css?url'
+import tokensCss from '../styles/tokens.css?url'
+import appCss from '../styles/app.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      { name: 'theme-color', content: '#faf6f0' },
       { title: 'Repas Bébé' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      { rel: 'stylesheet', href: tokensCss },
+      { rel: 'stylesheet', href: legacyCss },
+      { rel: 'stylesheet', href: appCss },
+    ],
   }),
   component: Outlet,
   shellComponent: Document,
