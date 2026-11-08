@@ -106,6 +106,7 @@ th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(
 .badge.boeuf, .badge.veau, .badge.agneau { background: #c0564a; }
 .badge.poulet, .badge.dinde { background: #e0a030; }
 .badge.porc { background: #d4769e; }
+.badge.canard { background: #8d6e63; }
 .badge.autre { background: #9b918c; }
 .badge.soir { background: #5c6bc0; }
 
@@ -128,6 +129,8 @@ th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(
 #scanner-view { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 12px; overflow: hidden; }
 .scan-result { margin-top: 1rem; }
 .success { color: var(--green); font-weight: 700; }
+.warn { color: #b26a00; font-size: 0.8rem; font-weight: 700; }
+.warn-banner { background: #fff3e0; border-color: #ffb74d; color: #7a4a00; font-size: 0.92rem; }
 .muted { color: var(--muted); font-size: 0.88rem; }
 .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 img.thumb { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; background: white; }

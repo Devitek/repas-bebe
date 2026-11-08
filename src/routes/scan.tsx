@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { scanBarcode, registerBarcode, listProducts } from '../server/products'
 import type { ScanResult } from '../server/products'
 import type { Category } from '../db/schema'
+import { suggestFromName } from '../lib/suggest'
 
 export const Route = createFileRoute('/scan')({
   loader: async () => ({ products: await listProducts() }),
@@ -14,6 +15,7 @@ const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'boeuf', label: 'Bœuf' },
   { value: 'poulet', label: 'Poulet' },
   { value: 'dinde', label: 'Dinde' },
+  { value: 'canard', label: 'Canard' },
   { value: 'veau', label: 'Veau' },
   { value: 'porc', label: 'Porc / Jambon' },
   { value: 'agneau', label: 'Agneau' },
@@ -156,11 +158,12 @@ function NewBarcodeForm({
   products: { id: number; name: string }[]
   onDone: (msg: string) => void
 }) {
+  const guess = suggestFromName(result.suggestion?.name)
   const [mode, setMode] = useState<'new' | 'existing'>('new')
   const [name, setName] = useState(result.suggestion?.name ?? '')
   const [brand, setBrand] = useState(result.suggestion?.brand ?? '')
-  const [category, setCategory] = useState<Category>('vege')
-  const [slot, setSlot] = useState<'midi' | 'soir'>('midi')
+  const [category, setCategory] = useState<Category>(guess.category)
+  const [slot, setSlot] = useState<'midi' | 'soir'>(guess.slot)
   const [units, setUnits] = useState(1)
   const [existingId, setExistingId] = useState<number | ''>('')
   const [busy, setBusy] = useState(false)
@@ -229,8 +232,12 @@ function NewBarcodeForm({
           <input value={name} onChange={(e) => setName(e.target.value)} />
           <label>Marque</label>
           <input value={brand} onChange={(e) => setBrand(e.target.value)} />
-          <label>Catégorie</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+          <label>Catégorie {slot === 'soir' && <span className="muted">(soir = toujours végé)</span>}</label>
+          <select
+            value={slot === 'soir' ? 'vege' : category}
+            disabled={slot === 'soir'}
+            onChange={(e) => setCategory(e.target.value as Category)}
+          >
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -238,10 +245,23 @@ function NewBarcodeForm({
             ))}
           </select>
           <label>Créneau</label>
-          <select value={slot} onChange={(e) => setSlot(e.target.value as 'midi' | 'soir')}>
+          <select
+            value={slot}
+            onChange={(e) => {
+              const s = e.target.value as 'midi' | 'soir'
+              setSlot(s)
+              if (s === 'soir') setCategory('vege')
+            }}
+          >
             <option value="midi">Midi</option>
             <option value="soir">Soir (pot spécial soir)</option>
           </select>
+          {guess.matched && (
+            <p className="muted">
+              Détection auto : {guess.slot} / {guess.category} ({guess.matched}) — vérifie avant
+              d'enregistrer.
+            </p>
+          )}
         </>
       )}
 

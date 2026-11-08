@@ -24,8 +24,11 @@ export function addDays(iso: string, n: number): string {
 
 // Rotation cible du midi sur 7 jours : ~3 viandes, 2 poissons, 2 végé,
 // sans deux jours consécutifs du même groupe, et en variant les viandes.
-export function generateLunchPlan(available: Product[]): (Product | null)[] {
-  const stock = new Map<number, number>(available.map((p) => [p.id, p.stock]))
+export function generateLunchPlan(
+  available: Product[],
+  sharedStock?: Map<number, number>,
+): (Product | null)[] {
+  const stock = sharedStock ?? new Map<number, number>(available.map((p) => [p.id, p.stock]))
   const quotas: Record<Group, number> = { viande: 3, poisson: 2, vege: 2, autre: 0 }
   const plan: (Product | null)[] = []
   let prevGroup: Group | null = null
@@ -75,24 +78,55 @@ export function generateLunchPlan(available: Product[]): (Product | null)[] {
 }
 
 // Soir : rotation simple en évitant le même pot deux soirs de suite
-export function generateDinnerPlan(available: Product[]): (Product | null)[] {
-  const stock = new Map<number, number>(available.map((p) => [p.id, p.stock]))
-  const plan: (Product | null)[] = []
+export type DinnerPick = { product: Product | null; fallback: boolean }
+
+export function generateDinnerPlan(
+  available: Product[],
+  sharedStock?: Map<number, number>,
+  fallbackVege: Product[] = [],
+): DinnerPick[] {
+  const stock =
+    sharedStock ??
+    new Map<number, number>([...available, ...fallbackVege].map((p) => [p.id, p.stock]))
+  const plan: DinnerPick[] = []
   let prevId: number | null = null
 
-  for (let day = 0; day < 7; day++) {
-    let candidates = available.filter((p) => (stock.get(p.id) ?? 0) > 0)
+  const pickFrom = (pool: Product[]): Product | null => {
+    let candidates = pool.filter((p) => (stock.get(p.id) ?? 0) > 0)
     const varied = candidates.filter((p) => p.id !== prevId)
     if (varied.length > 0) candidates = varied
     candidates.sort((a, b) => (stock.get(b.id) ?? 0) - (stock.get(a.id) ?? 0))
-    const picked = candidates[0] ?? null
+    return candidates[0] ?? null
+  }
+
+  for (let day = 0; day < 7; day++) {
+    let picked = pickFrom(available)
+    let fallback = false
+    if (!picked && fallbackVege.length > 0) {
+      // Plus de pots "soir" : on se rabat sur un pot végé du midi (avec avertissement)
+      picked = pickFrom(fallbackVege)
+      fallback = picked !== null
+    }
     if (picked) {
       stock.set(picked.id, (stock.get(picked.id) ?? 0) - 1)
       prevId = picked.id
     } else {
       prevId = null
     }
-    plan.push(picked)
+    plan.push({ product: picked, fallback })
   }
   return plan
+}
+
+// Plan complet de la semaine avec stock partagé entre midi et soir :
+// le fallback végé du soir ne pioche pas dans les pots déjà prévus le midi.
+export function generateWeekPlan(midi: Product[], soir: Product[]) {
+  const stock = new Map<number, number>([...midi, ...soir].map((p) => [p.id, p.stock]))
+  const lunch = generateLunchPlan(midi, stock)
+  const dinner = generateDinnerPlan(
+    soir,
+    stock,
+    midi.filter((p) => p.category === 'vege'),
+  )
+  return { lunch, dinner }
 }

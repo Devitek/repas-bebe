@@ -15,6 +15,7 @@ export const categoryEnum = pgEnum('category', [
   'boeuf',
   'poulet',
   'dinde',
+  'canard',
   'veau',
   'porc',
   'agneau',

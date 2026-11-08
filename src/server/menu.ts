@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { eq, gt, and, sql, asc } from 'drizzle-orm'
 import { db } from '../db'
 import { products, menus, menuEntries } from '../db/schema'
-import { generateLunchPlan, generateDinnerPlan, mondayOf, addDays } from './menu-logic'
+import { generateWeekPlan, mondayOf, addDays } from './menu-logic'
 
 // ---------- Server functions ----------
 
@@ -15,8 +15,7 @@ export const generateMenu = createServerFn({ method: 'POST' })
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
     const dinnerProducts = inStock.filter((p) => p.slot === 'soir')
 
-    const lunchPlan = generateLunchPlan(lunchProducts)
-    const dinnerPlan = generateDinnerPlan(dinnerProducts)
+    const { lunch: lunchPlan, dinner: dinnerPlan } = generateWeekPlan(lunchProducts, dinnerProducts)
 
     // Remplace le menu brouillon existant pour cette semaine
     const existing = await db.query.menus.findFirst({
@@ -30,7 +29,7 @@ export const generateMenu = createServerFn({ method: 'POST' })
     for (let day = 0; day < 7; day++) {
       entries.push(
         { menuId: menu.id, day: addDays(weekStart, day), slot: 'midi' as const, productId: lunchPlan[day]?.id ?? null },
-        { menuId: menu.id, day: addDays(weekStart, day), slot: 'soir' as const, productId: dinnerPlan[day]?.id ?? null },
+        { menuId: menu.id, day: addDays(weekStart, day), slot: 'soir' as const, productId: dinnerPlan[day]?.product?.id ?? null },
       )
     }
     await db.insert(menuEntries).values(entries)
@@ -48,6 +47,7 @@ async function getMenuPayload(menuId: number) {
       productId: menuEntries.productId,
       productName: products.name,
       productCategory: products.category,
+      productSlot: products.slot,
       productImage: products.imageUrl,
     })
     .from(menuEntries)

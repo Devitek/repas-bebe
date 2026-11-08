@@ -80,6 +80,13 @@ function MenuPage() {
         </div>
       )}
 
+      {entries.some((e) => e.slot === 'soir' && e.productSlot === 'midi') && (
+        <div className="card warn-banner">
+          ⚠️ Plus assez de pots « spécial soir » en stock : des pots <strong>végétariens du midi</strong> ont
+          été utilisés pour certains soirs. Pense à racheter des pots du soir !
+        </div>
+      )}
+
       {menuData && (
         <div className="menu-grid">
           {[...days.entries()].map(([day, meals]) => (
@@ -100,7 +107,13 @@ function Meal({
   entry,
 }: {
   label: string
-  entry?: { productName: string | null; productCategory: string | null; productImage: string | null }
+  entry?: {
+    slot: string
+    productName: string | null
+    productCategory: string | null
+    productSlot: string | null
+    productImage: string | null
+  }
 }) {
   if (!entry?.productName) {
     return (
@@ -110,13 +123,22 @@ function Meal({
       </div>
     )
   }
+  // Pot du midi servi le soir = fallback végé faute de pots "soir" en stock
+  const isFallback = entry.slot === 'soir' && entry.productSlot === 'midi'
   return (
     <div className="meal">
       <span className="slotlabel">{label}</span>
       <span>{entry.productName}</span>
-      {entry.productCategory && (
-        <span className={`badge ${entry.productCategory}`}>{entry.productCategory}</span>
-      )}
+      <span>
+        {entry.productCategory && (
+          <span className={`badge ${entry.productCategory}`}>{entry.productCategory}</span>
+        )}{' '}
+        {isFallback && (
+          <span className="warn" title="Plus de pots « spécial soir » en stock">
+            ⚠️ pot du midi
+          </span>
+        )}
+      </span>
     </div>
   )
 }

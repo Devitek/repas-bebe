@@ -93,7 +93,8 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           name: data.newProduct.name,
           brand: data.newProduct.brand ?? null,
           imageUrl: data.newProduct.imageUrl ?? null,
-          category: data.newProduct.category,
+          // Les pots du soir sont toujours végé
+          category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
           slot: data.newProduct.slot,
           stock: 0,
         })
@@ -128,6 +129,22 @@ export const adjustStock = createServerFn({ method: 'POST' })
     const [updated] = await db
       .update(products)
       .set({ stock: sql`GREATEST(${products.stock} + ${data.delta}, 0)` })
+      .where(eq(products.id, data.productId))
+      .returning()
+    return updated
+  })
+
+// Corriger la catégorie / le créneau d'un produit mal classé
+export const updateProduct = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; category: Category; slot: 'midi' | 'soir' }) => data)
+  .handler(async ({ data }) => {
+    const [updated] = await db
+      .update(products)
+      .set({
+        // Les pots du soir sont toujours végé
+        category: data.slot === 'soir' ? 'vege' : data.category,
+        slot: data.slot,
+      })
       .where(eq(products.id, data.productId))
       .returning()
     return updated
