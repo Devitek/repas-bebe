@@ -1,3 +1,4 @@
 /* Point d'entrée des styles de l'app (tokens.css est chargé à part, à la racine). */
 @import './tokens-extra.css';
 @import './base.css';
+@import '../components/ui/ui.css';

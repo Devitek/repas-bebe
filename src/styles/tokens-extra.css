@@ -25,6 +25,14 @@
   --pot-contour: #b9aa9d;          /* pictogramme « pot sans photo » */
   --assombri: rgb(0 0 0 / .35);    /* masque autour du cadre de visée */
   --contour-photo: rgb(255 255 255 / .5); /* bouton contour sur la photo en grand */
+  --poignee: #d9cbbf;              /* poignée de la feuille du bas */
+  --suggestion-bord: #f6dcd2;      /* contour de la ligne suggérée */
+  --ligne-bord: #f0e6dc;           /* contour des lignes produit isolées */
+  --toast-action: #f0b7a5;         /* « Annuler » sur toast neutre */
+  --spinner-piste: #e2d6ca;        /* piste du spinner sur fond clair */
+  --spinner-piste-clair: rgb(255 255 255 / .4); /* piste sur bouton plein */
+  --raye-1: #f1e9df;               /* vignettes / illustrations provisoires */
+  --raye-2: #e7dccf;
 
   /* Tailles de police (échelle des maquettes) */
   --fs-11: 11px;
