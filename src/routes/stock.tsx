@@ -1,9 +1,19 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { listProducts, adjustStock, deleteProduct, updateProduct } from '../server/products'
+import {
+  listProducts,
+  adjustStock,
+  deleteProduct,
+  updateProduct,
+  listDuplicates,
+  mergeProducts,
+} from '../server/products'
 import type { Category } from '../db/schema'
 
 export const Route = createFileRoute('/stock')({
-  loader: async () => ({ products: await listProducts() }),
+  loader: async () => {
+    const [products, duplicates] = await Promise.all([listProducts(), listDuplicates()])
+    return { products, duplicates }
+  },
   component: StockPage,
 })
 
@@ -21,8 +31,13 @@ const CATEGORIES: { value: Category; label: string }[] = [
 ]
 
 function StockPage() {
-  const { products } = Route.useLoaderData()
+  const { products, duplicates } = Route.useLoaderData()
   const router = useRouter()
+
+  const merge = async (keepId: number, dropId: number) => {
+    await mergeProducts({ data: { keepId, dropId } })
+    await router.invalidate()
+  }
 
   const adjust = async (productId: number, delta: number) => {
     await adjustStock({ data: { productId, delta } })
@@ -46,6 +61,26 @@ function StockPage() {
   return (
     <div>
       <h1>Stock de pots</h1>
+      {duplicates.length > 0 && (
+        <div className="card match-banner">
+          <strong>🔗 Doublons probables</strong>
+          <p className="muted">
+            Même produit enregistré deux fois (ex. pot unitaire et pack avec des codes-barres
+            différents). La fusion regroupe les codes-barres et additionne le stock.
+          </p>
+          {duplicates.map((d) => (
+            <div className="row" key={`${d.keepId}-${d.dropId}`} style={{ marginTop: '0.5rem' }}>
+              <span>
+                « {d.dropName} » → « {d.keepName} »
+                <span className="muted"> ({d.reason})</span>
+              </span>
+              <button className="small" onClick={() => merge(d.keepId, d.dropId)}>
+                Fusionner
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <Section title="🌞 Pots du midi" items={midi} onAdjust={adjust} onRemove={remove} onUpdate={update} />
       <Section title="🌙 Pots du soir" items={soir} onAdjust={adjust} onRemove={remove} onUpdate={update} />
       {products.length === 0 && (

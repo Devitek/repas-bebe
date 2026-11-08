@@ -250,13 +250,24 @@ function NewBarcodeForm({
 }) {
   const guess = suggestFromName(result.suggestion?.name)
   const guessedUnits = suggestUnits(result.suggestion?.quantity)
-  const [mode, setMode] = useState<'new' | 'existing'>('new')
+  const top = result.candidates[0] ?? null
+  // Nombre de pots : quantité OFF si elle indique un pack ; sinon, si on
+  // rattache à un pot unitaire via un EAN voisin, c'est vraisemblablement
+  // le pack (souvent ×2) — à vérifier avec le stepper.
+  const initialUnits =
+    guessedUnits > 1
+      ? guessedUnits
+      : !result.suggestion?.quantity && top?.via === 'ean' && top.siblingUnits === 1
+        ? 2
+        : 1
+  const unitsInferred = initialUnits > 1 && guessedUnits === 1
+  const [mode, setMode] = useState<'new' | 'existing'>(top ? 'existing' : 'new')
   const [name, setName] = useState(result.suggestion?.name ?? '')
   const [brand, setBrand] = useState(result.suggestion?.brand ?? '')
   const [category, setCategory] = useState<Category>(guess.category)
   const [slot, setSlot] = useState<'midi' | 'soir'>(guess.slot)
-  const [units, setUnits] = useState(guessedUnits)
-  const [existingId, setExistingId] = useState<number | ''>('')
+  const [units, setUnits] = useState(initialUnits)
+  const [existingId, setExistingId] = useState<number | ''>(top?.productId ?? '')
   const [busy, setBusy] = useState(false)
 
   const submit = async () => {
@@ -265,7 +276,12 @@ function NewBarcodeForm({
       const res = await registerBarcode({
         data:
           mode === 'existing' && existingId !== ''
-            ? { code: result.barcode, unitsPerPack: units, existingProductId: existingId }
+            ? {
+                code: result.barcode,
+                unitsPerPack: units,
+                existingProductId: existingId,
+                imageUrl: result.suggestion?.imageUrl ?? undefined,
+              }
             : {
                 code: result.barcode,
                 unitsPerPack: units,
@@ -305,10 +321,20 @@ function NewBarcodeForm({
         </p>
       )}
 
+      {top && (
+        <div className="card match-banner">
+          🔗 <strong>Même produit que « {top.productName} » ?</strong>
+          <div className="muted">
+            {top.reason}. Ce code sera rattaché à ce produit : <strong>un seul stock</strong>, pas
+            de doublon.
+          </div>
+        </div>
+      )}
+
       <label>Ce code correspond à…</label>
       <select value={mode} onChange={(e) => setMode(e.target.value as 'new' | 'existing')}>
         <option value="new">Un nouveau produit</option>
-        <option value="existing">Un pack d'un produit existant</option>
+        <option value="existing">Un produit déjà en stock (pot unitaire ou pack)</option>
       </select>
 
       {mode === 'existing' ? (
@@ -316,8 +342,14 @@ function NewBarcodeForm({
           <label>Produit existant</label>
           <select value={existingId} onChange={(e) => setExistingId(Number(e.target.value))}>
             <option value="">— choisir —</option>
-            {products.map((p) => (
+            {[
+              ...result.candidates.map((c) => ({ id: c.productId, name: c.productName, suggested: true })),
+              ...products
+                .filter((p) => !result.candidates.some((c) => c.productId === p.id))
+                .map((p) => ({ id: p.id, name: p.name, suggested: false })),
+            ].map((p) => (
               <option key={p.id} value={p.id}>
+                {p.suggested ? '★ ' : ''}
                 {p.name}
               </option>
             ))}
@@ -385,6 +417,11 @@ function NewBarcodeForm({
         {guessedUnits > 1 && (
           <span className="muted">
             pack de {guessedUnits} détecté ({result.suggestion?.quantity})
+          </span>
+        )}
+        {unitsInferred && (
+          <span className="muted">
+            probablement le pack du pot unitaire {top?.siblingCode} — vérifie le nombre
           </span>
         )}
       </div>

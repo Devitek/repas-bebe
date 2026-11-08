@@ -1,8 +1,23 @@
 import { createServerFn } from '@tanstack/react-start'
-import { eq, sql, asc } from 'drizzle-orm'
+import { eq, sql, asc, and, isNull } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes } from '../db/schema'
+import { products, barcodes, menuEntries } from '../db/schema'
 import type { Category } from '../db/schema'
+import { findCandidates, findDuplicatePairs } from '../lib/match'
+import type { Candidate, CodeRef } from '../lib/match'
+
+async function loadCodeRefs(): Promise<CodeRef[]> {
+  return db
+    .select({
+      code: barcodes.code,
+      unitsPerPack: barcodes.unitsPerPack,
+      productId: products.id,
+      productName: products.name,
+      productBrand: products.brand,
+    })
+    .from(barcodes)
+    .innerJoin(products, eq(barcodes.productId, products.id))
+}
 
 export type ScanResult =
   | {
@@ -20,6 +35,9 @@ export type ScanResult =
       status: 'unknown'
       barcode: string
       suggestion: { name: string | null; brand: string | null; imageUrl: string | null; quantity: string | null } | null
+      // Produits déjà en stock qui sont probablement le même produit
+      // (pot unitaire ⇄ pack) : à rattacher plutôt que dupliquer.
+      candidates: Candidate[]
     }
 
 // Scan d'un code-barres : si connu → incrémente le stock,
@@ -73,7 +91,12 @@ export const scanBarcode = createServerFn({ method: 'POST' })
       // OFF indisponible : on continue sans suggestion
     }
 
-    return { status: 'unknown', barcode: code, suggestion }
+    const candidates = findCandidates(
+      { code, name: suggestion?.name ?? null, brand: suggestion?.brand ?? null },
+      await loadCodeRefs(),
+    )
+
+    return { status: 'unknown', barcode: code, suggestion, candidates }
   })
 
 // Enregistre un code-barres inconnu :
@@ -85,6 +108,8 @@ export const registerBarcode = createServerFn({ method: 'POST' })
       code: string
       unitsPerPack: number
       existingProductId?: number
+      // Photo OFF du code rattaché, pour compléter un produit qui n'en a pas
+      imageUrl?: string
       newProduct?: {
         name: string
         brand?: string
@@ -98,6 +123,12 @@ export const registerBarcode = createServerFn({ method: 'POST' })
     let productId: number
     if (data.existingProductId) {
       productId = data.existingProductId
+      if (data.imageUrl) {
+        await db
+          .update(products)
+          .set({ imageUrl: data.imageUrl })
+          .where(and(eq(products.id, productId), isNull(products.imageUrl)))
+      }
     } else if (data.newProduct) {
       const [p] = await db
         .insert(products)
@@ -160,6 +191,39 @@ export const updateProduct = createServerFn({ method: 'POST' })
       .where(eq(products.id, data.productId))
       .returning()
     return updated
+  })
+
+// Doublons probables déjà en base (ex. pot unitaire et pack enregistrés
+// comme deux produits distincts avant la détection automatique).
+export const listDuplicates = createServerFn().handler(async () => {
+  return findDuplicatePairs(await loadCodeRefs())
+})
+
+// Fusionne `dropId` dans `keepId` : codes-barres, stock et menus sont
+// rattachés au produit conservé, puis le doublon est supprimé.
+export const mergeProducts = createServerFn({ method: 'POST' })
+  .validator((data: { keepId: number; dropId: number }) => data)
+  .handler(async ({ data }) => {
+    if (data.keepId === data.dropId) throw new Error('Produits identiques')
+    return db.transaction(async (tx) => {
+      const [drop] = await tx.select().from(products).where(eq(products.id, data.dropId))
+      if (!drop) throw new Error('Produit à fusionner introuvable')
+      await tx.update(barcodes).set({ productId: data.keepId }).where(eq(barcodes.productId, data.dropId))
+      await tx
+        .update(menuEntries)
+        .set({ productId: data.keepId })
+        .where(eq(menuEntries.productId, data.dropId))
+      const [kept] = await tx
+        .update(products)
+        .set({
+          stock: sql`${products.stock} + ${drop.stock}`,
+          imageUrl: sql`COALESCE(${products.imageUrl}, ${drop.imageUrl})`,
+        })
+        .where(eq(products.id, data.keepId))
+        .returning()
+      await tx.delete(products).where(eq(products.id, data.dropId))
+      return kept
+    })
   })
 
 export const deleteProduct = createServerFn({ method: 'POST' })

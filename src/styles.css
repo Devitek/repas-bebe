@@ -130,6 +130,8 @@ th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(
 .scan-result { margin-top: 1rem; }
 .success { color: var(--green); font-weight: 700; }
 .warn { color: #b26a00; font-size: 0.8rem; font-weight: 700; }
+.match-banner { background: #e8f5e9; border-color: #81c784; margin: 0.6rem 0; }
+.match-banner .muted { margin-top: 0.25rem; }
 .stepper button { min-width: 44px; min-height: 44px; font-size: 1.2rem; }
 .stepper-value { font-size: 1.3rem; font-weight: 700; min-width: 2rem; text-align: center; }
 .warn-banner { background: #fff3e0; border-color: #ffb74d; color: #7a4a00; font-size: 0.92rem; }

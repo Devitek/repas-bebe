@@ -16,7 +16,7 @@ const KEYWORDS: [RegExp, Category][] = [
 
 const SOIR = /\b(repas|menus?|d[iî]ners?|douceurs?)\s+(du\s+)?soir\b|\bdu\s+soir\b/
 
-function normalize(s: string): string {
+export function normalize(s: string): string {
   return s
     .toLowerCase()
     .normalize('NFD')
