@@ -236,6 +236,7 @@
 .field__label { font-size: var(--fs-12-5); font-weight: 700; color: var(--texte-2); }
 .field__modified { font-size: var(--fs-11-5); font-weight: 800; color: var(--accent-texte); }
 .field__error { font-size: var(--fs-12-5); font-weight: 600; color: var(--erreur); }
+.field__hint { font-size: var(--fs-12-5); color: var(--texte-2); line-height: 1.4; }
 
 .input {
   width: 100%;

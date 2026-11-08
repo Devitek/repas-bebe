@@ -89,7 +89,8 @@ export const scanBarcode = createServerFn({ method: 'POST' })
     try {
       const res = await fetch(
         `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,image_front_url,quantity`,
-        { headers: { 'User-Agent': 'repas-bebe/1.0 (homelab app)' } },
+        // OFF lent ou indisponible : on n'attend pas plus de 5 s (→ « inconnu »)
+        { headers: { 'User-Agent': 'repas-bebe/1.0 (homelab app)' }, signal: AbortSignal.timeout(5000) },
       )
       if (res.ok) {
         const json = (await res.json()) as any

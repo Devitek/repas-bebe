@@ -36,6 +36,8 @@ export function TextField({
   modified,
   error,
   big = false,
+  highlight = false,
+  hint,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & {
   label: ReactNode
@@ -43,6 +45,9 @@ export function TextField({
   error?: ReactNode
   /** Champ « Nom » de la fiche : 16/700, hauteur min. 48. */
   big?: boolean
+  /** Champ à remplir en priorité : bord accent. */
+  highlight?: boolean
+  hint?: ReactNode
 }) {
   const id = useId()
   return (
@@ -52,15 +57,21 @@ export function TextField({
       </FieldLabel>
       <input
         id={id}
-        className={`input${big ? ' input--lg' : ''}${modified ? ' is-modified' : ''}${error ? ' is-error' : ''}`}
+        className={`input${big ? ' input--lg' : ''}${modified || highlight ? ' is-modified' : ''}${error ? ' is-error' : ''}`}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-err` : undefined}
+        aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
         {...rest}
       />
-      {error && (
+      {error ? (
         <span id={`${id}-err`} className="field__error">
           {error}
         </span>
+      ) : (
+        hint && (
+          <span id={`${id}-hint`} className="field__hint">
+            {hint}
+          </span>
+        )
       )}
     </div>
   )
