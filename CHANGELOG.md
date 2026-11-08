@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/CaporalDead/repas-bebe/compare/v1.2.0...v1.3.0) (2026-11-08)
+
+
+### Features
+
+* **menu:** remplacer un pot du menu en un tap ([2af1283](https://github.com/CaporalDead/repas-bebe/commit/2af12838c1cbd6f97fd6433d532b4633a37c0cb6))
+* **stock:** refuser une fusion proposée, définitivement ([547a123](https://github.com/CaporalDead/repas-bebe/commit/547a1232f8746cf72657b78ef723d565a8b44713))
+
+
+### Bug Fixes
+
+* **menu:** « Régénérer » propose vraiment un autre menu, sans plats proches enchaînés ([7a2841c](https://github.com/CaporalDead/repas-bebe/commit/7a2841ce276eb0940550df2195eef8ae3f2281fd))
+
 ## [1.2.0](https://github.com/CaporalDead/repas-bebe/compare/v1.1.0...v1.2.0) (2026-11-08)
 
 
