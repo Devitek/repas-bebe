@@ -5,6 +5,14 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+  # Appelé par release-please.yml avec le tag de release (ex. v1.0.0) :
+  # ne dépend ni du message de commit ni de la méthode de merge.
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Tag de release à construire et publier (ex. v1.0.0)'
+        type: string
+        required: true
 
 env:
   REGISTRY: ghcr.io
@@ -20,6 +28,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Compute release version
+        id: ver
+        if: inputs.tag != ''
+        run: |
+          tag="${{ inputs.tag }}"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -31,13 +48,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Read package version
-        id: pkg
-        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
-
-      # Les tags v* créés par release-please (GITHUB_TOKEN) ne déclenchent pas
-      # ce workflow : on tague donc aussi X.Y.Z depuis package.json quand le
-      # commit sur main est le commit de release.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v5
@@ -49,8 +59,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(main): release') }}
-            type=raw,value=v${{ steps.pkg.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(main): release') }}
+            type=raw,value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
+            type=raw,value=${{ steps.ver.outputs.version }},enable=${{ inputs.tag != '' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
