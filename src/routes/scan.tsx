@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { scanBarcode, registerBarcode, listProducts } from '../server/products'
+import { scanBarcode, registerBarcode, listProducts, updateProduct } from '../server/products'
 import type { ScanResult } from '../server/products'
 import type { Category } from '../db/schema'
 import { suggestFromName } from '../lib/suggest'
@@ -134,6 +134,10 @@ function ScanPage() {
         </div>
       )}
 
+      {result?.status === 'known' && (
+        <KnownProductCard key={result.product.id + ':' + result.product.stock} result={result} />
+      )}
+
       {result?.status === 'unknown' && (
         <NewBarcodeForm
           key={result.barcode}
@@ -145,6 +149,61 @@ function ScanPage() {
           }}
         />
       )}
+    </div>
+  )
+}
+
+// Après le scan d'un pot connu : classification actuelle, corrigeable en un clic
+// (utile quand un pot « du soir » a été enregistré en midi : la mention n'existe
+// que sur l'emballage, pas dans Open Food Facts).
+function KnownProductCard({ result }: { result: Extract<ScanResult, { status: 'known' }> }) {
+  const [category, setCategory] = useState<Category>(result.product.category)
+  const [slot, setSlot] = useState<'midi' | 'soir'>(result.product.slot)
+  const [saved, setSaved] = useState(false)
+
+  const save = async (newCategory: Category, newSlot: 'midi' | 'soir') => {
+    const updated = await updateProduct({
+      data: { productId: result.product.id, category: newCategory, slot: newSlot },
+    })
+    setCategory(updated.category)
+    setSlot(updated.slot)
+    setSaved(true)
+  }
+
+  return (
+    <div className="card scan-result">
+      <div className="row">
+        <span className="muted">Classé :</span>
+        <select
+          value={slot}
+          onChange={(e) => {
+            const s = e.target.value as 'midi' | 'soir'
+            setSlot(s)
+            void save(category, s)
+          }}
+        >
+          <option value="midi">🌞 Midi</option>
+          <option value="soir">🌙 Soir</option>
+        </select>
+        <select
+          value={slot === 'soir' ? 'vege' : category}
+          disabled={slot === 'soir'}
+          title={slot === 'soir' ? 'Les pots du soir sont toujours végétariens' : undefined}
+          onChange={(e) => {
+            const c = e.target.value as Category
+            setCategory(c)
+            void save(c, slot)
+          }}
+        >
+          {CATEGORIES.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        {saved && <span className="success">✓ corrigé</span>}
+      </div>
+      {slot === 'soir' && <p className="muted">Pot du soir → végétarien d'office.</p>}
     </div>
   )
 }

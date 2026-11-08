@@ -7,7 +7,13 @@ import type { Category } from '../db/schema'
 export type ScanResult =
   | {
       status: 'known'
-      product: { id: number; name: string; stock: number }
+      product: {
+        id: number
+        name: string
+        stock: number
+        category: Category
+        slot: 'midi' | 'soir'
+      }
       added: number
     }
   | {
@@ -34,7 +40,13 @@ export const scanBarcode = createServerFn({ method: 'POST' })
         .returning()
       return {
         status: 'known',
-        product: { id: updated.id, name: updated.name, stock: updated.stock },
+        product: {
+          id: updated.id,
+          name: updated.name,
+          stock: updated.stock,
+          category: updated.category,
+          slot: updated.slot,
+        },
         added: existing.unitsPerPack,
       }
     }
