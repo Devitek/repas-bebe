@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/CaporalDead/repas-bebe/compare/v1.1.0...v1.2.0) (2026-11-08)
+
+
+### Features
+
+* **scan:** rattacher pot unitaire et pack d'un même produit (un seul stock) ([89c6708](https://github.com/CaporalDead/repas-bebe/commit/89c67085bf4f2050236ffa663955889d3e6054ba))
+
 ## [1.1.0](https://github.com/CaporalDead/repas-bebe/compare/v1.0.0...v1.1.0) (2026-11-08)
 
 
