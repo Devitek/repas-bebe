@@ -72,7 +72,7 @@ function StockPage() {
   const soir = products.filter((p) => p.slot === 'soir')
 
   return (
-    <div>
+    <div className="legacy-page">
       <h1>Stock de pots</h1>
       {duplicates.pairs.length > 0 && (
         <div className="card match-banner">

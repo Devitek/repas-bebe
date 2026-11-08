@@ -1,14 +1,16 @@
 import {
   createRootRoute,
   HeadContent,
-  Link,
   Outlet,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import legacyCss from '../styles.css?url'
 import tokensCss from '../styles/tokens.css?url'
 import appCss from '../styles/app.css?url'
+import { TabBar, TopBar, isDetailPath } from '../components/Nav'
+import { ToastProvider } from '../components/ui'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -37,20 +39,22 @@ function Document({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <nav className="topnav">
-          <Link to="/" activeProps={{ className: 'active' }} activeOptions={{ exact: true }}>
-            🍽️ Menu
-          </Link>
-          <Link to="/scan" activeProps={{ className: 'active' }}>
-            📷 Scanner
-          </Link>
-          <Link to="/stock" activeProps={{ className: 'active' }}>
-            📦 Stock
-          </Link>
-        </nav>
-        <main>{children}</main>
+        <ToastProvider>
+          <AppFrame>{children}</AppFrame>
+        </ToastProvider>
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function AppFrame({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  return (
+    <div className={`app${isDetailPath(pathname) ? ' is-detail' : ''}`}>
+      <TopBar />
+      <main className="app-main">{children}</main>
+      <TabBar />
+    </div>
   )
 }

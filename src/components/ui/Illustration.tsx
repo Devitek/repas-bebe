@@ -31,19 +31,21 @@ export function Illustration({ name }: { name: 'menu' | 'placard' }) {
   )
 }
 
-// Icônes de navigation : contours de 2,5 px.
+// Icônes de navigation : dessins simples en contour de 2,5 px (maquette).
 export function IconMenu() {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 7h16M4 12h16M4 17h10" />
+      <path d="M3.5 6h17M3.5 12h17M3.5 18h11" />
     </svg>
   )
 }
 
+// Viseur de scan : rectangle arrondi + ligne de visée.
 export function IconScan() {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" />
+      <rect x="2.5" y="5" width="19" height="14" rx="4" />
+      <path d="M7 12h10" />
     </svg>
   )
 }
@@ -51,8 +53,8 @@ export function IconScan() {
 export function IconStock() {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="9" width="16" height="11" rx="2.5" />
-      <path d="M6.5 9V6.5A1.5 1.5 0 0 1 8 5h8a1.5 1.5 0 0 1 1.5 1.5V9M10 13h4" />
+      <rect x="4" y="5" width="16" height="15" rx="3.5" />
+      <path d="M4 10h16" />
     </svg>
   )
 }

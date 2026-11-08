@@ -13,32 +13,7 @@
 
 
 
-nav.topnav {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--old-card);
-  border-bottom: 1px solid var(--old-border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-nav.topnav a {
-  text-decoration: none;
-  color: var(--old-text);
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-nav.topnav a.active {
-  background: var(--old-accent);
-  color: white;
-}
-
-main {
+.legacy-page {
   max-width: 820px;
   margin: 0 auto;
   padding: 1rem;

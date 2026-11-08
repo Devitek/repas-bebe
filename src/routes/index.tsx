@@ -67,7 +67,7 @@ function MenuPage() {
   }
 
   return (
-    <div>
+    <div className="legacy-page">
       <h1>Menu de la semaine</h1>
 
       <div className="row" style={{ marginBottom: '1rem' }}>

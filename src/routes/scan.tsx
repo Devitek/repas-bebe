@@ -121,7 +121,7 @@ function ScanPage() {
   }, [])
 
   return (
-    <div>
+    <div className="legacy-page">
       <h1>Scanner un pot</h1>
 
       <div className="card">
