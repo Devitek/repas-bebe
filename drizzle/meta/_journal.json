@@ -15,6 +15,13 @@
       "when": 1794140584028,
       "tag": "0001_yielding_komodo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794144375933,
+      "tag": "0002_wooden_marvex",
+      "breakpoints": true
     }
   ]
 }

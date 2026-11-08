@@ -7,6 +7,7 @@ import {
   date,
   timestamp,
   pgEnum,
+  primaryKey,
 } from 'drizzle-orm/pg-core'
 
 // Catégorie protéique du pot (pour la rotation du midi)
@@ -67,6 +68,22 @@ export const menuEntries = pgTable('menu_entries', {
     onDelete: 'set null',
   }),
 })
+
+// Rapprochements refusés (« ce ne sont pas les mêmes produits ») :
+// la paire n'est plus jamais proposée à la fusion. product_a < product_b.
+export const dismissedDuplicates = pgTable(
+  'dismissed_duplicates',
+  {
+    productA: integer('product_a')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    productB: integer('product_b')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.productA, t.productB] })],
+)
 
 export type Product = typeof products.$inferSelect
 export type Category = Product['category']

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { eq, sql, asc, and, isNull } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes, menuEntries } from '../db/schema'
+import { products, barcodes, menuEntries, dismissedDuplicates } from '../db/schema'
 import type { Category } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
 import type { Candidate, CodeRef } from '../lib/match'
@@ -17,6 +17,15 @@ async function loadCodeRefs(): Promise<CodeRef[]> {
     })
     .from(barcodes)
     .innerJoin(products, eq(barcodes.productId, products.id))
+}
+
+// Enregistre des paires refusées (ordre normalisé a < b, sans doublon).
+async function dismissPairs(pairs: [number, number][]) {
+  const rows = pairs
+    .filter(([a, b]) => a !== b)
+    .map(([a, b]) => ({ productA: Math.min(a, b), productB: Math.max(a, b) }))
+  if (rows.length === 0) return
+  await db.insert(dismissedDuplicates).values(rows).onConflictDoNothing()
 }
 
 export type ScanResult =
@@ -110,6 +119,9 @@ export const registerBarcode = createServerFn({ method: 'POST' })
       existingProductId?: number
       // Photo OFF du code rattaché, pour compléter un produit qui n'en a pas
       imageUrl?: string
+      // Candidats proposés au scan mais refusés (« nouveau produit ») :
+      // la fusion avec eux ne sera plus proposée.
+      rejectedCandidateIds?: number[]
       newProduct?: {
         name: string
         brand?: string
@@ -143,6 +155,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
         })
         .returning()
       productId = p.id
+      await dismissPairs((data.rejectedCandidateIds ?? []).map((id) => [id, p.id]))
     } else {
       throw new Error('existingProductId ou newProduct requis')
     }
@@ -196,7 +209,26 @@ export const updateProduct = createServerFn({ method: 'POST' })
 // Doublons probables déjà en base (ex. pot unitaire et pack enregistrés
 // comme deux produits distincts avant la détection automatique).
 export const listDuplicates = createServerFn().handler(async () => {
-  return findDuplicatePairs(await loadCodeRefs())
+  const dismissed = await db.select().from(dismissedDuplicates)
+  const refused = new Set(dismissed.map((d) => `${d.productA}-${d.productB}`))
+  const pairs = findDuplicatePairs(await loadCodeRefs()).filter(
+    (p) => !refused.has(`${Math.min(p.keepId, p.dropId)}-${Math.max(p.keepId, p.dropId)}`),
+  )
+  return { pairs, dismissedCount: dismissed.length }
+})
+
+// « Ce ne sont pas les mêmes produits » : la paire n'est plus proposée.
+export const dismissDuplicate = createServerFn({ method: 'POST' })
+  .validator((data: { productA: number; productB: number }) => data)
+  .handler(async ({ data }) => {
+    await dismissPairs([[data.productA, data.productB]])
+    return { ok: true }
+  })
+
+// Annule tous les refus (en cas d'erreur) : les paires sont reproposées.
+export const clearDismissedDuplicates = createServerFn({ method: 'POST' }).handler(async () => {
+  await db.delete(dismissedDuplicates)
+  return { ok: true }
 })
 
 // Fusionne `dropId` dans `keepId` : codes-barres, stock et menus sont
@@ -213,6 +245,18 @@ export const mergeProducts = createServerFn({ method: 'POST' })
         .update(menuEntries)
         .set({ productId: data.keepId })
         .where(eq(menuEntries.productId, data.dropId))
+      // Les refus du produit absorbé sont reportés sur le produit conservé
+      // (sinon la suppression en cascade les perdrait).
+      await tx.execute(sql`
+        INSERT INTO dismissed_duplicates (product_a, product_b)
+        SELECT LEAST(${data.keepId}::int, other), GREATEST(${data.keepId}::int, other)
+        FROM (
+          SELECT CASE WHEN product_a = ${data.dropId} THEN product_b ELSE product_a END AS other
+          FROM dismissed_duplicates
+          WHERE product_a = ${data.dropId} OR product_b = ${data.dropId}
+        ) s
+        WHERE other <> ${data.keepId}
+        ON CONFLICT DO NOTHING`)
       const [kept] = await tx
         .update(products)
         .set({

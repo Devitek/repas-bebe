@@ -6,6 +6,8 @@ import {
   updateProduct,
   listDuplicates,
   mergeProducts,
+  dismissDuplicate,
+  clearDismissedDuplicates,
 } from '../server/products'
 import type { Category } from '../db/schema'
 
@@ -39,6 +41,17 @@ function StockPage() {
     await router.invalidate()
   }
 
+  const dismiss = async (productA: number, productB: number) => {
+    await dismissDuplicate({ data: { productA, productB } })
+    await router.invalidate()
+  }
+
+  const restoreDismissed = async () => {
+    if (!confirm('Reproposer toutes les fusions refusées ?')) return
+    await clearDismissedDuplicates()
+    await router.invalidate()
+  }
+
   const adjust = async (productId: number, delta: number) => {
     await adjustStock({ data: { productId, delta } })
     await router.invalidate()
@@ -61,14 +74,15 @@ function StockPage() {
   return (
     <div>
       <h1>Stock de pots</h1>
-      {duplicates.length > 0 && (
+      {duplicates.pairs.length > 0 && (
         <div className="card match-banner">
           <strong>🔗 Doublons probables</strong>
           <p className="muted">
             Même produit enregistré deux fois (ex. pot unitaire et pack avec des codes-barres
-            différents). La fusion regroupe les codes-barres et additionne le stock.
+            différents). La fusion regroupe les codes-barres et additionne le stock. Si ce ne
+            sont pas les mêmes, refuse : la paire ne sera plus proposée.
           </p>
-          {duplicates.map((d) => (
+          {duplicates.pairs.map((d) => (
             <div className="row" key={`${d.keepId}-${d.dropId}`} style={{ marginTop: '0.5rem' }}>
               <span>
                 « {d.dropName} » → « {d.keepName} »
@@ -77,9 +91,20 @@ function StockPage() {
               <button className="small" onClick={() => merge(d.keepId, d.dropId)}>
                 Fusionner
               </button>
+              <button className="small secondary" onClick={() => dismiss(d.keepId, d.dropId)}>
+                Pas le même produit
+              </button>
             </div>
           ))}
         </div>
+      )}
+      {duplicates.dismissedCount > 0 && (
+        <p className="muted">
+          {duplicates.dismissedCount} rapprochement(s) refusé(s).{' '}
+          <button className="small secondary" onClick={restoreDismissed}>
+            Reproposer
+          </button>
+        </p>
       )}
       <Section title="🌞 Pots du midi" items={midi} onAdjust={adjust} onRemove={remove} onUpdate={update} />
       <Section title="🌙 Pots du soir" items={soir} onAdjust={adjust} onRemove={remove} onUpdate={update} />

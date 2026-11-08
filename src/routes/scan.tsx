@@ -292,6 +292,8 @@ function NewBarcodeForm({
                   category,
                   slot,
                 },
+                // Rapprochement proposé mais refusé : ne plus le reproposer
+                rejectedCandidateIds: result.candidates.map((c) => c.productId),
               },
       })
       onDone(`+${res.added} « ${res.product.name} » → stock : ${res.product.stock}`)
@@ -336,6 +338,11 @@ function NewBarcodeForm({
         <option value="new">Un nouveau produit</option>
         <option value="existing">Un produit déjà en stock (pot unitaire ou pack)</option>
       </select>
+      {top && mode === 'new' && (
+        <p className="muted">
+          Rapprochement avec « {top.productName} » refusé : la fusion ne sera plus proposée.
+        </p>
+      )}
 
       {mode === 'existing' ? (
         <>
