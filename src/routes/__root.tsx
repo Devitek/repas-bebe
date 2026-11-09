@@ -1,15 +1,21 @@
 import {
   createRootRoute,
   HeadContent,
+  Link,
   Outlet,
   Scripts,
+  useRouter,
   useRouterState,
 } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import tokensCss from '../styles/tokens.css?url'
 import appCss from '../styles/app.css?url'
 import { TabBar, TopBar, isDetailPath } from '../components/Nav'
-import { ToastProvider } from '../components/ui'
+import { Banner, Button, EmptyState, ToastProvider } from '../components/ui'
+import { buttonClass } from '../components/ui/Button'
+import { registerServiceWorker, useCachePageForOffline, useOnline } from '../lib/pwa'
+import { isNetworkError } from '../lib/errors'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -38,6 +44,7 @@ export const Route = createRootRoute({
   }),
   component: Outlet,
   shellComponent: Document,
+  errorComponent: PageError,
 })
 
 function Document({ children }: { children: ReactNode }) {
@@ -58,11 +65,45 @@ function Document({ children }: { children: ReactNode }) {
 
 function AppFrame({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const online = useOnline()
+  useEffect(registerServiceWorker, [])
+  useCachePageForOffline(pathname)
   return (
     <div className={`app${isDetailPath(pathname) ? ' is-detail' : ''}`}>
       <TopBar />
+      {!online && (
+        <div className="offline-bar">
+          <Banner kind="info" lead="Hors connexion.">
+            Tu consultes la dernière version enregistrée. Les modifications seront possibles au retour du réseau.
+          </Banner>
+        </div>
+      )}
       <main className="app-main">{children}</main>
       <TabBar />
+    </div>
+  )
+}
+
+// Page qui n'a pas pu se charger (ex. hors connexion et jamais consultée).
+function PageError({ error }: { error: unknown }) {
+  const router = useRouter()
+  const offline = isNetworkError(error) || (typeof navigator !== 'undefined' && !navigator.onLine)
+  return (
+    <div className="page page--error">
+      <EmptyState
+        illustration="menu"
+        title={offline ? 'Pas de connexion' : "Cette page n'a pas pu s'afficher"}
+        action={<Button size="xl" block onClick={() => void router.invalidate()}>Réessayer</Button>}
+        secondary={
+          <Link to="/" className={buttonClass('link', 'md')}>
+            Ouvrir le menu
+          </Link>
+        }
+      >
+        {offline
+          ? "Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible."
+          : 'Réessaie dans un instant.'}
+      </EmptyState>
     </div>
   )
 }

@@ -104,3 +104,14 @@
   .page { max-width: var(--contenu-max); margin: 0 auto; padding: var(--e-5) 28px var(--e-6); }
   .page__title { font-size: var(--fs-26); }
 }
+
+/* ---------- Hors connexion ---------- */
+.offline-bar {
+  position: sticky; top: 0; z-index: 25;
+  padding: calc(env(safe-area-inset-top) + var(--e-2)) var(--e-4) var(--e-2);
+  background: var(--fond);
+}
+.page--error { max-width: 520px; padding-top: var(--e-6); }
+@media (min-width: 900px) {
+  .offline-bar { top: var(--nav-h); max-width: var(--contenu-max); margin: 0 auto; padding: var(--e-3) 28px 0; background: transparent; }
+}

@@ -19,6 +19,8 @@ Petite app web auto-hébergée pour gérer le stock de petits pots et générer 
 - **Stock** : liste en cartes, recherche, filtres (Midi, Soir, À racheter), ajustement direct (+/−), doublons probables à fusionner ou refuser.
 - **Fiche produit** (`/produit/:id`) : tout modifier (nom, marque, créneau, catégorie, stock, pots par code), gérer les codes-barres (modifier, rescanner, ajouter, retirer, déplacer depuis un autre produit), fusionner un doublon, voir où le pot est au menu, supprimer.
 
+- **Application installable** (Chrome Android : menu ⋮ → « Installer l'application ») avec **consultation hors ligne** : le menu, le stock et les fiches déjà ouverts restent lisibles sans réseau (dernière version enregistrée) ; les modifications demandent le réseau. Service worker : `public/sw.js` (réseau d'abord, copie locale en secours).
+
 Design : voir `design_handoff_repas_bebe/` (spécification, maquettes et tokens). Les composants
 n'utilisent que les variables de `src/styles/tokens.css` (copie du handoff) et `src/styles/tokens-extra.css`.
 
