@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/CaporalDead/repas-bebe/compare/v1.4.0...v1.5.0) (2026-11-09)
+
+
+### Features
+
+* **pwa:** application installable sur Android (manifeste + icônes) ([b91e211](https://github.com/CaporalDead/repas-bebe/commit/b91e21151544c814f32ef5030c9187459687edda))
+
 ## [1.4.0](https://github.com/CaporalDead/repas-bebe/compare/v1.3.0...v1.4.0) (2026-11-09)
 
 
