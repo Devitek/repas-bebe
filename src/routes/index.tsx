@@ -22,7 +22,7 @@ export const Route = createFileRoute('/')({
 const GROUP_LABELS: Record<string, string> = { viande: 'viande', poisson: 'poisson', vege: 'végétarien' }
 
 type Day = { day: string; midi?: MenuEntry; soir?: MenuEntry }
-type BannerState = { lead: string; text: string } | null
+type BannerState = { lead: string; text: string; retry?: () => void } | null
 
 function MenuPage() {
   const { menuData, week } = Route.useLoaderData()
@@ -65,7 +65,11 @@ function MenuPage() {
     } catch (e) {
       setError(
         isNetworkError(e)
-          ? { lead: 'Pas de connexion.', text: `${failText}, réessaie dans un instant.` }
+          ? {
+              lead: 'Pas de connexion.',
+              text: `${failText}, réessaie dans un instant.`,
+              retry: () => void run(kind, fn, failText),
+            }
           : { lead: 'Impossible.', text: errorText(e) },
       )
       return false
@@ -180,7 +184,17 @@ function MenuPage() {
 
         <div className="menu-banners">
           {error && (
-            <Banner kind="erreur" lead={error.lead}>
+            <Banner
+              kind="erreur"
+              lead={error.lead}
+              action={
+                error.retry && (
+                  <Button variant="link" size="sm" className="banner__retry" onClick={error.retry} disabled={!!busy}>
+                    Réessayer
+                  </Button>
+                )
+              }
+            >
               {error.text}
             </Banner>
           )}

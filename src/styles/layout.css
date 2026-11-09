@@ -61,10 +61,10 @@
     background: var(--carte);
     border-bottom: 1px solid var(--tabbar-bord);
   }
-  .topbar__brand { font-size: var(--fs-18); font-weight: 800; color: var(--accent-texte); }
+  .topbar__brand { min-height: var(--cible); display: flex; align-items: center; font-size: var(--fs-18); font-weight: 800; color: var(--accent-texte); }
   .topbar__tabs { display: flex; gap: var(--e-1); }
   .topbar__tab {
-    height: 40px; padding: 0 var(--e-4);
+    height: var(--cible); padding: 0 var(--e-4);
     display: flex; align-items: center;
     border-radius: var(--r-pill);
     color: var(--texte-2); font-weight: 600;

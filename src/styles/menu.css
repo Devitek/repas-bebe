@@ -191,7 +191,7 @@
   .menu-head { padding: 0; }
   .weeknav { justify-content: flex-start; gap: var(--e-3); }
   .weeknav__arrow {
-    width: 40px; height: 40px;
+    width: var(--cible); height: var(--cible);
     border: 1px solid var(--bord);
     font-size: var(--fs-19);
   }

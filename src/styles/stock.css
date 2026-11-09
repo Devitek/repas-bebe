@@ -109,15 +109,15 @@
   .stock__head { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 14px; }
   .stock__head .page__title { font-size: var(--fs-26); }
   .stock__count { font-size: var(--fs-14); }
-  .search { flex: none; width: 320px; height: var(--cible); margin-left: auto; }
+  .search { flex: none; width: 320px; height: 48px; margin-left: auto; }
   .pills { flex: none; }
   .pill--all, .pill--midi, .pill--soir { display: none; }
-  .pill { height: 40px; }
+  .pill { height: var(--cible); }
 
   .dups { display: grid; grid-template-columns: 300px repeat(auto-fit, minmax(240px, 1fr)); }
   .dups__intro { padding: 14px var(--e-4); gap: var(--e-1); }
   .dup { border-top: none; border-left: 1px solid var(--succes-doux); padding: 14px var(--e-4); justify-content: space-between; }
-  .dup__actions .btn { flex: none; height: 40px; padding: 0 var(--e-4); }
+  .dup__actions .btn { flex: none; padding: 0 var(--e-4); }
   .dups__refused--desk { display: flex; border: none; padding: 0; margin-top: var(--e-1); justify-content: flex-start; gap: var(--e-1); }
   .dups__refused--mobile { display: none; }
   .dups__refused--mobile.is-alone { display: flex; }

@@ -1,4 +1,4 @@
-# 🍼 Repas Bébé
+# Repas Bébé
 
 Petite app web auto-hébergée pour gérer le stock de petits pots et générer les menus de la semaine (midi + soir) en variant végé / viandes / poisson.
 
@@ -6,17 +6,21 @@ Petite app web auto-hébergée pour gérer le stock de petits pots et générer 
 
 ## Fonctionnalités
 
-- **📷 Scanner** : scan du code-barres (caméra du téléphone ou saisie manuelle).
-  - Code connu → incrémente le stock automatiquement.
-  - Code inconnu → lookup Open Food Facts (nom, marque, photo pré-remplis), tu choisis la catégorie (végé, bœuf, poulet, dinde, veau, porc, agneau, poisson) et le créneau (midi / soir).
+- **Scanner** : scan du code-barres (caméra du téléphone ou saisie manuelle).
+  - Code connu → incrémente le stock automatiquement ; la caméra se fige après chaque lecture (« Scanner le pot suivant ») pour ne jamais compter deux fois le même pot.
+  - Code inconnu → lookup Open Food Facts (nom, marque, photo, contenance pré-remplis), tu choisis la catégorie (végé, bœuf, poulet, dinde, canard, veau, porc, agneau, poisson) et le créneau (midi / soir).
   - Les **packs** (code-barres différent du pot unitaire) sont liés au produit existant avec une quantité (ex : ×2).
-- **🍽️ Menu** : génération d'un menu hebdo (lundi → dimanche), un pot midi + un pot soir.
+- **Menu** : génération d'un menu hebdo (lundi → dimanche), un pot midi + un pot soir.
   - Midi : rotation équilibrée (~3 viandes variées, 2 poissons, 2 végé), jamais deux jours consécutifs du même groupe, en fonction du stock réel.
   - Soir : uniquement les pots « spécial soir », en alternant les produits.
   - Jamais deux plats proches de suite (ex. bolognaise bœuf puis bolognaise végé), pots variés dans la semaine ; **Régénérer** tire un nouveau menu parmi les meilleurs.
   - **Remplacer un pot** : toucher un repas affiche les remplaçants classés (raisons : « proche de la veille », « déjà 2× cette semaine »…).
   - **Valider** le menu décompte le stock (un remplacement après validation corrige le stock).
-- **📦 Stock** : vue d'ensemble, ajustement manuel (+/−), suppression.
+- **Stock** : liste en cartes, recherche, filtres (Midi, Soir, À racheter), ajustement direct (+/−), doublons probables à fusionner ou refuser.
+- **Fiche produit** (`/produit/:id`) : tout modifier (nom, marque, créneau, catégorie, stock, pots par code), gérer les codes-barres (modifier, rescanner, ajouter, retirer, déplacer depuis un autre produit), fusionner un doublon, voir où le pot est au menu, supprimer.
+
+Design : voir `design_handoff_repas_bebe/` (spécification, maquettes et tokens). Les composants
+n'utilisent que les variables de `src/styles/tokens.css` (copie du handoff) et `src/styles/tokens-extra.css`.
 
 ## Installation (homelab, Node direct)
 
@@ -94,13 +98,20 @@ docker run -d --name repas-bebe-pg \
 
 ```
 src/
-├── db/schema.ts          # tables : products, barcodes (→ produit + qté/pack), menus, menu_entries
+├── db/schema.ts          # tables : products, barcodes (→ produit + qté/pack), menus, menu_entries, dismissed_duplicates
 ├── server/
-│   ├── products.ts       # server fns : scan, enregistrement code-barres, stock
-│   ├── menu.ts           # server fns : génération / lecture / validation du menu
+│   ├── products.ts       # server fns : scan, codes-barres, stock, fiche produit, doublons
+│   ├── menu.ts           # server fns : génération / lecture / validation / remplacement du menu
 │   └── menu-logic.ts     # algorithme pur de rotation (testable isolément)
+├── lib/                  # catégories (libellés + couleurs), EAN, dates, détection auto, rapprochements
+├── components/
+│   ├── ui/               # composants de base (Button, Stepper, BottomSheet, Toast, BarcodeField…)
+│   ├── menu/ scan/ product/ stock/   # composants propres à chaque écran
+│   └── Nav.tsx           # onglets en bas (mobile) / barre du haut (ordinateur)
+├── styles/               # tokens.css (handoff), tokens-extra.css, base, layout, un fichier par écran
 └── routes/
-    ├── index.tsx         # page Menu de la semaine
-    ├── scan.tsx          # page Scanner (html5-qrcode + Open Food Facts)
-    └── stock.tsx         # page Stock
+    ├── index.tsx         # Menu de la semaine
+    ├── scan.tsx          # Scanner (html5-qrcode + Open Food Facts)
+    ├── stock.tsx         # Stock
+    └── produit.$id.tsx   # Fiche produit
 ```

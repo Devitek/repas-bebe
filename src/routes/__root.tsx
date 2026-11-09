@@ -16,6 +16,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      // = --fond (une balise meta ne peut pas lire une variable CSS)
       { name: 'theme-color', content: '#faf6f0' },
       { title: 'Repas Bébé' },
     ],

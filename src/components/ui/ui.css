@@ -147,7 +147,7 @@
 .stepper.is-modified .stepper__field { border: 2px solid var(--accent); }
 .stepper__field:has(.stepper__input:focus-visible) { border: 2px solid var(--accent); box-shadow: var(--focus); }
 .stepper__input {
-  width: 3.2ch; padding: 0;
+  width: 3.2ch; height: 100%; padding: 0;
   border: none; background: transparent;
   text-align: right;
   font-size: var(--fs-28); font-weight: 800;
@@ -164,11 +164,14 @@
   flex: none;
 }
 .stepper--compact .stepper__btn {
+  position: relative;
   width: 40px; height: 100%;
   border-radius: var(--r-bandeau);
   background: transparent;
   font-size: var(--fs-19);
 }
+/* Boutons dessinés à 40 px (maquette) : zone tactile portée à 44 × 44 */
+.stepper--compact .stepper__btn::after { content: ''; position: absolute; inset: -2px -2px; }
 .stepper--compact .stepper__value { min-width: 24px; }
 .stepper--compact .stepper__num { font-size: var(--fs-15); }
 .stepper--compact.is-modified { border: 2px solid var(--accent); }
@@ -187,7 +190,8 @@
   color: var(--blanc); font-size: var(--fs-12); font-weight: 800;
 }
 .banner__text { flex: 1; text-wrap: pretty; }
-.banner__action { display: block; margin-top: var(--e-1); }
+.banner__action { display: block; margin: var(--e-1) 0 calc(-1 * var(--e-2)) calc(-1 * var(--e-2)); }
+.banner--erreur .btn--link { color: var(--erreur); text-decoration: underline; }
 .banner--info { background: var(--info-doux); color: var(--info-texte); }
 .banner--info .banner__icon { background: var(--info-texte); }
 .banner--alerte { background: var(--alerte-doux); color: var(--alerte-texte); }

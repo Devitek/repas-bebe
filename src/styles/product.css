@@ -172,7 +172,7 @@
   }
   .savebar .backlink { display: inline-flex; color: var(--blanc); }
   .savebar__label { margin-left: auto; color: var(--sable); font-size: var(--fs-14); }
-  .savebar__actions .btn { height: 40px; border-radius: var(--r-s); }
+  .savebar__actions .btn { height: var(--cible); border-radius: var(--r-s); }
   .savebar__cancel.btn--secondary { background: transparent; color: var(--blanc); border-color: var(--contour-photo); }
   .savebar__save { flex: none; padding: 0 20px; }
 
@@ -212,7 +212,7 @@
   .coderow__actions { margin: 0; gap: 0; }
   .coderow__actions .btn { padding: 0 6px; }
   .product__top { max-width: none; }
-  .coderow__units .stepper { width: 140px; justify-content: space-between; height: 40px; }
+  .coderow__units .stepper { width: 140px; justify-content: space-between; }
   .product__tip { display: none; }
 
   .danger { border: none; padding: 0; align-items: flex-end; }
