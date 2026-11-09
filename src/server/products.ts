@@ -212,7 +212,17 @@ export const getProduct = createServerFn()
   })
 
 export const listProducts = createServerFn().handler(async () => {
-  return db.select().from(products).orderBy(asc(products.slot), asc(products.category), asc(products.name))
+  const [rows, codes] = await Promise.all([
+    db.select().from(products).orderBy(asc(products.slot), asc(products.name)),
+    db
+      .select({ productId: barcodes.productId, code: barcodes.code, unitsPerPack: barcodes.unitsPerPack })
+      .from(barcodes)
+      .orderBy(asc(barcodes.unitsPerPack), asc(barcodes.code)),
+  ])
+  return rows.map((p) => ({
+    ...p,
+    codes: codes.filter((c) => c.productId === p.id).map(({ code, unitsPerPack }) => ({ code, unitsPerPack })),
+  }))
 })
 
 export const adjustStock = createServerFn({ method: 'POST' })

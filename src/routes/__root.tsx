@@ -6,7 +6,6 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import legacyCss from '../styles.css?url'
 import tokensCss from '../styles/tokens.css?url'
 import appCss from '../styles/app.css?url'
 import { TabBar, TopBar, isDetailPath } from '../components/Nav'
@@ -24,7 +23,6 @@ export const Route = createRootRoute({
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: tokensCss },
-      { rel: 'stylesheet', href: legacyCss },
       { rel: 'stylesheet', href: appCss },
     ],
   }),
