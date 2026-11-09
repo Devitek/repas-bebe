@@ -53,14 +53,17 @@ export function Stepper({
       </button>
       <span className="stepper__value">
         {editable ? (
-          <EditableNumber value={value} min={min} max={max} onCommit={set} label={label} disabled={disabled} />
+          <label className="stepper__field">
+            <EditableNumber value={value} min={min} max={max} onCommit={set} label={label} disabled={disabled} />
+            {unit && <span className="stepper__field-unit">{unit(value)}</span>}
+          </label>
         ) : (
           <span className="stepper__num" aria-live="polite">
             {prefix}
             {value}
           </span>
         )}
-        {unit && size === 'xl' && <span className="stepper__unit">{unit(value)}</span>}
+        {unit && size === 'xl' && !editable && <span className="stepper__unit">{unit(value)}</span>}
       </span>
       <button
         type="button"

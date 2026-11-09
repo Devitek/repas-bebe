@@ -1,10 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
-import { eq, sql, asc, and, isNull } from 'drizzle-orm'
+import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes, menuEntries, dismissedDuplicates } from '../db/schema'
+import { products, barcodes, menus, menuEntries, dismissedDuplicates } from '../db/schema'
 import type { Category } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
 import type { Candidate, CodeRef } from '../lib/match'
+import { digitsOnly, isValidEan } from '../lib/ean'
+import { mondayOf } from './menu-logic'
 
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
@@ -17,6 +19,16 @@ async function loadCodeRefs(): Promise<CodeRef[]> {
     })
     .from(barcodes)
     .innerJoin(products, eq(barcodes.productId, products.id))
+}
+
+// Doublons probables encore proposés (hors paires refusées).
+async function visibleDuplicates() {
+  const dismissed = await db.select().from(dismissedDuplicates)
+  const refused = new Set(dismissed.map((d) => `${d.productA}-${d.productB}`))
+  const pairs = findDuplicatePairs(await loadCodeRefs()).filter(
+    (p) => !refused.has(`${Math.min(p.keepId, p.dropId)}-${Math.max(p.keepId, p.dropId)}`),
+  )
+  return { pairs, dismissedCount: dismissed.length }
 }
 
 // Enregistre des paires refusées (ordre normalisé a < b, sans doublon).
@@ -232,14 +244,7 @@ export const updateProduct = createServerFn({ method: 'POST' })
 
 // Doublons probables déjà en base (ex. pot unitaire et pack enregistrés
 // comme deux produits distincts avant la détection automatique).
-export const listDuplicates = createServerFn().handler(async () => {
-  const dismissed = await db.select().from(dismissedDuplicates)
-  const refused = new Set(dismissed.map((d) => `${d.productA}-${d.productB}`))
-  const pairs = findDuplicatePairs(await loadCodeRefs()).filter(
-    (p) => !refused.has(`${Math.min(p.keepId, p.dropId)}-${Math.max(p.keepId, p.dropId)}`),
-  )
-  return { pairs, dismissedCount: dismissed.length }
-})
+export const listDuplicates = createServerFn().handler(async () => visibleDuplicates())
 
 // « Ce ne sont pas les mêmes produits » : la paire n'est plus proposée.
 export const dismissDuplicate = createServerFn({ method: 'POST' })
@@ -298,5 +303,175 @@ export const deleteProduct = createServerFn({ method: 'POST' })
   .validator((data: { productId: number }) => data)
   .handler(async ({ data }) => {
     await db.delete(products).where(eq(products.id, data.productId))
+    return { ok: true }
+  })
+
+// ---------- Fiche produit ----------
+
+// Tout ce qu'affiche la fiche : produit, codes-barres, doublons probables
+// (hors refus) et place dans le menu de la semaine en cours.
+export const getProductDetail = createServerFn()
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    const [product] = await db.select().from(products).where(eq(products.id, data.id))
+    if (!product) return null
+
+    const codes = await db
+      .select({ code: barcodes.code, unitsPerPack: barcodes.unitsPerPack })
+      .from(barcodes)
+      .where(eq(barcodes.productId, data.id))
+      .orderBy(asc(barcodes.unitsPerPack), asc(barcodes.code))
+
+    const { pairs } = await visibleDuplicates()
+    const mine = pairs.filter((p) => p.keepId === data.id || p.dropId === data.id)
+    const others = mine.length
+      ? await db.select().from(products).where(inArray(products.id, mine.map((p) => (p.keepId === data.id ? p.dropId : p.keepId))))
+      : []
+    const duplicates = mine.flatMap((p) => {
+      const otherId = p.keepId === data.id ? p.dropId : p.keepId
+      const o = others.find((x) => x.id === otherId)
+      if (!o) return []
+      return [
+        {
+          productId: o.id,
+          name: o.name,
+          brand: o.brand,
+          stock: o.stock,
+          imageUrl: o.imageUrl,
+          via: p.via,
+          otherCode: p.keepId === data.id ? p.dropCode : p.keepCode,
+        },
+      ]
+    })
+
+    // Menu de la semaine en cours (le plus récent pour cette semaine)
+    const weekStart = mondayOf(new Date())
+    const menu = await db.query.menus.findFirst({
+      where: eq(menus.weekStart, weekStart),
+      orderBy: (m, { desc }) => [desc(m.createdAt)],
+    })
+    const menuSlots = menu
+      ? await db
+          .select({ day: menuEntries.day, slot: menuEntries.slot })
+          .from(menuEntries)
+          .where(and(eq(menuEntries.menuId, menu.id), eq(menuEntries.productId, data.id)))
+          .orderBy(asc(menuEntries.day), asc(menuEntries.slot))
+      : []
+
+    return { product, codes, duplicates, menuSlots }
+  })
+
+// Enregistre le brouillon de la fiche : nom, marque, créneau, catégorie,
+// stock (valeur absolue, après un inventaire) et pots par code-barres.
+export const saveProduct = createServerFn({ method: 'POST' })
+  .validator(
+    (data: {
+      productId: number
+      name: string
+      brand: string | null
+      slot: 'midi' | 'soir'
+      category: Category
+      stock: number
+      codes: { code: string; unitsPerPack: number }[]
+    }) => data,
+  )
+  .handler(async ({ data }) => {
+    const name = data.name.trim()
+    if (!name) throw new Error('Le nom est obligatoire')
+    await db.transaction(async (tx) => {
+      await tx
+        .update(products)
+        .set({
+          name,
+          brand: data.brand?.trim() || null,
+          slot: data.slot,
+          // Les pots du soir sont toujours végé
+          category: data.slot === 'soir' ? 'vege' : data.category,
+          stock: Math.max(0, Math.round(data.stock)),
+        })
+        .where(eq(products.id, data.productId))
+      for (const c of data.codes) {
+        await tx
+          .update(barcodes)
+          .set({ unitsPerPack: Math.max(1, Math.min(12, Math.round(c.unitsPerPack))) })
+          .where(and(eq(barcodes.code, c.code), eq(barcodes.productId, data.productId)))
+      }
+    })
+    return { ok: true }
+  })
+
+export type BarcodeResult =
+  | { status: 'ok' }
+  | { status: 'invalid' }
+  | { status: 'taken'; takenBy: { id: number; name: string } }
+
+async function checkNewCode(code: string, productId: number): Promise<BarcodeResult> {
+  if (!isValidEan(code)) return { status: 'invalid' }
+  const [owner] = await db
+    .select({ id: products.id, name: products.name })
+    .from(barcodes)
+    .innerJoin(products, eq(barcodes.productId, products.id))
+    .where(eq(barcodes.code, code))
+  if (owner) return { status: 'taken', takenBy: owner }
+  return { status: 'ok' }
+}
+
+// Ajoute un code-barres au produit (ex. celui du pack). Le stock ne change pas.
+export const addBarcode = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; code: string; unitsPerPack: number }) => data)
+  .handler(async ({ data }): Promise<BarcodeResult> => {
+    const code = digitsOnly(data.code)
+    const check = await checkNewCode(code, data.productId)
+    if (check.status !== 'ok') return check
+    await db.insert(barcodes).values({
+      code,
+      productId: data.productId,
+      unitsPerPack: Math.max(1, Math.min(12, Math.round(data.unitsPerPack))),
+    })
+    return { status: 'ok' }
+  })
+
+// Remplace un code (« Modifier » / « Rescanner »), en gardant ses pots par code.
+export const replaceBarcode = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; oldCode: string; newCode: string }) => data)
+  .handler(async ({ data }): Promise<BarcodeResult> => {
+    const code = digitsOnly(data.newCode)
+    if (code === data.oldCode) return { status: 'ok' }
+    const check = await checkNewCode(code, data.productId)
+    if (check.status !== 'ok') return check
+    await db
+      .update(barcodes)
+      .set({ code })
+      .where(and(eq(barcodes.code, data.oldCode), eq(barcodes.productId, data.productId)))
+    return { status: 'ok' }
+  })
+
+export const removeBarcode = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; code: string }) => data)
+  .handler(async ({ data }) => {
+    await db.delete(barcodes).where(and(eq(barcodes.code, data.code), eq(barcodes.productId, data.productId)))
+    return { ok: true }
+  })
+
+// « Déplacer le code ici » : le code appartenait à un autre produit.
+// `replaceCode` : en modification, l'ancien code du produit est retiré.
+export const moveBarcode = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; code: string; unitsPerPack?: number; replaceCode?: string }) => data)
+  .handler(async ({ data }) => {
+    const code = digitsOnly(data.code)
+    await db.transaction(async (tx) => {
+      if (data.replaceCode && data.replaceCode !== code) {
+        await tx
+          .delete(barcodes)
+          .where(and(eq(barcodes.code, data.replaceCode), eq(barcodes.productId, data.productId)))
+      }
+      await tx
+        .update(barcodes)
+        .set({
+          productId: data.productId,
+          ...(data.unitsPerPack ? { unitsPerPack: Math.max(1, Math.min(12, data.unitsPerPack)) } : {}),
+        })
+        .where(eq(barcodes.code, code))
+    })
     return { ok: true }
   })

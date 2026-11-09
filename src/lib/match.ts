@@ -119,8 +119,19 @@ export function findCandidates(
 }
 
 // Doublons déjà en base : paires de produits distincts qui se ressemblent.
-export function findDuplicatePairs(refs: CodeRef[]) {
-  const pairs = new Map<string, { keepId: number; keepName: string; dropId: number; dropName: string; reason: string }>()
+export type DuplicatePair = {
+  keepId: number
+  keepName: string
+  keepCode: string
+  dropId: number
+  dropName: string
+  dropCode: string
+  via: 'ean' | 'name'
+  reason: string
+}
+
+export function findDuplicatePairs(refs: CodeRef[]): DuplicatePair[] {
+  const pairs = new Map<string, DuplicatePair>()
   for (const a of refs) {
     for (const b of refs) {
       if (a.productId >= b.productId) continue
@@ -131,8 +142,11 @@ export function findDuplicatePairs(refs: CodeRef[]) {
         pairs.set(key, {
           keepId: a.productId, // le plus ancien est conservé
           keepName: a.productName,
+          keepCode: a.code,
           dropId: b.productId,
           dropName: b.productName,
+          dropCode: b.code,
+          via: c.via,
           reason: c.via === 'ean' ? `codes-barres voisins (${a.code} ⇄ ${b.code})` : 'noms très proches',
         })
       }

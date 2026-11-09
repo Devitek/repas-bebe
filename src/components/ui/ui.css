@@ -135,15 +135,25 @@
 .stepper--xl .stepper__value { flex: 1; }
 .stepper--xl .stepper__num { font-size: var(--fs-30); line-height: 1; }
 .stepper--xl .stepper__unit { font: var(--t-meta); color: var(--texte-3); }
-.stepper__input {
-  width: 100%; max-width: 7ch;
+/* Nombre tapable : chiffre + unité dans une case encadrée (fiche produit) */
+.stepper__field {
+  width: 100%;
   height: var(--btn-h-xl);
-  border: 1.5px solid var(--bord); border-radius: var(--r-s);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1.5px solid var(--bord); border-radius: var(--r-m);
   background: var(--carte);
-  text-align: center;
+  cursor: text;
+}
+.stepper.is-modified .stepper__field { border: 2px solid var(--accent); }
+.stepper__field:has(.stepper__input:focus-visible) { border: 2px solid var(--accent); box-shadow: var(--focus); }
+.stepper__input {
+  width: 3.2ch; padding: 0;
+  border: none; background: transparent;
+  text-align: right;
   font-size: var(--fs-28); font-weight: 800;
 }
-.stepper.is-modified .stepper__input { border: 2px solid var(--accent); }
+.stepper__input:focus-visible { outline: none; box-shadow: none; }
+.stepper__field-unit { font-size: var(--fs-14); font-weight: 600; color: var(--texte-3); }
 
 /* Compact : bloc de 44 px au contour --bord */
 .stepper--compact {
