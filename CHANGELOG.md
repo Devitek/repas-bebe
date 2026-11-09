@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.4.0](https://github.com/CaporalDead/repas-bebe/compare/v1.3.0...v1.4.0) (2026-11-09)
+
+
+### Features
+
+* **menu:** refonte de l'écran Menu de la semaine ([050dcf3](https://github.com/CaporalDead/repas-bebe/commit/050dcf381d6b3ee5d5075ec05ec73e45e2f14fad))
+* **produit:** Fiche produit complète (/produit/$id) ([f695c90](https://github.com/CaporalDead/repas-bebe/commit/f695c9088eb13ade30efebb2ea6a9778ed012684))
+* **scan:** refonte de l'écran Scanner ([cb7baaa](https://github.com/CaporalDead/repas-bebe/commit/cb7baaa4b70a82bba97a98899eba39e91b1735d0))
+* **stock:** refonte de l'écran Stock ([43c3956](https://github.com/CaporalDead/repas-bebe/commit/43c39566cda87864b463c34e1b5ce53d77c77e0f))
+* **ui:** composants de base de la refonte ([9033bb3](https://github.com/CaporalDead/repas-bebe/commit/9033bb380fc88b91c1bd7214d13417ec6670a78c))
+* **ui:** navigation — onglets en bas (mobile), barre du haut (ordinateur) ([09daba6](https://github.com/CaporalDead/repas-bebe/commit/09daba6104268f4d36c0389ba883f4b6f8e30416))
+
+
+### Bug Fixes
+
+* **ui:** accent #c1523a pour un contraste AA du texte blanc sur les boutons ([9b81870](https://github.com/CaporalDead/repas-bebe/commit/9b81870e4d3f9033b05f0288a4282021baf73f9c))
+* **ui:** accent-texte #b0482e pour un contraste AA de l'onglet actif ([146bf76](https://github.com/CaporalDead/repas-bebe/commit/146bf76637b1fe454a82988fbdc5871d490c00c6))
+
 ## [1.3.0](https://github.com/CaporalDead/repas-bebe/compare/v1.2.0...v1.3.0) (2026-11-08)
 
 
