@@ -20,7 +20,7 @@
   --placeholder: #a89c93;
 
   /* Accent (coral) */
-  --accent: #c4553b;        /* primary buttons; white on it = 4.6:1 */
+  --accent: #c1523a;        /* primary buttons; white on it = 4.63:1 (ajusté : #c4553b du handoff = 4.46:1, sous AA) */
   --accent-texte: #b2492f;  /* links, active tab label */
   --accent-doux: #fbe6de;   /* selection bg, active tab pill */
   --accent-tres-doux: #fdf1ec; /* today row (desktop), suggested row */
@@ -72,7 +72,7 @@
   --ombre-1: 0 1px 2px rgb(80 50 30 / .06);
   --ombre-2: 0 10px 30px -12px rgb(60 40 20 / .35);
   --ombre-sheet: 0 -10px 30px rgb(0 0 0 / .15);
-  --ombre-scan: 0 6px 14px -4px rgb(196 85 59 / .6);
+  --ombre-scan: 0 6px 14px -4px rgb(193 82 58 / .6);
   --anneau-aujourdhui: 0 0 0 2.5px var(--accent);
   --anneau-selection: inset 0 0 0 2px var(--accent);
   --focus: 0 0 0 4px var(--accent-doux);
