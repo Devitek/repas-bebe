@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/CaporalDead/repas-bebe/compare/v1.5.0...v1.6.0) (2026-11-11)
+
+
+### Features
+
+* **avis:** noter les pots — « Il a aimé ? » ([6a663fd](https://github.com/CaporalDead/repas-bebe/commit/6a663fd9741a049cb15a4691c3b9e29f5ff596d1))
+* **pwa:** consultation hors ligne (service worker) ([b37b2f5](https://github.com/CaporalDead/repas-bebe/commit/b37b2f57cdba0ffbb489ea8e655928f404ada58a))
+
 ## [1.5.0](https://github.com/CaporalDead/repas-bebe/compare/v1.4.0...v1.5.0) (2026-11-09)
 
 
