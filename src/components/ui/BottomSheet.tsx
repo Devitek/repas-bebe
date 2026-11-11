@@ -18,11 +18,16 @@ export function BottomSheet({
   footer,
   inlineDesktop = false,
   closeLabel = 'Fermer',
+  media,
+  subtitle,
 }: {
   open: boolean
   onClose: () => void
   title: ReactNode
   eyebrow?: ReactNode
+  /** Vignette à gauche du titre (ex. feuille de note). */
+  media?: ReactNode
+  subtitle?: ReactNode
   children?: ReactNode
   footer?: ReactNode
   inlineDesktop?: boolean
@@ -138,11 +143,13 @@ export function BottomSheet({
         >
           <span className="sheet__grip" aria-hidden="true" />
           <div className="sheet__head">
+            {media}
             <div className="sheet__titles">
               {eyebrow && <span className="sheet__eyebrow">{eyebrow}</span>}
               <h2 id={titleId} className="sheet__title">
                 {title}
               </h2>
+              {subtitle && <span className="sheet__subtitle">{subtitle}</span>}
             </div>
             <button type="button" className="sheet__close" onClick={onClose} aria-label={closeLabel}>
               ✕

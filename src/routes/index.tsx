@@ -5,6 +5,9 @@ import { Banner, Button, EmptyState, StatusBadge, useToast } from '../components
 import { MealCell } from '../components/menu/MealCell'
 import { ReplaceSheet } from '../components/menu/ReplaceSheet'
 import { PhotoLightbox } from '../components/menu/PhotoLightbox'
+import { RatingSheet } from '../components/rating/RatingSheet'
+import { RatePrompt, useRatePrompt } from '../components/rating/RatePrompt'
+import { useRate } from '../components/rating/useRate'
 import { isFallback } from '../components/menu/types'
 import type { Alternative, MenuEntry } from '../components/menu/types'
 import { dayLabel, dayName, joinFr, weekRangeLabel } from '../lib/dates'
@@ -33,6 +36,8 @@ function MenuPage() {
   const [error, setError] = useState<BannerState>(null)
   const [sheetId, setSheetId] = useState<number | null>(null)
   const [photoId, setPhotoId] = useState<number | null>(null)
+  const [rateId, setRateId] = useState<number | null>(null)
+  const { rate, busy: rating } = useRate()
 
   const status = menuData ? menuData.menu.status : 'none'
   const entries = menuData?.entries ?? []
@@ -52,6 +57,8 @@ function MenuPage() {
 
   const sheetEntry = entries.find((e) => e.id === sheetId) ?? null
   const photoEntry = entries.find((e) => e.id === photoId) ?? null
+  const rateEntry = entries.find((e) => e.id === rateId) ?? null
+  const promptEntry = useRatePrompt(entries)
   const fallbackDays = entries.filter(isFallback).map((e) => dayName(e.day))
 
   // Exécute une action ; une erreur s'affiche en bandeau en tête du menu
@@ -211,6 +218,14 @@ function MenuPage() {
           )}
         </div>
 
+        {promptEntry && (
+          <RatePrompt
+            entry={promptEntry}
+            busy={rating}
+            onRate={(r) => void rate({ productId: promptEntry.productId!, name: promptEntry.productName! }, r)}
+          />
+        )}
+
         {status === 'none' ? (
           <div className="menu-empty">
             <EmptyState
@@ -247,6 +262,7 @@ function MenuPage() {
                             selected={sheetId === e.id}
                             onReplace={() => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
+                            onRate={() => setRateId(e.id)}
                           />
                         ),
                     )}
@@ -279,6 +295,7 @@ function MenuPage() {
                             showSlotLabel={false}
                             onReplace={() => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
+                            onRate={() => setRateId(e.id)}
                           />
                         )}
                       </div>
@@ -299,6 +316,25 @@ function MenuPage() {
         busy={busy === 'replace'}
         onPick={(alt) => sheetEntry && void replace(sheetEntry, alt)}
         onClose={() => setSheetId(null)}
+      />
+      <RatingSheet
+        target={
+          rateEntry?.productId
+            ? {
+                productId: rateEntry.productId,
+                name: rateEntry.productName!,
+                brand: rateEntry.productBrand,
+                imageUrl: rateEntry.productImage,
+                rating: rateEntry.productRating,
+              }
+            : null
+        }
+        busy={rating}
+        onClose={() => setRateId(null)}
+        onRate={async (r) => {
+          if (!rateEntry?.productId) return
+          if (await rate({ productId: rateEntry.productId, name: rateEntry.productName! }, r)) setRateId(null)
+        }}
       />
       <PhotoLightbox
         entry={photoEntry}

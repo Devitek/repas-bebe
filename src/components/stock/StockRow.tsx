@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { CategoryBadge, StatusBadge, Stepper, Thumb } from '../ui'
+import { RatingTag } from '../rating/Rating'
 import type { listProducts } from '../../server/products'
 
 export type StockProduct = Awaited<ReturnType<typeof listProducts>>[number]
@@ -24,6 +25,7 @@ export function StockRow({
         <span className="srow__meta">
           <span className="srow__brand">{p.brand ?? 'Marque inconnue'}</span>
           <CategoryBadge category={p.category} />
+          <RatingTag rating={p.rating} inMenus={p.inMenus} />
           {out && <StatusBadge kind="rupture" />}
           {stock === 1 && <StatusBadge kind="bas" />}
         </span>

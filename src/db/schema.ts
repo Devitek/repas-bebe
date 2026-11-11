@@ -29,6 +29,9 @@ export const slotEnum = pgEnum('meal_slot', ['midi', 'soir'])
 
 export const menuStatusEnum = pgEnum('menu_status', ['draft', 'validated'])
 
+// Note du pot (« Il a aimé ? ») : une note par produit, pas par repas servi
+export const ratingEnum = pgEnum('rating', ['adore', 'bof', 'pas_aime'])
+
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
   name: text('name').notNull(),
@@ -39,6 +42,9 @@ export const products = pgTable('products', {
   category: categoryEnum('category').notNull(),
   slot: slotEnum('slot').notNull(),
   stock: integer('stock').notNull().default(0),
+  rating: ratingEnum('rating'),
+  // false : jamais tiré au sort dans les menus, mais proposé dans « Remplacer »
+  inMenus: boolean('in_menus').notNull().default(true),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -89,3 +95,4 @@ export const dismissedDuplicates = pgTable(
 
 export type Product = typeof products.$inferSelect
 export type Category = Product['category']
+export type Rating = NonNullable<Product['rating']>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BottomSheet, Banner, CategoryBadge, RemarkTag, SkeletonRows, StatusBadge, Thumb } from '../ui'
 import { getAlternatives } from '../../server/menu'
+import { RatingTag } from '../rating/Rating'
 import { dayName } from '../../lib/dates'
 import type { Alternative, MenuEntry } from './types'
 
@@ -91,6 +92,7 @@ export function ReplaceSheet({
                 <span className="alt__tags">
                   {i === 0 && <StatusBadge kind="suggestion" />}
                   <CategoryBadge category={a.category} />
+                  <RatingTag rating={a.rating} inMenus={a.inMenus} />
                   {a.notes.map((n) => (
                     <RemarkTag key={n}>{n}</RemarkTag>
                   ))}

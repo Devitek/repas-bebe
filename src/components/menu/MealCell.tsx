@@ -1,10 +1,12 @@
 import { CategoryBadge, StatusBadge, Thumb } from '../ui'
 import { dayName } from '../../lib/dates'
 import { isFallback } from './types'
+import { RatingPill } from '../rating/Rating'
 import type { MenuEntry } from './types'
 
-// Case repas : deux cibles distinctes.
+// Case repas : trois cibles distinctes.
 //  - la vignette agrandit la photo ;
+//  - la pastille de note (à droite) ouvre « Il a aimé ? » ;
 //  - le reste de la case ouvre la feuille « Remplacer ».
 // Le bouton principal couvre toute la case (::before), la vignette passe
 // au-dessus.
@@ -14,12 +16,14 @@ export function MealCell({
   showSlotLabel = true,
   onReplace,
   onZoom,
+  onRate,
 }: {
   entry: MenuEntry
   selected: boolean
   showSlotLabel?: boolean
   onReplace: () => void
   onZoom: () => void
+  onRate: () => void
 }) {
   const slot = entry.slot === 'midi' ? 'midi' : 'soir'
   const replaceLabel = `Remplacer le ${slot} de ${dayName(entry.day)}`
@@ -48,6 +52,7 @@ export function MealCell({
               {isFallback(entry) && <StatusBadge kind="fallback" />}
             </span>
           </button>
+          <RatingPill rating={entry.productRating} productName={entry.productName!} onClick={onRate} />
         </>
       )}
     </div>

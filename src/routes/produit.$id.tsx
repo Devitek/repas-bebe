@@ -26,7 +26,9 @@ import type { MergeSide } from '../components/MergeSheet'
 import { PhotoZoom } from '../components/PhotoZoom'
 import { CodeSheet } from '../components/product/CodeSheet'
 import type { CodeSheetMode } from '../components/product/CodeSheet'
-import type { Category } from '../db/schema'
+import type { Category, Rating } from '../db/schema'
+import { RatingChoices } from '../components/rating/Rating'
+import { RATING } from '../lib/ratings'
 import { formatBarcode } from '../lib/ean'
 import { dayName, joinFr } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
@@ -58,6 +60,8 @@ type Draft = {
   category: Category
   stock: number
   units: Record<string, number>
+  rating: Rating | null
+  inMenus: boolean
 }
 
 const BACK: Record<ProductFrom, { label: string; to: '/' | '/stock' | '/scan' }> = {
@@ -73,6 +77,8 @@ const FIELD_WORDS: Record<string, string> = {
   category: 'la catégorie',
   stock: 'le stock',
   units: 'le nombre de pots d’un code-barres',
+  rating: 'la note',
+  inMenus: 'la proposition dans les menus',
 }
 
 function toDraft(d: NonNullable<Detail>): Draft {
@@ -83,6 +89,8 @@ function toDraft(d: NonNullable<Detail>): Draft {
     category: d.product.category,
     stock: d.product.stock,
     units: Object.fromEntries(d.codes.map((c) => [c.code, c.unitsPerPack])),
+    rating: d.product.rating,
+    inMenus: d.product.inMenus,
   }
 }
 
@@ -103,6 +111,8 @@ function ProductPage() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [merge, setMerge] = useState<MergeSide | null>(null)
   const [busy, setBusy] = useState(false)
+  // Passage en « Pas aimé » : proposer de le retirer des prochains menus
+  const [askRemove, setAskRemove] = useState(false)
 
   // Après une action immédiate (code, fusion…), on recharge la fiche en
   // gardant les modifications du brouillon encore applicables.
@@ -122,10 +132,12 @@ function ProductPage() {
     category: effectiveCategory !== original.category && !(draft.slot !== original.slot && draft.slot === 'soir'),
     stock: draft.stock !== original.stock,
     units: detail.codes.some((c) => draft.units[c.code] !== c.unitsPerPack),
+    rating: draft.rating !== original.rating,
+    inMenus: draft.inMenus !== original.inMenus,
   }
   const dirtyCodes = new Set(detail.codes.filter((c) => draft.units[c.code] !== c.unitsPerPack).map((c) => c.code))
   const changeCount =
-    (['name', 'brand', 'slot', 'category', 'stock'] as const).filter((k) => dirty[k]).length + dirtyCodes.size
+    (['name', 'brand', 'slot', 'category', 'stock', 'rating', 'inMenus'] as const).filter((k) => dirty[k]).length + dirtyCodes.size
   const isDirty = changeCount > 0
   const nameMissing = !draft.name.trim()
 
@@ -156,6 +168,8 @@ function ProductPage() {
           category: effectiveCategory,
           stock: draft.stock,
           codes: detail.codes.map((c) => ({ code: c.code, unitsPerPack: draft.units[c.code] ?? c.unitsPerPack })),
+          rating: draft.rating,
+          inMenus: draft.inMenus,
         },
       })
       await refresh()
@@ -173,7 +187,17 @@ function ProductPage() {
     }
   }
 
-  const cancel = () => setDraft(toDraft(detail))
+  const cancel = () => {
+    setDraft(toDraft(detail))
+    setAskRemove(false)
+  }
+
+  const pickRating = (r: Rating) => {
+    // toucher la note choisie l'enlève
+    const next = draft.rating === r ? null : r
+    setDraft({ ...draft, rating: next })
+    setAskRemove(next === 'pas_aime' && draft.inMenus)
+  }
 
   // Actions immédiates (hors brouillon)
   const immediate = async (fn: () => Promise<unknown>, success: string, failure: string) => {
@@ -211,6 +235,8 @@ function ProductPage() {
       dirty.category && FIELD_WORDS.category,
       dirty.stock && FIELD_WORDS.stock,
       dirty.units && FIELD_WORDS.units,
+      dirty.rating && FIELD_WORDS.rating,
+      dirty.inMenus && FIELD_WORDS.inMenus,
     ].filter(Boolean) as string[],
   )
   const saveLabel = nameMissing
@@ -301,6 +327,70 @@ function ProductPage() {
             {draft.slot === 'soir' && (
               <p className="pcard__help">Les pots du soir sont toujours végétariens : la catégorie suit le créneau.</p>
             )}
+          </section>
+
+          {/* Il a aimé ? (brouillon) */}
+          <section className="pcard">
+            <div className="pcard__head">
+              <h2 className="pcard__title">Il a aimé ?</h2>
+              {dirty.rating && <span className="field__modified">● modifié</span>}
+            </div>
+            <RatingChoices value={draft.rating} onChange={pickRating} muted label="Note du pot" />
+            <p className="pcard__help">
+              {dirty.rating
+                ? `Avant : ${original.rating ? RATING[original.rating].label : 'pas de note'}. `
+                : draft.rating
+                  ? ''
+                  : 'Pas encore noté. '}
+              {draft.rating ? 'Touche la note choisie pour l’enlever.' : 'La note vaut pour ce pot partout.'}
+            </p>
+            {askRemove && draft.rating === 'pas_aime' && draft.inMenus && (
+              <div className="rremove" role="status">
+                <span>
+                  <b>Il n'aime pas ce pot.</b> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le
+                  choisir à la main.
+                </span>
+                <div className="rremove__actions">
+                  <Button
+                    variant="danger-solid"
+                    size="sm"
+                    onClick={() => {
+                      setDraft({ ...draft, inMenus: false })
+                      setAskRemove(false)
+                    }}
+                  >
+                    Ne plus le proposer
+                  </Button>
+                  <Button variant="secondary" size="sm" className="rremove__keep" onClick={() => setAskRemove(false)}>
+                    Le garder
+                  </Button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Proposer dans les menus (brouillon) */}
+          <section className={`pcard pcard--switch${dirty.inMenus ? ' is-modified' : ''}`}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={draft.inMenus}
+              className="switchrow"
+              onClick={() => setDraft({ ...draft, inMenus: !draft.inMenus })}
+            >
+              <span className="switchrow__text">
+                <span className="switchrow__title">
+                  Proposer dans les menus
+                  {dirty.inMenus && <span className="field__modified"> ● modifié</span>}
+                </span>
+                <span className="switchrow__help">
+                  Désactivé : jamais tiré au sort, mais toujours disponible en remplacement.
+                </span>
+              </span>
+              <span className="switch" aria-hidden="true">
+                <span className="switch__knob" />
+              </span>
+            </button>
           </section>
         </div>
 

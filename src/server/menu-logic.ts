@@ -48,6 +48,14 @@ export function seededRng(seed: number): Rng {
 // (ex. « pâtes façon bolognaise » bœuf vs « pâtes bolognaises » végé : 0,67).
 export const SIMILAR = 0.5
 
+// Effet de la note sur le tirage : « Adoré » légèrement favorisé, « Pas
+// aimé » passe derrière. Aucun pot n'est retiré automatiquement.
+export function ratingBonus(p: Product | null | undefined): number {
+  if (p?.rating === 'adore') return 0.8
+  if (p?.rating === 'pas_aime') return -3
+  return 0
+}
+
 export function similarity(a: Product | null | undefined, b: Product | null | undefined): number {
   if (!a || !b) return 0
   if (a.id === b.id) return 1
@@ -115,6 +123,7 @@ export function generateLunchPlan(
         (used.get(p.id) ?? 0) * 2.5 -
         similarity(p, prev) * 4 +
         ((stock.get(p.id) ?? 0) / maxStock) * 0.5 +
+        ratingBonus(p) +
         rng() * 2,
     )
 
@@ -165,6 +174,7 @@ export function generateDinnerPlan(
           similarity(p, prev) * 3 -
           similarity(p, lunchToday) * 2 +
           ((stock.get(p.id) ?? 0) / maxStock) * 0.5 +
+          ratingBonus(p) +
           rng() * 2,
       )
 
@@ -228,6 +238,8 @@ export function planCost(lunch: (Product | null)[], dinner: DinnerPick[]): numbe
     if (similarity(p, lunch[d]) >= SIMILAR) cost += 3
   })
   for (const c of counts.values()) cost += (c - 1) * 2 // même pot plusieurs fois
+  // Note du pot : chaque « Pas aimé » coûte, chaque « Adoré » rapporte un peu
+  for (const p of [...lunch, ...dinner.map((x) => x.product)]) cost -= ratingBonus(p)
   return cost
 }
 
@@ -287,7 +299,7 @@ export function rankAlternatives(opts: {
     .map(({ product: p, available }) => {
       const fallback = slot === 'soir' && p.slot === 'midi'
       const notes: string[] = []
-      let score = (available / maxAvail) * 0.3
+      let score = (available / maxAvail) * 0.3 + ratingBonus(p) * 0.8
       const sPrev = similarity(p, prev)
       const sNext = similarity(p, next)
       const sOther = similarity(p, otherSlot)

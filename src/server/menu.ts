@@ -21,7 +21,11 @@ export const generateMenu = createServerFn({ method: 'POST' })
       throw new Error('Le menu de cette semaine est déjà validé : remplace les pots un par un.')
     }
 
-    const inStock = await db.select().from(products).where(gt(products.stock, 0))
+    // Pots « retirés des menus » : jamais tirés au sort (restent dans Remplacer)
+    const inStock = await db
+      .select()
+      .from(products)
+      .where(and(gt(products.stock, 0), eq(products.inMenus, true)))
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
     const dinnerProducts = inStock.filter((p) => p.slot === 'soir')
 
@@ -62,6 +66,8 @@ async function getMenuPayload(menuId: number) {
       productBrand: products.brand,
       productStock: products.stock,
       productUnitSize: products.unitSize,
+      productRating: products.rating,
+      productInMenus: products.inMenus,
     })
     .from(menuEntries)
     .leftJoin(products, eq(menuEntries.productId, products.id))
@@ -74,7 +80,7 @@ async function getMenuPayload(menuId: number) {
     const midi = await db
       .select({ category: products.category })
       .from(products)
-      .where(and(eq(products.slot, 'midi'), gt(products.stock, 0)))
+      .where(and(eq(products.slot, 'midi'), gt(products.stock, 0), eq(products.inMenus, true)))
     const present = new Set(midi.map((p) => groupOf(p.category)))
     missingLunchGroups = (['viande', 'poisson', 'vege'] as const).filter((g) => !present.has(g))
   }
@@ -155,6 +161,8 @@ export const getAlternatives = createServerFn()
       brand: a.product.brand,
       imageUrl: a.product.imageUrl,
       category: a.product.category,
+      rating: a.product.rating,
+      inMenus: a.product.inMenus,
       available: a.available,
       fallback: a.fallback,
       notes: a.notes,

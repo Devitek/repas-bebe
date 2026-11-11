@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
 import { db } from '../db'
 import { products, barcodes, menus, menuEntries, dismissedDuplicates } from '../db/schema'
-import type { Category } from '../db/schema'
+import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
 import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
@@ -383,6 +383,8 @@ export const saveProduct = createServerFn({ method: 'POST' })
       category: Category
       stock: number
       codes: { code: string; unitsPerPack: number }[]
+      rating?: Rating | null
+      inMenus?: boolean
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -398,6 +400,8 @@ export const saveProduct = createServerFn({ method: 'POST' })
           // Les pots du soir sont toujours végé
           category: data.slot === 'soir' ? 'vege' : data.category,
           stock: Math.max(0, Math.round(data.stock)),
+          ...(data.rating !== undefined ? { rating: data.rating } : {}),
+          ...(data.inMenus !== undefined ? { inMenus: data.inMenus } : {}),
         })
         .where(eq(products.id, data.productId))
       for (const c of data.codes) {
@@ -484,4 +488,22 @@ export const moveBarcode = createServerFn({ method: 'POST' })
         .where(eq(barcodes.code, code))
     })
     return { ok: true }
+  })
+
+// ---------- Note du pot ----------
+
+const RATINGS: Rating[] = ['adore', 'bof', 'pas_aime']
+
+// Note immédiate (depuis le menu) : une note par produit, valable partout.
+// Renvoie la note précédente pour « Annuler ».
+export const rateProduct = createServerFn({ method: 'POST' })
+  .validator((data: { productId: number; rating: Rating | null }) => {
+    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new Error('Note inconnue')
+    return data
+  })
+  .handler(async ({ data }) => {
+    const [before] = await db.select({ rating: products.rating }).from(products).where(eq(products.id, data.productId))
+    if (!before) throw new Error('Produit introuvable')
+    await db.update(products).set({ rating: data.rating }).where(eq(products.id, data.productId))
+    return { previous: before.rating, rating: data.rating }
   })
