@@ -1,7 +1,7 @@
 import type { Category } from '../db/schema'
 
 // Correspondance unique code interne → libellé et couleurs du badge.
-// Libellés : design_handoff_repas_bebe/tokens.json → category.
+// Libellés : docs/design/design_handoff_repas_bebe/tokens.json → category.
 // Couleurs : variables de tokens.css (--cat-*), jamais de valeurs en dur.
 
 export type CategoryStyle = { label: string; bg: string; ink: string }

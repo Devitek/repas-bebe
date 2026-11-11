@@ -6,3 +6,4 @@ dist
 *.log
 .git
 README.md
+docs

@@ -186,6 +186,41 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
   - chaque code tient sur une ligne en grille `160px 1fr 140px auto` ;
   - la barre d'enregistrement est **en haut**, sous la nav (60 px, fond `--texte`), avec « ‹ Stock », « N modifications non enregistrées », Annuler et Enregistrer.
 
+### 5. Note des pots — `designs/Avis.dc.html` (A1–A6)
+**Principe : une note par produit** (et non par repas servi), modifiable à tout moment. Données : `rating: 'adore'|'bof'|'pas_aime'|null` et `inMenus: boolean` (défaut `true`).
+
+Chaque niveau a un libellé, un symbole et une couleur :
+- ♥ **Adoré** : `--succes-doux` / `--succes-texte` ;
+- ~ **Bof** : `--alerte-doux` / `--alerte-texte` ;
+- ✕ **Pas aimé** : `--erreur-doux` / `--erreur`.
+
+- **Menu (A1, A3)** : chaque case pleine reçoit à droite une pastille de 44 px, pilule, 12.5/800.
+  - Pot noté : la pastille affiche « ♥ Adoré », « ~ Bof » ou « ✕ Pas aimé ».
+  - Pot sans note : « Noter », avec un contour `1.5px dashed #d4c3b4`.
+  - Un même pot présent deux fois dans la semaine affiche la même note dans ses deux cases.
+  - Toucher la pastille ouvre la feuille de notation (A2) ; toucher le reste de la case ouvre toujours « Remplacer ».
+  - Noter enregistre **immédiatement** et affiche le toast « Noté **Bof** : {nom}… · Annuler ».
+- **Carte « Il a aimé ? »** (A1) : en haut du menu, après 13 h (midi) ou 19 h 30 (soir), **uniquement si le pot servi n'a jamais été noté**.
+  - Fond blanc, anneau `2px --accent`.
+  - Surtitre « Nouveau pot · il a aimé ? », vignette de 52, nom + marque.
+  - Trois boutons de 56 px en grille 3 colonnes.
+  - La carte disparaît une fois le pot noté.
+- **Feuille « Il a aimé ? »** (A2) :
+  - Surtitre « Note du pot ».
+  - Trois boutons pleine largeur de 60 px (rayon 16), chacun avec un rond blanc de 32 px pour le symbole, le libellé en 16/800 et une précision à droite (« il en redemandait », « mangé sans enthousiasme », « refusé, recraché »).
+  - Note actuelle : `inset 0 0 0 2px ink`.
+  - Pied : « Note actuelle : Bof — elle vaut pour ce pot partout » + lien « Effacer la note ».
+- **Fiche produit (A4)** : nouvelle carte « Il a aimé ? » sous Classement.
+  - Grille de 3 boutons de 56 px : non choisis en `--sable`, choisi en couleur pleine + anneau.
+  - Elle suit le **modèle brouillon** (« ● modifié », « Avant : Bof »).
+  - Passer en « Pas aimé » fait apparaître un bandeau `--erreur-doux` : « **Il n'aime pas ce pot.** Le retirer des prochains menus ? Il reste en stock… », boutons « Ne plus le proposer » (plein `--erreur`) / « Le garder ».
+  - Interrupteur « Proposer dans les menus » (52×32, accent quand activé) : « Désactivé : jamais tiré au sort, mais toujours disponible en remplacement. »
+- **Stock et Remplacer (A5)** : petite pastille de note (11.5/800) à côté de la marque ou de la catégorie. Pour un pot retiré, pastille « retiré des menus » (`--cat-autre`).
+- **Génération et classement des remplaçants** :
+  - `adore` est légèrement favorisé, `pas_aime` passe derrière ;
+  - `inMenus=false` n'est jamais tiré au sort, mais reste listé dans Remplacer ;
+  - un pot n'est jamais retiré automatiquement.
+
 ## Composants — `designs/Composants.dc.html`
 - **Bouton** :
   - principal : `--accent`, blanc, rayon 16, 52 px (56 px pour les actions au pouce), 15–16/700–800 ;
@@ -252,6 +287,7 @@ Voir **`tokens.css`** (variables CSS prêtes à importer) et **`tokens.json`**.
 - `designs/Scanner.dc.html` — S1 à S10
 - `designs/Stock.dc.html` — K1 à K3 + K-D
 - `designs/Fiche produit.dc.html` — F1 à F8 + F-D
+- `designs/Avis.dc.html` — A1 à A6 (note des pots)
 - `designs/Composants.dc.html` — tokens, composants, tableau des libellés
 - `designs/support.js` — runtime nécessaire pour ouvrir les fichiers `.dc.html` (ne pas intégrer au projet)
 - `tokens.css`, `tokens.json`

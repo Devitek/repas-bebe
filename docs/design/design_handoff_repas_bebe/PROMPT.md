@@ -57,7 +57,13 @@ Tu vas appliquer la refonte visuelle de Repas Bébé décrite dans `design_hando
    - « Reproposer » avec confirmation ;
    - état vide avec action vers le Scanner ;
    - toucher une ligne ouvre la Fiche.
-8. **Finitions** : hover et focus, chargements (boutons désactivés pendant les appels), toasts d'erreur réseau avec « Réessayer », vérification des contrastes et des cibles à 390 px et 1280 px.
+8. **Note des pots** (« Il a aimé ? », voir README § 5 et `screenshots/6-avis.png`) :
+   - champ `rating: 'adore' | 'bof' | 'pas_aime' | null` et booléen `inMenus` (défaut `true`) sur le **produit** : migration + API ;
+   - composants `RatingPill` (Adoré / Bof / Pas aimé / Noter, 44 px), `RatingSheet` (3 boutons de 60 px + « Effacer la note ») et `RatingTag` (petite pastille pour le Stock et Remplacer) ;
+   - Menu : pastille à droite de chaque case, enregistrement immédiat + toast « Annuler ». Carte « Il a aimé ? » en haut du menu après 13 h / 19 h 30 si le pot servi n'a jamais été noté ;
+   - Fiche produit : section « Il a aimé ? » dans le brouillon ; passer en « Pas aimé » propose « Ne plus le proposer » / « Le garder » ; interrupteur « Proposer dans les menus » ;
+   - Génération et remplacement : `adore` légèrement favorisé, `pas_aime` pénalisé, `inMenus=false` jamais tiré au sort (mais proposé dans Remplacer).
+9. **Finitions** : hover et focus, chargements (boutons désactivés pendant les appels), toasts d'erreur réseau avec « Réessayer », vérification des contrastes et des cibles à 390 px et 1280 px.
 
 **À la fin**, donne :
 - la liste des fichiers créés ou modifiés ;
