@@ -16,6 +16,7 @@ Petite app web auto-hébergée pour gérer le stock de petits pots et générer 
   - Jamais deux plats proches de suite (ex. bolognaise bœuf puis bolognaise végé), pots variés dans la semaine ; **Régénérer** tire un nouveau menu parmi les meilleurs.
   - **Remplacer un pot** : toucher un repas affiche les remplaçants classés (raisons : « proche de la veille », « déjà 2× cette semaine »…).
   - **Valider** le menu décompte le stock (un remplacement après validation corrige le stock).
+  - **Navigation entre semaines** (‹ ›, semaine dans l'URL : `/?semaine=2026-11-23`) : on peut préparer la semaine suivante à l'avance. Les pots prévus dans un autre menu non validé sont déduits (bandeau « N pots déjà prévus »). Les semaines passées sont en lecture seule (la note reste possible).
 - **Stock** : liste en cartes, recherche, filtres (Midi, Soir, À racheter), ajustement direct (+/−), doublons probables à fusionner ou refuser.
 - **Fiche produit** (`/produit/:id`) : tout modifier (nom, marque, créneau, catégorie, stock, pots par code), gérer les codes-barres (modifier, rescanner, ajouter, retirer, déplacer depuis un autre produit), fusionner un doublon, voir où le pot est au menu, supprimer.
 

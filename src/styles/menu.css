@@ -242,3 +242,24 @@
 
 /* Deux boutons côte à côte sur 350 px : marges réduites pour tenir sur une ligne */
 .lightbox__actions .btn { padding: 0 var(--e-2); }
+
+/* ---------- Navigation entre semaines ---------- */
+a.weeknav__arrow { color: var(--texte-2); font-weight: 400; }
+a.weeknav__arrow:hover { color: var(--texte); background: var(--ligne-survol); }
+.weeknav__today {
+  align-self: center;
+  min-height: var(--cible);
+  display: inline-flex; align-items: center;
+  padding: 0 var(--e-2);
+  font-size: var(--fs-14);
+}
+.weeknav__today--desk { display: none; }
+.state-pill--past { background: var(--sable); color: var(--texte-2); }
+/* Semaine passée : cases en lecture seule */
+.cell.is-readonly:hover { background: transparent; }
+.cell.is-readonly .cell__main::before { display: none; }
+
+@media (min-width: 900px) {
+  .weeknav__today--desk { display: inline-flex; }
+  .weeknav__today--mobile { display: none; }
+}
