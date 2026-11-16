@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { generateMenu, getMenuForWeek, getWeekInfo, replaceEntry, validateMenu } from '../server/menu'
 import { Banner, Button, EmptyState, StatusBadge, useToast } from '../components/ui'
 import { MealCell } from '../components/menu/MealCell'
@@ -10,13 +10,21 @@ import { RatePrompt, useRatePrompt } from '../components/rating/RatePrompt'
 import { useRate } from '../components/rating/useRate'
 import { isFallback } from '../components/menu/types'
 import type { Alternative, MenuEntry } from '../components/menu/types'
-import { dayLabel, dayName, joinFr, weekRangeLabel } from '../lib/dates'
+import { addDaysIso, dayLabel, dayName, joinFr, weekRangeLabel } from '../lib/dates'
 import { errorText, isNetworkError } from '../lib/errors'
 import { useToday } from '../lib/useToday'
 
+// Semaine affichée dans l'URL (« ?semaine=2026-11-16 », un lundi) ;
+// absente : la semaine en cours.
 export const Route = createFileRoute('/')({
-  loader: async () => {
-    const [menuData, week] = await Promise.all([getMenuForWeek({ data: {} }), getWeekInfo()])
+  validateSearch: (s: Record<string, unknown>): { semaine?: string } =>
+    typeof s.semaine === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.semaine) ? { semaine: s.semaine } : {},
+  loaderDeps: ({ search }) => ({ semaine: search.semaine }),
+  loader: async ({ deps }) => {
+    const [menuData, week] = await Promise.all([
+      getMenuForWeek({ data: { weekStart: deps.semaine } }),
+      getWeekInfo({ data: { weekStart: deps.semaine } }),
+    ])
     return { menuData, week }
   },
   component: MenuPage,
@@ -41,8 +49,24 @@ function MenuPage() {
 
   const status = menuData ? menuData.menu.status : 'none'
   const entries = menuData?.entries ?? []
-  const weekStart = menuData?.menu.weekStart ?? week.weekStart
+  const weekStart = week.weekStart
+  const readOnly = week.isPast
+  const isCurrent = weekStart === week.currentWeekStart
   const potCount = entries.filter((e) => e.productId).length
+
+  // Changement de semaine : on referme feuilles et bandeau d'erreur
+  useEffect(() => {
+    setError(null)
+    setSheetId(null)
+    setPhotoId(null)
+    setRateId(null)
+  }, [weekStart])
+
+  // Lien vers une autre semaine (la semaine en cours = URL sans paramètre)
+  const weekSearch = (w: string) => (w === week.currentWeekStart ? {} : { semaine: w })
+  const prevWeek = addDaysIso(weekStart, -7)
+  const nextWeek = addDaysIso(weekStart, 7)
+  const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 
   const days = useMemo(() => {
     const map = new Map<string, Day>()
@@ -85,7 +109,8 @@ function MenuPage() {
     }
   }
 
-  const generate = () => run('generate', () => generateMenu({ data: {} }), "Le menu n'a pas pu être régénéré")
+  const generate = () =>
+    run('generate', () => generateMenu({ data: { weekStart } }), "Le menu n'a pas pu être régénéré")
   const validate = async () => {
     if (!menuData) return
     const ok = await run('validate', () => validateMenu({ data: { menuId: menuData.menu.id } }), "Le menu n'a pas pu être validé")
@@ -127,7 +152,7 @@ function MenuPage() {
   }
 
   const actions = (desktop: boolean) =>
-    status === 'draft' ? (
+    readOnly ? null : status === 'draft' ? (
       <>
         <Button
           variant="secondary"
@@ -168,24 +193,54 @@ function MenuPage() {
       <div className="menu-main">
         <header className="menu-head">
           <div className="weeknav">
-            <button type="button" className="weeknav__arrow" disabled aria-label="Semaine précédente (bientôt)">
+            <Link
+              to="/"
+              search={weekSearch(prevWeek)}
+              className="weeknav__arrow"
+              aria-label={`Semaine précédente : ${lower(weekRangeLabel(prevWeek))}`}
+            >
               ‹
-            </button>
+            </Link>
             <div className="weeknav__titles">
               <span className="weeknav__range">{weekRangeLabel(weekStart)}</span>
               <h1 className="weeknav__title">Menu de la semaine</h1>
             </div>
-            <button type="button" className="weeknav__arrow" disabled aria-label="Semaine suivante (bientôt)">
+            <Link
+              to="/"
+              search={weekSearch(nextWeek)}
+              className="weeknav__arrow"
+              aria-label={`Semaine suivante : ${lower(weekRangeLabel(nextWeek))}`}
+            >
               ›
-            </button>
-            {status !== 'none' && <StatePill status={status} className="menu-head__pill-desk" />}
+            </Link>
+            {readOnly ? (
+              <span className="state-pill state-pill--past menu-head__pill-desk">Semaine passée</span>
+            ) : (
+              status !== 'none' && <StatePill status={status} className="menu-head__pill-desk" />
+            )}
+            {!isCurrent && (
+              <Link to="/" search={{}} className="weeknav__today weeknav__today--desk">
+                Revenir à cette semaine
+              </Link>
+            )}
             <div className="menu-head__actions">{actions(true)}</div>
           </div>
-          {status !== 'none' && (
+          {(status !== 'none' || !isCurrent) && (
             <div className="menu-head__status">
-              <StatePill status={status} />
-              <span>Touche un pot pour le changer</span>
+              {readOnly ? (
+                <span className="state-pill state-pill--past">Semaine passée</span>
+              ) : (
+                status !== 'none' && <StatePill status={status} />
+              )}
+              {status !== 'none' && (
+                <span>{readOnly ? 'Lecture seule' : 'Touche un pot pour le changer'}</span>
+              )}
             </div>
+          )}
+          {!isCurrent && (
+            <Link to="/" search={{}} className="weeknav__today weeknav__today--mobile">
+              Revenir à cette semaine
+            </Link>
           )}
         </header>
 
@@ -211,7 +266,13 @@ function MenuPage() {
               le midi. Certains pots reviennent plusieurs fois.
             </Banner>
           )}
-          {fallbackDays.length > 0 && (
+          {status === 'draft' && (menuData?.reservedWeeks.length ?? 0) > 0 && (
+            <Banner kind="info" lead={`${menuData!.reservedWeeks.reduce((n, w) => n + w.count, 0)} pots déjà prévus`}>
+              dans le menu non validé de la {joinFr(menuData!.reservedWeeks.map((w) => lower(weekRangeLabel(w.weekStart))))} :
+              ils ne sont pas proposés ici tant que ce menu n'est pas validé.
+            </Banner>
+          )}
+          {!readOnly && fallbackDays.length > 0 && (
             <Banner kind="alerte" lead="Plus assez de pots du soir :">
               des pots végétariens du midi les remplacent {joinFr(fallbackDays)}. Pense à en racheter !
             </Banner>
@@ -226,7 +287,21 @@ function MenuPage() {
           />
         )}
 
-        {status === 'none' ? (
+        {status === 'none' && readOnly ? (
+          <div className="menu-empty">
+            <EmptyState
+              illustration="menu"
+              title="Pas de menu cette semaine-là"
+              secondary={
+                <Link to="/" search={{}} className="menu-empty__link">
+                  Revenir à cette semaine
+                </Link>
+              }
+            >
+              Aucun menu n'a été préparé pour la {lower(weekRangeLabel(weekStart))}.
+            </EmptyState>
+          </div>
+        ) : status === 'none' ? (
           <div className="menu-empty">
             <EmptyState
               illustration="menu"
@@ -237,8 +312,9 @@ function MenuPage() {
                 </Link>
               }
             >
-              Il y a {week.stockTotal} pot{week.stockTotal > 1 ? 's' : ''} en stock. Génère un menu : 14 pots, midi et
-              soir, du lundi au dimanche.
+              {`Il y a ${week.stockTotal} pot${week.stockTotal > 1 ? 's' : ''} en stock`}
+              {week.reserved > 0 && `, dont ${week.reserved} déjà prévu${week.reserved > 1 ? 's' : ''} dans un autre menu`}
+              {'. Génère un menu : 14 pots, midi et soir, du lundi au dimanche.'}
             </EmptyState>
           </div>
         ) : (
@@ -260,7 +336,7 @@ function MenuPage() {
                             key={e.id}
                             entry={e}
                             selected={sheetId === e.id}
-                            onReplace={() => setSheetId(e.id)}
+                            onReplace={readOnly ? undefined : () => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
                             onRate={() => setRateId(e.id)}
                           />
@@ -293,7 +369,7 @@ function MenuPage() {
                             entry={e}
                             selected={sheetId === e.id}
                             showSlotLabel={false}
-                            onReplace={() => setSheetId(e.id)}
+                            onReplace={readOnly ? undefined : () => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
                             onRate={() => setRateId(e.id)}
                           />
@@ -308,7 +384,7 @@ function MenuPage() {
         )}
       </div>
 
-      {status !== 'validated' && <div className="menu-actions">{actions(false)}</div>}
+      {status !== 'validated' && !readOnly && <div className="menu-actions">{actions(false)}</div>}
 
       <ReplaceSheet
         entry={sheetEntry}
@@ -339,11 +415,15 @@ function MenuPage() {
       <PhotoLightbox
         entry={photoEntry}
         onClose={() => setPhotoId(null)}
-        onReplace={() => {
-          const id = photoId
-          setPhotoId(null)
-          setSheetId(id)
-        }}
+        onReplace={
+          readOnly
+            ? undefined
+            : () => {
+                const id = photoId
+                setPhotoId(null)
+                setSheetId(id)
+              }
+        }
       />
     </div>
   )

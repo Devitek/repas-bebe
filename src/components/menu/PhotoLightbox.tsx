@@ -14,7 +14,8 @@ export function PhotoLightbox({
 }: {
   entry: MenuEntry | null
   onClose: () => void
-  onReplace: () => void
+  /** Absent en lecture seule (semaine passée). */
+  onReplace?: () => void
 }) {
   const open = !!entry?.productId
   const meta = entry
@@ -41,9 +42,11 @@ export function PhotoLightbox({
             >
               Voir la fiche produit
             </Link>
-            <button type="button" className={buttonClass('secondary', 'md', true, 'lightbox__btn-replace')} onClick={onReplace}>
-              Remplacer
-            </button>
+            {onReplace && (
+              <button type="button" className={buttonClass('secondary', 'md', true, 'lightbox__btn-replace')} onClick={onReplace}>
+                Remplacer
+              </button>
+            )}
           </>
         ) : null
       }

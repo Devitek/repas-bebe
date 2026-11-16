@@ -8,7 +8,7 @@
 // - Icônes, manifeste, polices : copie locale, rafraîchie en arrière-plan.
 // - Écritures (POST) et /api/ : jamais interceptées.
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const PAGES = `rb-pages-${VERSION}`
 const ASSETS = `rb-assets-${VERSION}`
 const MAX_ASSETS = 150
@@ -91,10 +91,11 @@ self.addEventListener('fetch', (event) => {
 })
 
 // Pages : réseau d'abord ; sinon la dernière version vue de cette page
-// (clé = chemin, sans paramètres) ; sinon la page « hors connexion ».
+// (clé = chemin + paramètres, ex. /?semaine=2026-11-23) ; sinon la page
+// « hors connexion ».
 async function page(req, url) {
   return (
-    (await networkFirst(req, url.pathname)) ??
+    (await networkFirst(req, url.pathname + url.search)) ??
     (await caches.match(OFFLINE_PAGE)) ??
     new Response('Hors connexion', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
   )

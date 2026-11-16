@@ -1,16 +1,70 @@
 import { createServerFn } from '@tanstack/react-start'
-import { eq, gt, and, sql, asc } from 'drizzle-orm'
+import { eq, gt, gte, ne, and, sql, asc, count, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
 import { products, menus, menuEntries } from '../db/schema'
 import type { Product } from '../db/schema'
 import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf } from './menu-logic'
+
+// ---------- Semaines ----------
+
+// Lundi de la semaine en cours (heure du serveur)
+function currentWeek(): string {
+  return mondayOf(new Date())
+}
+
+// Paramètre « semaine » de l'URL → lundi de cette semaine (AAAA-MM-JJ).
+// Valeur absente ou invalide : semaine en cours.
+export function normalizeWeek(input?: string | null): string {
+  const m = input?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return currentWeek()
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  if (Number.isNaN(d.getTime())) return currentWeek()
+  return mondayOf(d)
+}
+
+function isPastWeek(weekStart: string): boolean {
+  return weekStart < currentWeek()
+}
+
+// Pots déjà prévus dans les menus non validés des autres semaines (en cours
+// ou à venir) : ils ne sont pas encore retirés du stock, on les déduit pour
+// ne pas les proposer deux fois. Les brouillons des semaines passées ne
+// réservent rien.
+async function reservedElsewhere(weekStart: string) {
+  const rows = await db
+    .select({ weekStart: menus.weekStart, productId: menuEntries.productId, n: count() })
+    .from(menuEntries)
+    .innerJoin(menus, eq(menuEntries.menuId, menus.id))
+    .where(
+      and(
+        eq(menus.status, 'draft'),
+        gte(menus.weekStart, currentWeek()),
+        ne(menus.weekStart, weekStart),
+        isNotNull(menuEntries.productId),
+      ),
+    )
+    .groupBy(menus.weekStart, menuEntries.productId)
+  const byProduct = new Map<number, number>()
+  const byWeek = new Map<string, number>()
+  for (const r of rows) {
+    byProduct.set(r.productId!, (byProduct.get(r.productId!) ?? 0) + r.n)
+    byWeek.set(r.weekStart, (byWeek.get(r.weekStart) ?? 0) + r.n)
+  }
+  return {
+    byProduct,
+    weeks: [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([w, n]) => ({ weekStart: w, count: n })),
+  }
+}
+
+const PAST_WEEK = 'Cette semaine est passée : son menu ne peut plus être modifié.'
 
 // ---------- Server functions ----------
 
 export const generateMenu = createServerFn({ method: 'POST' })
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
-    const weekStart = data.weekStart ?? mondayOf(new Date())
+    const weekStart = normalizeWeek(data.weekStart)
+    if (isPastWeek(weekStart)) throw new Error(PAST_WEEK)
 
     // Un menu validé a déjà décompté le stock : le régénérer créerait un
     // second menu et un double décompte. On remplace alors pot par pot.
@@ -22,10 +76,16 @@ export const generateMenu = createServerFn({ method: 'POST' })
     }
 
     // Pots « retirés des menus » : jamais tirés au sort (restent dans Remplacer)
-    const inStock = await db
-      .select()
-      .from(products)
-      .where(and(gt(products.stock, 0), eq(products.inMenus, true)))
+    // Les pots prévus dans un autre menu non validé sont déduits du stock
+    const { byProduct: reserved } = await reservedElsewhere(weekStart)
+    const inStock = (
+      await db
+        .select()
+        .from(products)
+        .where(and(gt(products.stock, 0), eq(products.inMenus, true)))
+    )
+      .map((p) => ({ ...p, stock: p.stock - (reserved.get(p.id) ?? 0) }))
+      .filter((p) => p.stock > 0)
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
     const dinnerProducts = inStock.filter((p) => p.slot === 'soir')
 
@@ -84,22 +144,34 @@ async function getMenuPayload(menuId: number) {
     const present = new Set(midi.map((p) => groupOf(p.category)))
     missingLunchGroups = (['viande', 'poisson', 'vege'] as const).filter((g) => !present.has(g))
   }
-  return { menu, entries, missingLunchGroups }
+  const past = isPastWeek(menu.weekStart)
+  // Pots réservés par les menus non validés des autres semaines (bandeau)
+  const reservedWeeks = menu.status === 'draft' && !past ? (await reservedElsewhere(menu.weekStart)).weeks : []
+  return { menu, entries, missingLunchGroups: past ? [] : missingLunchGroups, isPast: past, reservedWeeks }
 }
 
-// Contexte de la semaine (en-tête, état vide) : lundi de la semaine en cours
-// et nombre total de pots en stock.
-export const getWeekInfo = createServerFn().handler(async () => {
-  const [{ total }] = await db
-    .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
-    .from(products)
-  return { weekStart: mondayOf(new Date()), stockTotal: total }
-})
+// Contexte de la semaine affichée (en-tête, navigation, état vide).
+export const getWeekInfo = createServerFn()
+  .validator((data: { weekStart?: string }) => data)
+  .handler(async ({ data }) => {
+    const weekStart = normalizeWeek(data.weekStart)
+    const [{ total }] = await db
+      .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
+      .from(products)
+    const { weeks } = await reservedElsewhere(weekStart)
+    return {
+      weekStart,
+      currentWeekStart: currentWeek(),
+      isPast: isPastWeek(weekStart),
+      stockTotal: total,
+      reserved: weeks.reduce((n, w) => n + w.count, 0),
+    }
+  })
 
 export const getMenuForWeek = createServerFn()
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
-    const weekStart = data.weekStart ?? mondayOf(new Date())
+    const weekStart = normalizeWeek(data.weekStart)
     const menu = await db.query.menus.findFirst({
       where: eq(menus.weekStart, weekStart),
       orderBy: (m, { desc }) => [desc(m.createdAt)],
@@ -131,8 +203,10 @@ async function loadEntryContext(entryId: number) {
   }
 
   // Disponible = stock, moins les autres usages du menu s'il n'est pas encore
-  // validé (un menu validé a déjà décompté ses pots).
+  // validé (un menu validé a déjà décompté ses pots), moins les pots prévus
+  // dans les menus non validés des autres semaines.
   const usesElsewhere = new Map<number, number>()
+  for (const [id, n] of (await reservedElsewhere(menu.weekStart)).byProduct) usesElsewhere.set(id, n)
   if (menu.status === 'draft') {
     for (const e of entries) {
       if (e.id !== entry.id && e.productId) {
@@ -175,6 +249,7 @@ export const replaceEntry = createServerFn({ method: 'POST' })
   .validator((data: { entryId: number; productId: number }) => data)
   .handler(async ({ data }) => {
     const ctx = await loadEntryContext(data.entryId)
+    if (isPastWeek(ctx.menu.weekStart)) throw new Error(PAST_WEEK)
     const allowed = rankAlternatives({
       slot: ctx.entry.slot,
       dayIndex: ctx.dayIndex,
@@ -206,6 +281,8 @@ export const replaceEntry = createServerFn({ method: 'POST' })
 export const validateMenu = createServerFn({ method: 'POST' })
   .validator((data: { menuId: number }) => data)
   .handler(async ({ data }) => {
+    const [target] = await db.select({ weekStart: menus.weekStart }).from(menus).where(eq(menus.id, data.menuId))
+    if (target && isPastWeek(target.weekStart)) throw new Error(PAST_WEEK)
     // Passage draft → validated atomique : un double tap ne décompte pas deux fois
     const flipped = await db
       .update(menus)

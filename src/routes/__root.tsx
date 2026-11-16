@@ -65,9 +65,10 @@ function Document({ children }: { children: ReactNode }) {
 
 function AppFrame({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const href = useRouterState({ select: (s) => s.location.href })
   const online = useOnline()
   useEffect(registerServiceWorker, [])
-  useCachePageForOffline(pathname)
+  useCachePageForOffline(href)
   return (
     <div className={`app${isDetailPath(pathname) ? ' is-detail' : ''}`}>
       <TopBar />

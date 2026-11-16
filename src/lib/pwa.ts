@@ -11,7 +11,7 @@ export function registerServiceWorker() {
 
 // Après une navigation interne, demande au service worker de garder une copie
 // de la page (le chargement initial, lui, est copié au passage).
-export function useCachePageForOffline(pathname: string) {
+export function useCachePageForOffline(path: string) {
   const first = useRef(true)
   useEffect(() => {
     if (first.current) {
@@ -19,8 +19,8 @@ export function useCachePageForOffline(pathname: string) {
       return
     }
     if (!navigator.onLine) return
-    navigator.serviceWorker?.controller?.postMessage({ type: 'cache-page', path: pathname })
-  }, [pathname])
+    navigator.serviceWorker?.controller?.postMessage({ type: 'cache-page', path })
+  }, [path])
 }
 
 // État de la connexion du téléphone (rendu serveur : en ligne).

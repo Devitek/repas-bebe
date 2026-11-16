@@ -7,7 +7,8 @@ import type { MenuEntry } from './types'
 // Case repas : trois cibles distinctes.
 //  - la vignette agrandit la photo ;
 //  - la pastille de note (à droite) ouvre « Il a aimé ? » ;
-//  - le reste de la case ouvre la feuille « Remplacer ».
+//  - le reste de la case ouvre la feuille « Remplacer » (sauf semaine passée,
+//    en lecture seule : `onReplace` absent).
 // Le bouton principal couvre toute la case (::before), la vignette passe
 // au-dessus.
 export function MealCell({
@@ -21,7 +22,7 @@ export function MealCell({
   entry: MenuEntry
   selected: boolean
   showSlotLabel?: boolean
-  onReplace: () => void
+  onReplace?: () => void
   onZoom: () => void
   onRate: () => void
 }) {
@@ -29,12 +30,16 @@ export function MealCell({
   const replaceLabel = `Remplacer le ${slot} de ${dayName(entry.day)}`
   const empty = !entry.productName
   return (
-    <div className={`cell${selected ? ' is-selected' : ''}${empty ? ' is-empty' : ''}`}>
+    <div className={`cell${selected ? ' is-selected' : ''}${empty ? ' is-empty' : ''}${onReplace ? '' : ' is-readonly'}`}>
       {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? 'Midi' : 'Soir'}</span>}
       {empty ? (
-        <button type="button" className="cell__main cell__empty" onClick={onReplace} aria-label={replaceLabel}>
-          Aucun pot disponible
-        </button>
+        onReplace ? (
+          <button type="button" className="cell__main cell__empty" onClick={onReplace} aria-label={replaceLabel}>
+            Aucun pot disponible
+          </button>
+        ) : (
+          <div className="cell__main cell__empty">Aucun pot</div>
+        )
       ) : (
         <>
           <Thumb
@@ -44,14 +49,25 @@ export function MealCell({
             onZoom={onZoom}
             zoomLabel={`Agrandir la photo de ${entry.productName}`}
           />
-          <button type="button" className="cell__main" onClick={onReplace} aria-label={replaceLabel}>
-            <span className="cell__name">{entry.productName}</span>
-            <span className="cell__meta">
-              {entry.productBrand && <span className="cell__brand">{entry.productBrand}</span>}
-              <CategoryBadge category={entry.productCategory} />
-              {isFallback(entry) && <StatusBadge kind="fallback" />}
-            </span>
-          </button>
+          {(() => {
+            const content = (
+              <>
+                <span className="cell__name">{entry.productName}</span>
+                <span className="cell__meta">
+                  {entry.productBrand && <span className="cell__brand">{entry.productBrand}</span>}
+                  <CategoryBadge category={entry.productCategory} />
+                  {isFallback(entry) && <StatusBadge kind="fallback" />}
+                </span>
+              </>
+            )
+            return onReplace ? (
+              <button type="button" className="cell__main" onClick={onReplace} aria-label={replaceLabel}>
+                {content}
+              </button>
+            ) : (
+              <div className="cell__main">{content}</div>
+            )
+          })()}
           <RatingPill rating={entry.productRating} productName={entry.productName!} onClick={onRate} />
         </>
       )}
