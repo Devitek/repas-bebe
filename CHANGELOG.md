@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/CaporalDead/repas-bebe/compare/v1.6.0...v1.7.0) (2026-11-16)
+
+
+### Features
+
+* **menu:** naviguer entre les semaines ([e8362a4](https://github.com/CaporalDead/repas-bebe/commit/e8362a41de0edf6416f52873133896a388d14cb9))
+* **menu:** naviguer entre les semaines ([d090a08](https://github.com/CaporalDead/repas-bebe/commit/d090a08cd401e058ced97b66453ba8527cfb8b89)), closes [#10](https://github.com/CaporalDead/repas-bebe/issues/10)
+
 ## [1.6.0](https://github.com/CaporalDead/repas-bebe/compare/v1.5.0...v1.6.0) (2026-11-11)
 
 
