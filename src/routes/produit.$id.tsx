@@ -1,5 +1,8 @@
 import { createFileRoute, notFound, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { I18n, MessageDescriptor } from '@lingui/core'
+import { msg, plural } from '@lingui/core/macro'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import {
   dismissDuplicate,
   getProductDetail,
@@ -32,7 +35,7 @@ import { RATING } from '../lib/ratings'
 import { correctionIssueUrl } from '../lib/project'
 import { buttonClass } from '../components/ui/Button'
 import { formatBarcode } from '../lib/ean'
-import { dayName, joinFr } from '../lib/dates'
+import { dayName, joinList } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
 
 export type ProductFrom = 'menu' | 'stock' | 'scan'
@@ -48,8 +51,12 @@ export const Route = createFileRoute('/produit/$id')({
   component: ProductPage,
   notFoundComponent: () => (
     <div className="page">
-      <h1 className="page__title">Produit introuvable</h1>
-      <p className="page__subtitle">Il a peut-être été supprimé ou fusionné avec un autre.</p>
+      <h1 className="page__title">
+        <Trans>Produit introuvable</Trans>
+      </h1>
+      <p className="page__subtitle">
+        <Trans>Il a peut-être été supprimé ou fusionné avec un autre.</Trans>
+      </p>
     </div>
   ),
 })
@@ -66,21 +73,21 @@ type Draft = {
   inMenus: boolean
 }
 
-const BACK: Record<ProductFrom, { label: string; to: '/' | '/stock' | '/scan' }> = {
-  menu: { label: 'Menu', to: '/' },
-  stock: { label: 'Stock', to: '/stock' },
-  scan: { label: 'Scanner', to: '/scan' },
+const BACK: Record<ProductFrom, { label: MessageDescriptor; to: '/' | '/stock' | '/scan' }> = {
+  menu: { label: msg`Menu`, to: '/' },
+  stock: { label: msg`Stock`, to: '/stock' },
+  scan: { label: msg`Scanner`, to: '/scan' },
 }
 
-const FIELD_WORDS: Record<string, string> = {
-  name: 'le nom',
-  brand: 'la marque',
-  slot: 'le créneau',
-  category: 'la catégorie',
-  stock: 'le stock',
-  units: 'le nombre de pots d’un code-barres',
-  rating: 'la note',
-  inMenus: 'la proposition dans les menus',
+const FIELD_WORDS: Record<string, MessageDescriptor> = {
+  name: msg`le nom`,
+  brand: msg`la marque`,
+  slot: msg`le créneau`,
+  category: msg`la catégorie`,
+  stock: msg`le stock`,
+  units: msg`le nombre de pots d’un code-barres`,
+  rating: msg`la note`,
+  inMenus: msg`la proposition dans les menus`,
 }
 
 function toDraft(d: NonNullable<Detail>): Draft {
@@ -99,7 +106,9 @@ function toDraft(d: NonNullable<Detail>): Draft {
 function ProductPage() {
   const detail = Route.useLoaderData()
   const { from } = Route.useSearch()
+  const { t, i18n } = useLingui()
   const back = BACK[from ?? 'stock']
+  const backLabel = i18n._(back.label)
   const router = useRouter()
   const navigate = useNavigate()
   const toast = useToast()
@@ -175,13 +184,13 @@ function ProductPage() {
         },
       })
       await refresh()
-      toast({ kind: 'succes', message: '✓ Enregistré' })
+      toast({ kind: 'succes', message: t`✓ Enregistré` })
       return true
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "Les changements n'ont pas pu être enregistrés",
-        action: { label: 'Réessayer', onClick: () => void save() },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`Les changements n'ont pas pu être enregistrés`,
+        action: { label: t`Réessayer`, onClick: () => void save() },
       })
       return false
     } finally {
@@ -210,7 +219,7 @@ function ProductPage() {
       toast({ kind: 'succes', message: `✓ ${success}` })
       return true
     } catch (e) {
-      toast({ kind: 'erreur', message: isNetworkError(e) ? 'Pas de connexion' : failure })
+      toast({ kind: 'erreur', message: isNetworkError(e) ? t`Pas de connexion` : failure })
       return false
     } finally {
       setBusy(false)
@@ -228,22 +237,35 @@ function ProductPage() {
   }
 
   const p = detail.product
-  const menuLabels = detail.menuSlots.map((m) => `${dayName(m.day)} ${m.slot}`.replace(/^./, (c) => c.toUpperCase()))
-  const changedWords = joinFr(
-    [
-      dirty.name && FIELD_WORDS.name,
-      dirty.brand && FIELD_WORDS.brand,
-      dirty.slot && FIELD_WORDS.slot,
-      dirty.category && FIELD_WORDS.category,
-      dirty.stock && FIELD_WORDS.stock,
-      dirty.units && FIELD_WORDS.units,
-      dirty.rating && FIELD_WORDS.rating,
-      dirty.inMenus && FIELD_WORDS.inMenus,
-    ].filter(Boolean) as string[],
+  const menuLabels = detail.menuSlots.map((m) => {
+    const day = dayName(i18n, m.day)
+    const label = m.slot === 'soir' ? t`${day} soir` : t`${day} midi`
+    return label.replace(/^./, (c) => c.toLocaleUpperCase(i18n.locale))
+  })
+  const changedWords = joinList(
+    i18n,
+    (['name', 'brand', 'slot', 'category', 'stock', 'units', 'rating', 'inMenus'] as const)
+      .filter((k) => dirty[k])
+      .map((k) => i18n._(FIELD_WORDS[k])),
   )
   const saveLabel = nameMissing
-    ? 'Le nom est obligatoire'
-    : `${changeCount} modification${changeCount > 1 ? 's' : ''} non enregistrée${changeCount > 1 ? 's' : ''}`
+    ? t`Le nom est obligatoire`
+    : i18n._(
+        msg({
+          message: plural(changeCount, {
+            one: '# modification non enregistrée',
+            other: '# modifications non enregistrées',
+          }),
+        }),
+      )
+  const productName = p.name
+  const codeCount = detail.codes.length
+  const removedCode = removeCode ? formatBarcode(removeCode) : ''
+  const productStock = p.stock
+  const unitSize = p.unitSize
+  const originalStock = original.stock
+  const ratingBefore = original.rating ? i18n._(RATING[original.rating].label) : t`pas de note`
+  const ratingPrefix = dirty.rating ? t`Avant : ${ratingBefore}.` : draft.rating ? '' : t`Pas encore noté.`
 
   const thisSide: MergeSide = {
     id: p.id,
@@ -256,24 +278,26 @@ function ProductPage() {
   return (
     <div className={`product${isDirty ? ' is-dirty' : ''}`}>
       {/* Barre d'enregistrement (ordinateur : en haut, sous la navigation) */}
-      <div className={`savebar${isDirty ? ' is-visible' : ''}`} role="region" aria-label="Changements non enregistrés">
-        <BackLink label={back.label} onClick={() => void navigate({ to: back.to })} />
+      <div className={`savebar${isDirty ? ' is-visible' : ''}`} role="region" aria-label={t`Changements non enregistrés`}>
+        <BackLink label={backLabel} onClick={() => void navigate({ to: back.to })} />
         <span className="savebar__label" aria-live="polite">
           {saveLabel}
         </span>
         <div className="savebar__actions">
           <Button variant="secondary" className="savebar__cancel" onClick={cancel} disabled={saving}>
-            Annuler
+            <Trans>Annuler</Trans>
           </Button>
-          <Button className="savebar__save" onClick={() => void save()} disabled={nameMissing} loading={saving} loadingLabel="Enregistrement…">
-            Enregistrer
+          <Button className="savebar__save" onClick={() => void save()} disabled={nameMissing} loading={saving} loadingLabel={t`Enregistrement…`}>
+            <Trans>Enregistrer</Trans>
           </Button>
         </div>
       </div>
 
       <div className="product__top">
-        <BackLink label={back.label} onClick={() => void navigate({ to: back.to })} />
-        <span className="product__kicker">Fiche produit</span>
+        <BackLink label={backLabel} onClick={() => void navigate({ to: back.to })} />
+        <span className="product__kicker">
+          <Trans>Fiche produit</Trans>
+        </span>
       </div>
 
       <div className="product__grid">
@@ -282,7 +306,7 @@ function ProductPage() {
           <section className="product__head">
             <div className="product__photo">
               {p.imageUrl ? (
-                <Thumb src={p.imageUrl} alt={p.name} size={104} full onZoom={() => setPhoto(true)} zoomLabel={`Agrandir la photo de ${p.name}`} />
+                <Thumb src={p.imageUrl} alt={p.name} size={104} full onZoom={() => setPhoto(true)} zoomLabel={t`Agrandir la photo de ${productName}`} />
               ) : (
                 <Thumb src={null} alt={p.name} size={104} />
               )}
@@ -290,17 +314,17 @@ function ProductPage() {
             <div className="product__names">
               <TextField
                 big
-                label="Nom"
+                label={t`Nom`}
                 value={draft.name}
-                placeholder="Nom inscrit sur le pot"
+                placeholder={t`Nom inscrit sur le pot`}
                 modified={dirty.name}
-                error={nameMissing ? "Open Food Facts n'a pas de nom : recopie celui de l'étiquette." : undefined}
+                error={nameMissing ? t`Open Food Facts n'a pas de nom : recopie celui de l'étiquette.` : undefined}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               />
               <TextField
-                label="Marque"
+                label={t`Marque`}
                 value={draft.brand}
-                placeholder="Marque"
+                placeholder={t`Marque`}
                 modified={dirty.brand}
                 onChange={(e) => setDraft({ ...draft, brand: e.target.value })}
               />
@@ -310,13 +334,19 @@ function ProductPage() {
           {/* Classement */}
           <section className="pcard">
             <div className="pcard__head">
-              <h2 className="pcard__title">Classement</h2>
-              {(dirty.slot || dirty.category) && <span className="field__modified">● modifié</span>}
+              <h2 className="pcard__title">
+                <Trans>Classement</Trans>
+              </h2>
+              {(dirty.slot || dirty.category) && (
+                <span className="field__modified">
+                  <Trans>● modifié</Trans>
+                </span>
+              )}
             </div>
             <Segmented
               options={SLOT_OPTIONS}
               value={draft.slot}
-              label="Créneau"
+              label={t`Créneau`}
               modified={dirty.slot}
               onChange={(slot) => setDraft({ ...draft, slot })}
             />
@@ -327,30 +357,36 @@ function ProductPage() {
               onChange={(category) => setDraft({ ...draft, category })}
             />
             {draft.slot === 'soir' && (
-              <p className="pcard__help">Les pots du soir sont toujours végétariens : la catégorie suit le créneau.</p>
+              <p className="pcard__help">
+                <Trans>Les pots du soir sont toujours végétariens : la catégorie suit le créneau.</Trans>
+              </p>
             )}
           </section>
 
           {/* Il a aimé ? (brouillon) */}
           <section className="pcard">
             <div className="pcard__head">
-              <h2 className="pcard__title">Il a aimé ?</h2>
-              {dirty.rating && <span className="field__modified">● modifié</span>}
+              <h2 className="pcard__title">
+                <Trans>Il a aimé ?</Trans>
+              </h2>
+              {dirty.rating && (
+                <span className="field__modified">
+                  <Trans>● modifié</Trans>
+                </span>
+              )}
             </div>
-            <RatingChoices value={draft.rating} onChange={pickRating} muted label="Note du pot" />
+            <RatingChoices value={draft.rating} onChange={pickRating} muted label={t`Note du pot`} />
             <p className="pcard__help">
-              {dirty.rating
-                ? `Avant : ${original.rating ? RATING[original.rating].label : 'pas de note'}. `
-                : draft.rating
-                  ? ''
-                  : 'Pas encore noté. '}
-              {draft.rating ? 'Touche la note choisie pour l’enlever.' : 'La note vaut pour ce pot partout.'}
+              {ratingPrefix && `${ratingPrefix} `}
+              {draft.rating ? <Trans>Touche la note choisie pour l’enlever.</Trans> : <Trans>La note vaut pour ce pot partout.</Trans>}
             </p>
             {askRemove && draft.rating === 'pas_aime' && draft.inMenus && (
               <div className="rremove" role="status">
                 <span>
-                  <b>Il n'aime pas ce pot.</b> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le
-                  choisir à la main.
+                  <Trans>
+                    <b>Il n'aime pas ce pot.</b> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le
+                    choisir à la main.
+                  </Trans>
                 </span>
                 <div className="rremove__actions">
                   <Button
@@ -361,10 +397,10 @@ function ProductPage() {
                       setAskRemove(false)
                     }}
                   >
-                    Ne plus le proposer
+                    <Trans>Ne plus le proposer</Trans>
                   </Button>
                   <Button variant="secondary" size="sm" className="rremove__keep" onClick={() => setAskRemove(false)}>
-                    Le garder
+                    <Trans>Le garder</Trans>
                   </Button>
                 </div>
               </div>
@@ -382,11 +418,16 @@ function ProductPage() {
             >
               <span className="switchrow__text">
                 <span className="switchrow__title">
-                  Proposer dans les menus
-                  {dirty.inMenus && <span className="field__modified"> ● modifié</span>}
+                  <Trans>Proposer dans les menus</Trans>
+                  {dirty.inMenus && (
+                    <span className="field__modified">
+                      {' '}
+                      <Trans>● modifié</Trans>
+                    </span>
+                  )}
                 </span>
                 <span className="switchrow__help">
-                  Désactivé : jamais tiré au sort, mais toujours disponible en remplacement.
+                  <Trans>Désactivé : jamais tiré au sort, mais toujours disponible en remplacement.</Trans>
                 </span>
               </span>
               <span className="switch" aria-hidden="true">
@@ -400,8 +441,10 @@ function ProductPage() {
           <div className="product__pair">
             {/* Stock */}
             <section className="pcard">
-              <FieldLabel modified={dirty.stock} modifiedNote={`avant : ${original.stock}`}>
-                <span className="pcard__title">En stock</span>
+              <FieldLabel modified={dirty.stock} modifiedNote={t`avant : ${originalStock}`}>
+                <span className="pcard__title">
+                  <Trans>En stock</Trans>
+                </span>
               </FieldLabel>
               <Stepper
                 size="xl"
@@ -410,13 +453,15 @@ function ProductPage() {
                 onChange={(stock) => setDraft({ ...draft, stock })}
                 min={0}
                 max={999}
-                unit={(v) => (v > 1 ? 'pots' : 'pot')}
+                unit={(v) => i18n._(msg({ message: plural(v, { one: 'pot', other: 'pots' }) }))}
                 modified={dirty.stock}
-                label="Pots en stock"
+                label={t`Pots en stock`}
               />
               <p className="pcard__help">
-                {p.unitSize ? `1 pot = ${p.unitSize}.` : 'Contenance inconnue.'}{' '}
-                <span className="product__tip">Touche le nombre pour le taper (après un inventaire).</span>
+                {unitSize ? <Trans>1 pot = {unitSize}.</Trans> : <Trans>Contenance inconnue.</Trans>}{' '}
+                <span className="product__tip">
+                  <Trans>Touche le nombre pour le taper (après un inventaire).</Trans>
+                </span>
               </p>
             </section>
 
@@ -424,7 +469,9 @@ function ProductPage() {
             <div className="product__stack">
               {menuLabels.length > 0 && (
                 <section className="pcard">
-                  <h2 className="pcard__title">Dans le menu de la semaine</h2>
+                  <h2 className="pcard__title">
+                    <Trans>Dans le menu de la semaine</Trans>
+                  </h2>
                   <div className="chips">
                     {menuLabels.map((l) => (
                       <span className="chip" key={l}>
@@ -435,44 +482,55 @@ function ProductPage() {
                 </section>
               )}
               <section className="pcard">
-                <h2 className="pcard__title">Même produit ailleurs ?</h2>
+                <h2 className="pcard__title">
+                  <Trans>Même produit ailleurs ?</Trans>
+                </h2>
                 {detail.duplicates.length === 0 ? (
-                  <p className="pcard__muted">Aucun doublon repéré.</p>
+                  <p className="pcard__muted">
+                    <Trans>Aucun doublon repéré.</Trans>
+                  </p>
                 ) : (
-                  detail.duplicates.map((d) => (
-                    <div className="dupbox" key={d.productId}>
-                      <div className="dupbox__head">
-                        <Thumb src={d.imageUrl} alt={d.name} size={44} />
-                        <div className="dupbox__text">
-                          <span className="dupbox__name">« {d.name} »</span>
-                          <span className="dupbox__meta">
-                            {[d.brand, `${d.stock} en stock`, d.via === 'ean' ? `code voisin (…${d.otherCode.slice(-6)})` : 'nom très proche']
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
+                  detail.duplicates.map((d) => {
+                    const dupStock = d.stock
+                    const codeTail = d.otherCode.slice(-6)
+                    const dupMeta = [
+                      d.brand,
+                      t`${dupStock} en stock`,
+                      d.via === 'ean' ? t`code voisin (…${codeTail})` : t`nom très proche`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                    return (
+                      <div className="dupbox" key={d.productId}>
+                        <div className="dupbox__head">
+                          <Thumb src={d.imageUrl} alt={d.name} size={44} />
+                          <div className="dupbox__text">
+                            <span className="dupbox__name">« {d.name} »</span>
+                            <span className="dupbox__meta">{dupMeta}</span>
+                          </div>
+                        </div>
+                        <div className="dupbox__actions">
+                          <Button variant="confirm" size="sm" onClick={() => openMerge({ id: d.productId, name: d.name })} disabled={busy}>
+                            <Trans>Fusionner</Trans>
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={busy}
+                            onClick={() =>
+                              void immediate(
+                                () => dismissDuplicate({ data: { productA: p.id, productB: d.productId } }),
+                                t`Ne sera plus proposé`,
+                                t`Le refus n'a pas pu être enregistré`,
+                              )
+                            }
+                          >
+                            <Trans>Pas le même</Trans>
+                          </Button>
                         </div>
                       </div>
-                      <div className="dupbox__actions">
-                        <Button variant="confirm" size="sm" onClick={() => openMerge({ id: d.productId, name: d.name })} disabled={busy}>
-                          Fusionner
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          disabled={busy}
-                          onClick={() =>
-                            void immediate(
-                              () => dismissDuplicate({ data: { productA: p.id, productB: d.productId } }),
-                              'Ne sera plus proposé',
-                              "Le refus n'a pas pu être enregistré",
-                            )
-                          }
-                        >
-                          Pas le même
-                        </Button>
-                      </div>
-                    </div>
-                  ))
+                    )
+                  })
                 )}
               </section>
             </div>
@@ -481,24 +539,28 @@ function ProductPage() {
           {/* Codes-barres */}
           <section className="pcard pcard--codes">
             <div className="pcard__head">
-              <h2 className="pcard__title">Codes-barres</h2>
+              <h2 className="pcard__title">
+                <Trans>Codes-barres</Trans>
+              </h2>
               <span className="pcard__sub">
-                {detail.codes.length === 0
-                  ? 'aucun code'
-                  : detail.codes.length === 1
-                    ? '1 code'
-                    : `${detail.codes.length} codes · 1 produit`}
+                {codeCount === 0 ? (
+                  <Trans>aucun code</Trans>
+                ) : (
+                  <Plural value={codeCount} one="# code" other="# codes · 1 produit" />
+                )}
               </span>
               <button type="button" className="codes__add-desk" onClick={() => setCodeSheet({ kind: 'add' })}>
-                + Ajouter un code-barres
+                <Trans>+ Ajouter un code-barres</Trans>
               </button>
             </div>
             {detail.codes.map((c) => {
               const units = draft.units[c.code] ?? c.unitsPerPack
+              const packSize = c.unitsPerPack
+              const formatted = formatBarcode(c.code)
               return (
                 <div className="coderow" key={c.code}>
-                  <span className="coderow__kind">{c.unitsPerPack > 1 ? `Pack de ${c.unitsPerPack}` : 'Pot unitaire'}</span>
-                  <span className="coderow__code">{formatBarcode(c.code)}</span>
+                  <span className="coderow__kind">{packSize > 1 ? t`Pack de ${packSize}` : t`Pot unitaire`}</span>
+                  <span className="coderow__code">{formatted}</span>
                   <div className="coderow__units">
                     <Stepper
                       value={units}
@@ -507,22 +569,22 @@ function ProductPage() {
                       max={12}
                       prefix="×"
                       modified={dirtyCodes.has(c.code)}
-                      label={`Pots avec le code ${formatBarcode(c.code)}`}
+                      label={t`Pots avec le code ${formatted}`}
                     />
                   </div>
                   <div className="coderow__actions">
                     <Button variant="link" size="sm" onClick={() => setCodeSheet({ kind: 'edit', code: c.code, units: c.unitsPerPack })}>
-                      Modifier
+                      <Trans>Modifier</Trans>
                     </Button>
                     <Button
                       variant="link"
                       size="sm"
                       onClick={() => setCodeSheet({ kind: 'edit', code: c.code, units: c.unitsPerPack, rescan: true })}
                     >
-                      Rescanner
+                      <Trans>Rescanner</Trans>
                     </Button>
                     <Button variant="link" size="sm" className="coderow__remove" onClick={() => setRemoveCode(c.code)}>
-                      Retirer
+                      <Trans>Retirer</Trans>
                     </Button>
                   </div>
                 </div>
@@ -532,16 +594,22 @@ function ProductPage() {
               <span className="codes__plus" aria-hidden="true">
                 +
               </span>
-              Ajouter un code-barres <span className="codes__ex">(ex. celui du pack)</span>
+              <Trans>
+                Ajouter un code-barres <span className="codes__ex">(ex. celui du pack)</span>
+              </Trans>
             </button>
           </section>
 
           {/* Base partagée : proposer une correction */}
           <section className="pcard">
-            <h2 className="pcard__title">Base partagée</h2>
+            <h2 className="pcard__title">
+              <Trans>Base partagée</Trans>
+            </h2>
             <p className="pcard__help">
-              Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres
-              parents qui utilisent Repas Bébé.
+              <Trans>
+                Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres
+                parents qui utilisent Repas Bébé.
+              </Trans>
             </p>
             <a
               className={buttonClass('secondary', 'sm', false, 'pcard__cta')}
@@ -549,16 +617,18 @@ function ProductPage() {
               target="_blank"
               rel="noreferrer"
             >
-              Proposer une correction
+              <Trans>Proposer une correction</Trans>
             </a>
           </section>
 
           {/* Zone de danger */}
           <section className="danger">
             <Button variant="danger" block onClick={() => setConfirmDelete(true)}>
-              Supprimer le produit
+              <Trans>Supprimer le produit</Trans>
             </Button>
-            <span className="danger__note">Supprime aussi ses codes-barres.</span>
+            <span className="danger__note">
+              <Trans>Supprime aussi ses codes-barres.</Trans>
+            </span>
           </section>
         </div>
       </div>
@@ -568,7 +638,7 @@ function ProductPage() {
         open={photo}
         src={p.imageUrl}
         title={p.name}
-        meta={[p.brand, p.unitSize, `${p.stock} en stock`].filter(Boolean).join(' · ')}
+        meta={[p.brand, p.unitSize, t`${productStock} en stock`].filter(Boolean).join(' · ')}
         onClose={() => setPhoto(false)}
       />
 
@@ -577,10 +647,10 @@ function ProductPage() {
         productId={p.id}
         productName={p.name}
         onClose={() => setCodeSheet(null)}
-        onDone={(msg) => {
+        onDone={(message) => {
           setCodeSheet(null)
           void refresh()
-          toast({ kind: 'succes', message: `✓ ${msg}` })
+          toast({ kind: 'succes', message: `✓ ${message}` })
         }}
         onMergeRequest={(other) => openMerge(other)}
       />
@@ -588,9 +658,9 @@ function ProductPage() {
       {/* F6 : retirer un code (le dernier : avertissement) */}
       <ConfirmSheet
         open={removeCode !== null}
-        title={detail.codes.length <= 1 ? 'Retirer le dernier code-barres ?' : 'Retirer ce code-barres ?'}
-        cancelLabel="Garder"
-        confirmLabel="Retirer le code"
+        title={codeCount <= 1 ? t`Retirer le dernier code-barres ?` : t`Retirer ce code-barres ?`}
+        cancelLabel={t`Garder`}
+        confirmLabel={t`Retirer le code`}
         confirmVariant="danger-solid"
         loading={busy}
         onClose={() => setRemoveCode(null)}
@@ -598,24 +668,28 @@ function ProductPage() {
           const code = removeCode!
           const ok = await immediate(
             () => removeBarcode({ data: { productId: p.id, code } }),
-            'Code-barres retiré',
-            "Le code n'a pas pu être retiré",
+            t`Code-barres retiré`,
+            t`Le code n'a pas pu être retiré`,
           )
           if (ok) setRemoveCode(null)
         }}
       >
         <p className="sheet__text">
-          {detail.codes.length <= 1
-            ? `Sans code-barres, « ${p.name} » ne pourra plus être scanné. Son stock et sa place dans le menu restent.`
-            : `Le code ${removeCode ? formatBarcode(removeCode) : ''} ne sera plus reconnu au scan. Le stock ne change pas.`}
+          {codeCount <= 1 ? (
+            <Trans>
+              Sans code-barres, « {productName} » ne pourra plus être scanné. Son stock et sa place dans le menu restent.
+            </Trans>
+          ) : (
+            <Trans>Le code {removedCode} ne sera plus reconnu au scan. Le stock ne change pas.</Trans>
+          )}
         </p>
       </ConfirmSheet>
 
       {/* F7 : supprimer le produit */}
       <ConfirmSheet
         open={confirmDelete}
-        title={`Supprimer « ${p.name} » ?`}
-        confirmLabel="Supprimer"
+        title={t`Supprimer « ${productName} » ?`}
+        confirmLabel={t`Supprimer`}
         confirmVariant="danger-solid"
         loading={busy}
         onClose={() => setConfirmDelete(false)}
@@ -625,17 +699,17 @@ function ProductPage() {
             await deleteProduct({ data: { productId: p.id } })
             setConfirmDelete(false)
             leavingRef.current = true // produit supprimé : plus de brouillon à protéger
-            toast({ kind: 'neutre', message: `« ${p.name} » supprimé` })
+            toast({ kind: 'neutre', message: t`« ${productName} » supprimé` })
             await navigate({ to: '/stock' })
           } catch (e) {
-            toast({ kind: 'erreur', message: isNetworkError(e) ? 'Pas de connexion' : "Le produit n'a pas pu être supprimé" })
+            toast({ kind: 'erreur', message: isNetworkError(e) ? t`Pas de connexion` : t`Le produit n'a pas pu être supprimé` })
           } finally {
             setBusy(false)
           }
         }}
       >
         <p className="sheet__text">
-          {deleteConsequences(detail.codes.length, p.stock, menuLabels)} C’est définitif.
+          {deleteConsequences(i18n, codeCount, p.stock, menuLabels)} <Trans>C’est définitif.</Trans>
         </p>
       </ConfirmSheet>
 
@@ -649,8 +723,8 @@ function ProductPage() {
           const dropId = merge!.id
           const ok = await immediate(
             () => mergeProducts({ data: { keepId: p.id, dropId } }),
-            'Produits fusionnés',
-            "La fusion n'a pas pu être faite",
+            t`Produits fusionnés`,
+            t`La fusion n'a pas pu être faite`,
           )
           if (ok) setMerge(null)
         }}
@@ -659,9 +733,9 @@ function ProductPage() {
       {/* F8 : quitter avec des changements */}
       <ConfirmSheet
         open={blocker.status === 'blocked'}
-        title="Enregistrer avant de partir ?"
-        cancelLabel="Quitter sans enregistrer"
-        confirmLabel="Enregistrer"
+        title={t`Enregistrer avant de partir ?`}
+        cancelLabel={t`Quitter sans enregistrer`}
+        confirmLabel={t`Enregistrer`}
         loading={saving}
         onClose={() => blocker.reset?.()}
         onCancel={() => blocker.proceed?.()}
@@ -671,21 +745,46 @@ function ProductPage() {
         }}
       >
         <p className="sheet__text">
-          Tu as changé {changedWords} de ce pot. Si tu quittes maintenant, ces changements seront perdus.
+          <Trans>Tu as changé {changedWords} de ce pot. Si tu quittes maintenant, ces changements seront perdus.</Trans>
         </p>
       </ConfirmSheet>
     </div>
   )
 }
 
-function deleteConsequences(codes: number, stock: number, menu: string[]): string {
-  const parts = [
-    codes === 0 ? null : `Ses ${codes > 1 ? `${codes} codes-barres` : 'code-barres'}`,
-    `${codes === 0 ? 'Ses' : 'et ses'} ${stock} pot${stock > 1 ? 's' : ''} en stock seront effacés.`,
-  ].filter(Boolean)
-  const first = parts.join(' ')
-  const menuText = menu.length
-    ? ` ${menu.length > 1 ? 'Les cases' : 'La case'} ${joinFr(menu)} du menu ${menu.length > 1 ? 'seront vidées' : 'sera vidée'}.`
-    : ''
-  return first + menuText
+function deleteConsequences(i18n: I18n, codes: number, stock: number, menu: string[]): string {
+  const first =
+    codes === 0
+      ? i18n._(
+          msg({
+            message: plural(stock, {
+              one: 'Ses # pot en stock seront effacés.',
+              other: 'Ses # pots en stock seront effacés.',
+            }),
+          }),
+        )
+      : codes === 1
+        ? i18n._(
+            msg({
+              message: plural(stock, {
+                one: 'Ses code-barres et ses # pot en stock seront effacés.',
+                other: 'Ses code-barres et ses # pots en stock seront effacés.',
+              }),
+            }),
+          )
+        : i18n._(
+            msg({
+              message: plural(stock, {
+                one: `Ses ${codes} codes-barres et ses # pot en stock seront effacés.`,
+                other: `Ses ${codes} codes-barres et ses # pots en stock seront effacés.`,
+              }),
+            }),
+          )
+  if (menu.length === 0) return first
+  const cells = joinList(i18n, menu)
+  const menuText =
+    menu.length > 1
+      ? i18n._(msg`Les cases ${cells} du menu seront vidées.`)
+      : i18n._(msg`La case ${cells} du menu sera vidée.`)
+  return `${first} ${menuText}`
 }

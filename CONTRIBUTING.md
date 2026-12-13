@@ -36,6 +36,7 @@ The CI runs these on every pull request; run them before pushing:
 ```sh
 pnpm typecheck
 node shared-data/cli.mjs validate
+pnpm i18n:check
 pnpm test
 pnpm build
 ```
@@ -68,8 +69,17 @@ use the CSS variables of `src/styles/tokens.css` and `src/styles/tokens-extra.cs
 
 ## Translations
 
-The interface is in French only. Translating it is welcome: open an issue first to agree on the
-approach. The documentation site (`docs-site/`) is in English and French; keep both in sync when you
+The interface uses [Lingui](https://lingui.dev/). French is the source language: texts are written in
+French in the code (`<Trans>`, `t`), then translated in `src/locales/<language>/messages.po`.
+
+- After changing a text, run `pnpm i18n:extract` and commit `src/locales/`. Fill in the English
+  translation of new messages; `pnpm i18n:check` (run by the CI) fails if a catalog is out of date or
+  incomplete.
+- Never use the global Lingui instance: in components, `useLingui()`; elsewhere, pass the `i18n`
+  instance as a parameter; in server functions, `serverI18n()` (the language of the request).
+- **Add a language**: add it to `locales` in `lingui.config.ts` and to `LOCALES` in `src/lib/i18n.ts`
+  (with its catalog import), run `pnpm i18n:extract`, translate the new `.po` file, and open a pull
+  request. Translators can edit the `.po` file with any PO editor. The documentation site (`docs-site/`) is in English and French; keep both in sync when you
 change a page.
 
 ## Shared corrections
@@ -104,7 +114,7 @@ sur <http://localhost:3000>. La caméra demande le HTTPS, sauf sur `localhost`.
 
 ## Vérifications
 
-La CI lance `pnpm typecheck`, `node shared-data/cli.mjs validate`, `pnpm test` et `pnpm build` sur
+La CI lance `pnpm typecheck`, `node shared-data/cli.mjs validate`, `pnpm i18n:check`, `pnpm test` et `pnpm build` sur
 chaque pull request : lance-les avant de pousser. La logique testable sans navigateur ni base
 (rotation des menus, codes-barres, rapprochements) vit dans des modules purs (`src/server/menu-logic.ts`,
 `src/lib/`), avec leurs tests à côté (`*.test.ts`).
@@ -133,8 +143,11 @@ n'utilisent que les variables CSS de `src/styles/tokens.css` et `src/styles/toke
 
 ## Traductions
 
-L'interface n'existe qu'en français. La traduire est bienvenu : ouvre d'abord une issue pour convenir
-de l'approche. Le site de documentation (`docs-site/`) est en anglais et en français : garde les deux
+L'interface utilise [Lingui](https://lingui.dev/). Le français est la langue source : les textes sont
+écrits en français dans le code (`<Trans>`, `t`), puis traduits dans `src/locales/<langue>/messages.po`.
+Après un changement de texte, lance `pnpm i18n:extract`, traduis les nouveaux messages en anglais et
+commite `src/locales/` ; `pnpm i18n:check` (lancé par la CI) échoue si un catalogue n'est pas à jour ou
+incomplet. Pour **ajouter une langue**, voir [Translations](#translations). Le site de documentation (`docs-site/`) est en anglais et en français : garde les deux
 à jour quand tu modifies une page.
 
 ## Base partagée

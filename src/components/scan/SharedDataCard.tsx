@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { Button, useToast } from '../ui'
 import { exportProducts, getSharedSettings, setSharedCorrections } from '../../server/shared'
 import { DOCS_URL } from '../../lib/project'
@@ -7,6 +8,7 @@ import { isNetworkError } from '../../lib/errors'
 // Base partagée des corrections Open Food Facts : interrupteur (opt-in) et
 // export des produits pour proposer des corrections.
 export function SharedDataCard() {
+  const { t, i18n } = useLingui()
   const toast = useToast()
   const [state, setState] = useState<{ enabled: boolean; products: number | null } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -24,10 +26,10 @@ export function SharedDataCard() {
       const res = await setSharedCorrections({ data: { enabled: !state.enabled } })
       setState(res)
       if (res.enabled && res.products === null) {
-        toast({ kind: 'erreur', message: 'Base partagée activée, mais pas encore téléchargée' })
+        toast({ kind: 'erreur', message: t`Base partagée activée, mais pas encore téléchargée` })
       }
     } catch (e) {
-      toast({ kind: 'erreur', message: isNetworkError(e) ? 'Pas de connexion' : "Le réglage n'a pas pu être enregistré" })
+      toast({ kind: 'erreur', message: isNetworkError(e) ? t`Pas de connexion` : t`Le réglage n'a pas pu être enregistré` })
     } finally {
       setBusy(false)
     }
@@ -43,13 +45,15 @@ export function SharedDataCard() {
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
-      toast({ kind: 'erreur', message: isNetworkError(e) ? 'Pas de connexion' : "L'export n'a pas pu être fait" })
+      toast({ kind: 'erreur', message: isNetworkError(e) ? t`Pas de connexion` : t`L'export n'a pas pu être fait` })
     }
   }
 
   if (!state) return null
+  const productCount = state.products ?? 0
+  const docsUrl = `${DOCS_URL}${i18n.locale === 'fr' ? 'fr/' : ''}shared-data/`
   return (
-    <section className="shared-card" aria-label="Base partagée des corrections">
+    <section className="shared-card" aria-label={t`Base partagée des corrections`}>
       <button
         type="button"
         role="switch"
@@ -59,11 +63,20 @@ export function SharedDataCard() {
         onClick={() => void toggle()}
       >
         <span className="switchrow__text">
-          <span className="switchrow__title">Utiliser la base partagée</span>
+          <span className="switchrow__title">
+            <Trans>Utiliser la base partagée</Trans>
+          </span>
           <span className="switchrow__help">
-            Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée,
-            l'app ne contacte jamais le site qui la publie.
-            {state.enabled && state.products !== null && <b> {state.products} produits corrigés.</b>}
+            <Trans>
+              Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée,
+              l'app ne contacte jamais le site qui la publie.
+            </Trans>
+            {state.enabled && state.products !== null && (
+              <b>
+                {' '}
+                <Plural value={productCount} one="# produit corrigé." other="# produits corrigés." />
+              </b>
+            )}
           </span>
         </span>
         <span className="switch" aria-hidden="true">
@@ -71,11 +84,11 @@ export function SharedDataCard() {
         </span>
       </button>
       <div className="shared-card__links">
-        <a href={`${DOCS_URL}fr/shared-data/`} target="_blank" rel="noreferrer">
-          Comment ça marche
+        <a href={docsUrl} target="_blank" rel="noreferrer">
+          <Trans>Comment ça marche</Trans>
         </a>
         <Button variant="link" size="sm" onClick={() => void download()}>
-          Exporter mes produits (JSON)
+          <Trans>Exporter mes produits (JSON)</Trans>
         </Button>
       </div>
     </section>

@@ -1,0 +1,1830 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-13 16:51+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/ui/Badges.tsx
+msgid "! pot du midi"
+msgstr "! lunch jar"
+
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "…ou taper le code-barres"
+msgstr "…or type the barcode"
+
+#: src/routes/stock.tsx
+msgid "« {dropName} » <0>et</0> « {keepName} »"
+msgstr "“{dropName}” <0>and</0> “{keepName}”"
+
+#: src/routes/produit.$id.tsx
+msgid "« {productName} » supprimé"
+msgstr "“{productName}” deleted"
+
+#: src/lib/suggest.ts
+msgid "« {word} »"
+msgstr "“{word}”"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "{available} dispo"
+msgstr "{available} available"
+
+#: src/components/scan/ResultCards.tsx
+msgid "{brand} · stock : <0>{stock}</0> · {pack}"
+msgstr "{brand} · stock: <0>{stock}</0> · {pack}"
+
+#: src/routes/produit.$id.tsx
+msgid "{changeCount, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}"
+msgstr "{changeCount, plural, one {# unsaved change} other {# unsaved changes}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{codeCount, plural, one {# code} other {# codes · 1 produit}}"
+msgstr "{codeCount, plural, one {# code} other {# codes · 1 product}}"
+
+#: src/components/MergeSheet.tsx
+msgid "{codeList} · {stock} en stock"
+msgstr "{codeList} · {stock} in stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{corrected, plural, one {✓ Inventaire terminé · # stock corrigé} other {✓ Inventaire terminé · # stocks corrigés}}"
+msgstr "{corrected, plural, one {✓ Inventory done · # stock corrected} other {✓ Inventory done · # stocks corrected}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{corrections, plural, one {Appliquer # correction} other {Appliquer # corrections}}"
+msgstr "{corrections, plural, one {Apply # correction} other {Apply # corrections}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{corrections, plural, one {Corriger # stock} other {Corriger # stocks}}"
+msgstr "{corrections, plural, one {Correct # stock} other {Correct # stocks}}"
+
+#: src/routes/stock.tsx
+msgid "{count, plural, one {# rapprochement refusé} other {# rapprochements refusés}}"
+msgstr "{count, plural, one {# match dismissed} other {# matches dismissed}}"
+
+#: src/routes/stock.tsx
+msgid "{count, plural, one {# refusé} other {# refusés}}"
+msgstr "{count, plural, one {# dismissed} other {# dismissed}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{countedTotal, plural, one {# pot compté} other {# pots comptés}}. Vérifie avant d'appliquer : rien n'est modifié tant que tu n'as pas validé."
+msgstr "{countedTotal, plural, one {# jar counted} other {# jars counted}}. Check before applying: nothing changes until you confirm."
+
+#: src/routes/produit.$id.tsx
+msgid "{day} midi"
+msgstr "{day} lunch"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{day} midi ({name})"
+msgstr "{day} lunch ({name})"
+
+#: src/routes/produit.$id.tsx
+msgid "{day} soir"
+msgstr "{day} dinner"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{day} soir ({name})"
+msgstr "{day} dinner ({name})"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{diffCount, plural, one {# produit} other {# produits}}"
+msgstr "{diffCount, plural, one {# product} other {# products}}"
+
+#: src/routes/stock.tsx
+msgid "{dismissedCount, plural, one {La paire refusée sera de nouveau proposée à la fusion.} other {Les # paires refusées seront de nouveau proposées à la fusion.}}"
+msgstr "{dismissedCount, plural, one {The dismissed pair will be offered for merging again.} other {The # dismissed pairs will be offered for merging again.}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{dupStock} en stock"
+msgstr "{dupStock} in stock"
+
+#: src/routes/stock.tsx
+msgid "{invPots, plural, one {# pot déjà compté sur ce téléphone.} other {# pots déjà comptés sur ce téléphone.}}"
+msgstr "{invPots, plural, one {# jar already counted on this phone.} other {# jars already counted on this phone.}}"
+
+#: src/components/scan/ResultCards.tsx
+msgid "{meta} · stock : <0>{stock}</0>"
+msgstr "{meta} · stock: <0>{stock}</0>"
+
+#: src/routes/stock.tsx
+msgid "{nProducts, plural, one {# produit} other {# produits}} · {nPots, plural, one {# pot} other {# pots}}"
+msgstr "{nProducts, plural, one {# product} other {# products}} · {nPots, plural, one {# jar} other {# jars}}"
+
+#: src/routes/stock.tsx
+msgid "{nProducts, plural, one {# produit} other {# produits}} · {nPots, plural, one {# pot} other {# pots}} · toujours végétariens"
+msgstr "{nProducts, plural, one {# product} other {# products}} · {nPots, plural, one {# jar} other {# jars}} · always vegetarian"
+
+#: src/routes/stock.tsx
+msgid "{pairCount, plural, one {# doublon probable} other {# doublons probables}}"
+msgstr "{pairCount, plural, one {# likely duplicate} other {# likely duplicates}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{planned, plural, one {# pot prévu au menu} other {# pots prévus au menu}}"
+msgstr "{planned, plural, one {# jar planned in the menu} other {# jars planned in the menu}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{planned, plural, one {dont # prévu au menu} other {dont # prévus au menu}}"
+msgstr "{planned, plural, one {including # planned in the menu} other {including # planned in the menu}}"
+
+#: src/routes/index.tsx
+msgid "{potCount, plural, one {✓ Menu validé · # pot retiré du stock} other {✓ Menu validé · # pots retirés du stock}}"
+msgstr "{potCount, plural, one {✓ Menu confirmed · # jar taken out of stock} other {✓ Menu confirmed · # jars taken out of stock}}"
+
+#: src/routes/index.tsx
+msgid "{potCount, plural, one {Valider · retirer # pot} other {Valider · retirer # pots}}"
+msgstr "{potCount, plural, one {Confirm · take out # jar} other {Confirm · take out # jars}}"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "{productCount, plural, one {# produit corrigé.} other {# produits corrigés.}}"
+msgstr "{productCount, plural, one {# product corrected.} other {# products corrected.}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{productStock} en stock"
+msgstr "{productStock} in stock"
+
+#: src/routes/index.tsx
+msgid "{reservedCount, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
+msgstr "{reservedCount, plural, one {# jar already planned} other {# jars already planned}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{rightCount, plural, one {# produit juste} other {# produits justes}}"
+msgstr "{rightCount, plural, one {# product right} other {# products right}}"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "{sharedUnits, plural, one {Pot unitaire d'après la base partagée} other {Pack de # d'après la base partagée}}"
+msgstr "{sharedUnits, plural, one {Single jar according to the shared database} other {Pack of # according to the shared database}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{shortageCount, plural, one {# repas prévu sans pot :} other {# repas prévus sans pot :}}"
+msgstr "{shortageCount, plural, one {# planned meal without its jar:} other {# planned meals without their jar:}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{shortageList}. {shortageCount, plural, one {Ce pot n'est plus dans le placard.} other {Ces pots ne sont plus dans le placard.}}"
+msgstr "{shortageList}. {shortageCount, plural, one {This jar is no longer in the cupboard.} other {These jars are no longer in the cupboard.}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{stock, plural, one {Ses {codes} codes-barres et ses # pot en stock seront effacés.} other {Ses {codes} codes-barres et ses # pots en stock seront effacés.}}"
+msgstr "{stock, plural, one {Its {codes} barcodes and its # jar in stock will be deleted.} other {Its {codes} barcodes and its # jars in stock will be deleted.}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{stock, plural, one {Ses # pot en stock seront effacés.} other {Ses # pots en stock seront effacés.}}"
+msgstr "{stock, plural, one {Its # jar in stock will be deleted.} other {Its # jars in stock will be deleted.}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{stock, plural, one {Ses code-barres et ses # pot en stock seront effacés.} other {Ses code-barres et ses # pots en stock seront effacés.}}"
+msgstr "{stock, plural, one {Its barcode and its # jar in stock will be deleted.} other {Its barcode and its # jars in stock will be deleted.}}"
+
+#: src/components/menu/PhotoLightbox.tsx
+#: src/components/scan/NewCodeForm.tsx
+msgid "{stock} en stock"
+msgstr "{stock} in stock"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "{total, plural, one {Voir le # pot disponible} other {Voir les # pots disponibles}}"
+msgstr "{total, plural, one {See the # available jar} other {See the # available jars}}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{total, plural, one {Voir le récapitulatif · # pot} other {Voir le récapitulatif · # pots}}"
+msgstr "{total, plural, one {See the summary · # jar} other {See the summary · # jars}}"
+
+#: src/routes/stock.tsx
+msgid "{totalPots, plural, one {# pot} other {# pots}} · {productCount, plural, one {# produit} other {# produits}}"
+msgstr "{totalPots, plural, one {# jar} other {# jars}} · {productCount, plural, one {# product} other {# products}}"
+
+#: src/components/scan/types.ts
+msgid "{units, plural, one {pot unitaire} other {pack de #}}"
+msgstr "{units, plural, one {single jar} other {pack of #}}"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/routes/produit.$id.tsx
+msgid "{v, plural, one {pot} other {pots}}"
+msgstr "{v, plural, one {jar} other {jars}}"
+
+#: src/lib/dates.ts
+msgid "{weekday} {day}"
+msgstr "{weekday} {day}"
+
+#: src/routes/index.tsx
+msgid "↻ Régénérer"
+msgstr "↻ Regenerate"
+
+#: src/routes/produit.$id.tsx
+msgid "+ Ajouter un code-barres"
+msgstr "+ Add a barcode"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>Corrigé par la base partagée</0> ({fields}) : {sharedName}. Vérifie avec l'étiquette avant d'enregistrer."
+msgstr "<0>Corrected by the shared database</0> ({fields}): {sharedName}. Check the label before saving."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>Corrigé par la base partagée</0> ({fields}). Vérifie avec l'étiquette avant d'enregistrer."
+msgstr "<0>Corrected by the shared database</0> ({fields}). Check the label before saving."
+
+#: src/routes/produit.$id.tsx
+msgid "<0>Il n'aime pas ce pot.</0> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
+msgstr "<0>They don't like this jar.</0> Remove it from future menus? It stays in stock, and you can still pick it by hand."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>Inconnu d'Open Food Facts.</0> Pas grave : remplis les infos à la main."
+msgstr "<0>Unknown to Open Food Facts.</0> No problem: fill in the details by hand."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>Open Food Facts connaît ce code, mais sans nom.</0> Recopie le nom depuis l'étiquette."
+msgstr "<0>Open Food Facts knows this code, but has no name for it.</0> Copy the name from the label."
+
+#: src/components/ui/TextField.tsx
+#: src/routes/produit.$id.tsx
+msgid "● modifié"
+msgstr "● changed"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/ui/Segmented.tsx
+msgid "☀ Midi"
+msgstr "☀ Lunch"
+
+#: src/routes/stock.tsx
+msgid "☀ Midi {midiCount}"
+msgstr "☀ Lunch {midiCount}"
+
+#: src/routes/stock.tsx
+msgid "☀ Pots du midi"
+msgstr "☀ Lunch jars"
+
+#: src/components/ui/Badges.tsx
+msgid "★ Suggestion"
+msgstr "★ Suggestion"
+
+#: src/routes/stock.tsx
+msgid "☾ Pots du soir"
+msgstr "☾ Dinner jars"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/ui/Badges.tsx
+#: src/components/ui/Segmented.tsx
+msgid "☾ Soir"
+msgstr "☾ Dinner"
+
+#: src/routes/stock.tsx
+msgid "☾ Soir {soirCount}"
+msgstr "☾ Dinner {soirCount}"
+
+#: src/routes/scan.tsx
+msgid "✓ Ajouté — tu peux scanner le suivant"
+msgstr "✓ Added, you can scan the next one"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "✓ Code enregistré et pot compté"
+msgstr "✓ Code saved and jar counted"
+
+#: src/components/scan/ResultCards.tsx
+msgid "✓ corrigé"
+msgstr "✓ corrected"
+
+#: src/routes/produit.$id.tsx
+msgid "✓ Enregistré"
+msgstr "✓ Saved"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "✓ Inventaire terminé · stock juste"
+msgstr "✓ Inventory done · stock is right"
+
+#: src/routes/index.tsx
+msgid "✓ Validé — stock décompté"
+msgstr "✓ Confirmed · stock updated"
+
+#: src/routes/produit.$id.tsx
+msgid "1 pot = {unitSize}."
+msgstr "1 jar = {unitSize}."
+
+#: src/routes/stock.tsx
+msgid "À racheter {restockCount}"
+msgstr "To buy {restockCount}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Abandonner"
+msgstr "Discard"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Abandonner l'inventaire ?"
+msgstr "Discard the inventory?"
+
+#: src/lib/ratings.ts
+msgid "Adoré"
+msgstr "Loved"
+
+#: src/lib/categories.ts
+msgid "Agneau"
+msgstr "Lamb"
+
+#: src/components/ui/Thumb.tsx
+msgid "Agrandir la photo de {alt}"
+msgstr "Enlarge the photo of {alt}"
+
+#: src/components/menu/MealCell.tsx
+#: src/routes/produit.$id.tsx
+msgid "Agrandir la photo de {productName}"
+msgstr "Enlarge the photo of {productName}"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Ajouté au stock"
+msgstr "Added to stock"
+
+#: src/components/ui/Stepper.tsx
+msgid "Ajouter un ({label})"
+msgstr "Add one ({label})"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Ajouter un code-barres"
+msgstr "Add a barcode"
+
+#: src/routes/produit.$id.tsx
+msgid "Ajouter un code-barres <0>(ex. celui du pack)</0>"
+msgstr "Add a barcode <0>(e.g. the pack's)</0>"
+
+#: src/components/ConfirmSheet.tsx
+#: src/components/MergeSheet.tsx
+#: src/components/product/CodeSheet.tsx
+#: src/components/rating/useRate.tsx
+#: src/routes/index.tsx
+#: src/routes/produit.$id.tsx
+msgid "Annuler"
+msgstr "Cancel"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Appliquer l'inventaire ?"
+msgstr "Apply the inventory?"
+
+#: src/routes/scan.tsx
+msgid "Arrêter"
+msgstr "Stop"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Aucun autre pot disponible pour ce créneau"
+msgstr "No other jar available for this meal"
+
+#: src/routes/produit.$id.tsx
+msgid "aucun code"
+msgstr "no code"
+
+#: src/components/MergeSheet.tsx
+msgid "aucun code-barres · {stock} en stock"
+msgstr "no barcode · {stock} in stock"
+
+#: src/routes/produit.$id.tsx
+msgid "Aucun doublon repéré."
+msgstr "No duplicates found."
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Aucun écart sur les pots comptés."
+msgstr "No differences on the counted jars."
+
+#: src/routes/index.tsx
+msgid "Aucun menu n'a été préparé pour la {weekLabel}."
+msgstr "No menu was prepared for the {weekLabel}."
+
+#: src/components/menu/MealCell.tsx
+msgid "Aucun pot"
+msgstr "No jar"
+
+#: src/routes/index.tsx
+msgid "aucun pot {a} en stock pour le midi. Certains pots reviennent plusieurs fois."
+msgstr "no {a} jars in stock for lunch. Some jars come back several times."
+
+#: src/routes/index.tsx
+msgid "aucun pot {a} ni {b} en stock pour le midi. Certains pots reviennent plusieurs fois."
+msgstr "no {a} or {b} jars in stock for lunch. Some jars come back several times."
+
+#: src/routes/index.tsx
+msgid "aucun pot {a} ni {b} ni {c} en stock pour le midi. Certains pots reviennent plusieurs fois."
+msgstr "no {a}, {b} or {c} jars in stock for lunch. Some jars come back several times."
+
+#: src/components/menu/MealCell.tsx
+msgid "Aucun pot disponible"
+msgstr "No jar available"
+
+#: src/routes/stock.tsx
+msgid "Aucun pot ne correspond à « {query} »."
+msgstr "No jar matches “{query}”."
+
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Aucun pot ne correspond."
+msgstr "No jar matches."
+
+#: src/routes/stock.tsx
+msgid "Aucun pot pour l'instant"
+msgstr "No jars yet"
+
+#: src/components/ui/Badges.tsx
+msgid "Aujourd'hui"
+msgstr "Today"
+
+#: src/lib/categories.ts
+msgid "Autre"
+msgstr "Other"
+
+#: src/routes/produit.$id.tsx
+msgid "avant : {originalStock}"
+msgstr "before: {originalStock}"
+
+#: src/routes/produit.$id.tsx
+msgid "Avant : {ratingBefore}."
+msgstr "Before: {ratingBefore}."
+
+#: src/routes/produit.$id.tsx
+msgid "Base partagée"
+msgstr "Shared database"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Base partagée activée, mais pas encore téléchargée"
+msgstr "Shared database enabled, but not downloaded yet"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Base partagée des corrections"
+msgstr "Shared corrections database"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Bien classé ?"
+msgstr "Correctly classified?"
+
+#: src/lib/categories.ts
+msgid "Bœuf"
+msgstr "Beef"
+
+#: src/lib/ratings.ts
+msgid "Bof"
+msgstr "So-so"
+
+#: src/routes/index.tsx
+msgid "Brouillon"
+msgstr "Draft"
+
+#: src/routes/produit.$id.tsx
+msgid "C’est définitif."
+msgstr "This cannot be undone."
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Calcul des écarts…"
+msgstr "Computing the differences…"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Caméra indisponible : tape le code dessous."
+msgstr "Camera unavailable: type the code below."
+
+#: src/lib/categories.ts
+msgid "Canard"
+msgstr "Duck"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "catégorie"
+msgstr "category"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/ui/CategorySelect.tsx
+msgid "Catégorie"
+msgstr "Category"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Ce code appartient déjà à « {otherName} ». Tu veux le déplacer ici, ou fusionner les deux produits ?"
+msgstr "This code already belongs to “{otherName}”. Move it here, or merge the two products?"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Ce code est déjà rattaché à « {productName} »."
+msgstr "This code is already attached to “{productName}”."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Ce code n'a pas pu être enregistré"
+msgstr "This code could not be saved"
+
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "Ce code n'a pas pu être lu"
+msgstr "This code could not be read"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Ce code ne semble pas valide : le dernier chiffre ne correspond pas. Compare avec l'étiquette."
+msgstr "This code does not look valid: the last digit does not match. Compare with the label."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Ce code sera rattaché à ce produit : un seul stock, pas de doublon."
+msgstr "This code will be attached to this product: one stock, no duplicate."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Ce code-barres correspond à…"
+msgstr "This barcode matches…"
+
+#: src/server/menu.ts
+msgid "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
+msgstr "This jar cannot be served for this meal (or is out of stock)"
+
+#: src/routes/__root.tsx
+msgid "Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible."
+msgstr "This page has not been saved for offline use yet. The weekly menu is still available."
+
+#: src/routes/__root.tsx
+msgid "Cette page n'a pas pu s'afficher"
+msgstr "This page could not be displayed"
+
+#: src/server/menu.ts
+msgid "Cette semaine est passée : son menu ne peut plus être modifié."
+msgstr "This week is over: its menu can no longer be changed."
+
+#: src/routes/produit.$id.tsx
+msgid "Changements non enregistrés"
+msgstr "Unsaved changes"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Chercher parmi les {productCount} produits…"
+msgstr "Search the {productCount} products…"
+
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Chercher un pot"
+msgstr "Search for a jar"
+
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Chercher un pot, une marque…"
+msgstr "Search for a jar, a brand…"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Chercher un produit"
+msgstr "Search for a product"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "choisis le produit"
+msgstr "pick the product"
+
+#: src/routes/produit.$id.tsx
+msgid "Classement"
+msgstr "Classification"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Coché : plus aucun pot en stock. Décoche ceux que tu as oublié de scanner."
+msgstr "Ticked: no jars left in stock. Untick the ones you forgot to scan."
+
+#: src/components/product/CodeSheet.tsx
+msgid "code lu · image figée"
+msgstr "code read · picture frozen"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Code rattaché, ajouté au stock"
+msgstr "Code attached, added to stock"
+
+#: src/routes/produit.$id.tsx
+msgid "code voisin (…{codeTail})"
+msgstr "neighbouring code (…{codeTail})"
+
+#: src/components/product/CodeSheet.tsx
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "Code-barres"
+msgstr "Barcode"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Code-barres ajouté"
+msgstr "Barcode added"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Code-barres déplacé ici"
+msgstr "Barcode moved here"
+
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "Code-barres lu"
+msgstr "Barcode read"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Code-barres modifié"
+msgstr "Barcode changed"
+
+#: src/routes/produit.$id.tsx
+msgid "Code-barres retiré"
+msgstr "Barcode removed"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Code-barres voisin de <0>{siblingCode}</0> et nom proche."
+msgstr "Barcode next to <0>{siblingCode}</0> and similar name."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Code-barres voisin de <0>{siblingCode}</0>."
+msgstr "Barcode next to <0>{siblingCode}</0>."
+
+#: src/routes/produit.$id.tsx
+msgid "Codes-barres"
+msgstr "Barcodes"
+
+#: src/routes/stock.tsx
+msgid "Codes-barres voisins (…{keepTail} ⇄ …{dropTail}) et nom proche"
+msgstr "Neighbouring barcodes (…{keepTail} ⇄ …{dropTail}) and similar name"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Combien de pots avec ce code ?"
+msgstr "How many jars with this code?"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Comment ça marche"
+msgstr "How it works"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Compté"
+msgstr "Counted"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "compté {counted}"
+msgstr "counted {counted}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Compter un pot sans code-barres"
+msgstr "Count a jar without a barcode"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "contenance"
+msgstr "size"
+
+#: src/routes/produit.$id.tsx
+msgid "Contenance inconnue."
+msgstr "Unknown size."
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée, l'app ne contacte jamais le site qui la publie."
+msgstr "Open Food Facts corrections reviewed by the community (name, category, meal, jars per pack). When off, the app never contacts the site that publishes it."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "créneau"
+msgstr "meal"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/scan/ResultCards.tsx
+#: src/routes/produit.$id.tsx
+msgid "Créneau"
+msgstr "Meal"
+
+#: src/server/menu.ts
+msgid "Créneau introuvable"
+msgstr "Meal not found"
+
+#: src/routes/produit.$id.tsx
+msgid "Dans le menu de la semaine"
+msgstr "In this week's menu"
+
+#: src/routes/index.tsx
+msgid "dans le menu non validé de la {reservedWeeks} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
+msgstr "in the unconfirmed menu of the {reservedWeeks}: they are not offered here until that menu is confirmed."
+
+#: src/server/inventory.ts
+msgid "Date invalide"
+msgstr "Invalid date"
+
+#: src/server/menu-logic.ts
+msgid "déjà {used}× cette semaine"
+msgstr "already {used}× this week"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Déjà comptés"
+msgstr "Already counted"
+
+#: src/components/product/CodeSheet.tsx
+#: src/components/scan/CameraView.tsx
+msgid "Démarrage de la caméra…"
+msgstr "Starting the camera…"
+
+#: src/components/scan/CameraView.tsx
+msgid "Démarrer la caméra"
+msgstr "Start the camera"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Déplacer le code ici"
+msgstr "Move the code here"
+
+#: src/routes/index.tsx
+msgid "des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !"
+msgstr "vegetarian lunch jars replace them {fallbackList}. Remember to buy more!"
+
+#: src/routes/produit.$id.tsx
+msgid "Désactivé : jamais tiré au sort, mais toujours disponible en remplacement."
+msgstr "Off: never drawn, but still available as a replacement."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Devinés d'après le nom ({matched}) : <0>{guessSlot} · {guessCategory}</0>. Vérifie avant d'enregistrer."
+msgstr "Guessed from the name ({matched}): <0>{guessSlot} · {guessCategory}</0>. Check before saving."
+
+#: src/lib/categories.ts
+msgid "Dinde"
+msgstr "Turkey"
+
+#: src/routes/stock.tsx
+msgid "Doublons probables"
+msgstr "Likely duplicates"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Écarts"
+msgstr "Differences"
+
+#: src/components/rating/RatingSheet.tsx
+msgid "Effacer la note"
+msgstr "Clear the rating"
+
+#: src/components/scan/CameraView.tsx
+msgid "en pause · image figée"
+msgstr "paused · picture frozen"
+
+#: src/routes/produit.$id.tsx
+msgid "En stock"
+msgstr "In stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "en stock dans l'app mais pas scannés"
+msgstr "in stock in the app but not scanned"
+
+#: src/components/product/CodeSheet.tsx
+#: src/components/scan/NewCodeForm.tsx
+#: src/routes/produit.$id.tsx
+msgid "Enregistrement…"
+msgstr "Saving…"
+
+#: src/routes/produit.$id.tsx
+msgid "Enregistrer"
+msgstr "Save"
+
+#: src/routes/produit.$id.tsx
+msgid "Enregistrer avant de partir ?"
+msgstr "Save before leaving?"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Enregistrer et ajouter {units}"
+msgstr "Save and add {units}"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Enregistrer le code"
+msgstr "Save the code"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Exporter mes produits (JSON)"
+msgstr "Export my products (JSON)"
+
+#: src/components/ui/BottomSheet.tsx
+msgid "Fermer"
+msgstr "Close"
+
+#: src/components/PhotoZoom.tsx
+msgid "Fermer la photo"
+msgstr "Close the photo"
+
+#: src/routes/produit.$id.tsx
+msgid "Fiche produit"
+msgstr "Product page"
+
+#: src/routes/stock.tsx
+msgid "Filtrer le stock"
+msgstr "Filter the stock"
+
+#: src/components/MergeSheet.tsx
+msgid "Fusion…"
+msgstr "Merging…"
+
+#: src/components/MergeSheet.tsx
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "Fusionner"
+msgstr "Merge"
+
+#: src/components/MergeSheet.tsx
+msgid "Fusionner ces deux produits ?"
+msgstr "Merge these two products?"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Fusionner les deux produits"
+msgstr "Merge the two products"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "gardé à {stock}"
+msgstr "kept at {stock}"
+
+#: src/routes/produit.$id.tsx
+msgid "Garder"
+msgstr "Keep"
+
+#: src/routes/index.tsx
+msgid "Génération…"
+msgstr "Generating…"
+
+#: src/routes/index.tsx
+msgid "Générer le menu"
+msgstr "Generate the menu"
+
+#: src/routes/__root.tsx
+msgid "Hors connexion."
+msgstr "Offline."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Ignorer"
+msgstr "Ignore"
+
+#: src/components/rating/RatePrompt.tsx
+#: src/components/rating/RatingSheet.tsx
+#: src/routes/produit.$id.tsx
+msgid "Il a aimé ?"
+msgstr "Did they like it?"
+
+#: src/routes/produit.$id.tsx
+msgid "Il a peut-être été supprimé ou fusionné avec un autre."
+msgstr "It may have been deleted or merged with another one."
+
+#: src/lib/ratings.ts
+msgid "il en redemandait"
+msgstr "they asked for more"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "il manque le nom"
+msgstr "the name is missing"
+
+#: src/routes/index.tsx
+msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reserved, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
+msgstr "There {stockTotal, plural, one {is # jar} other {are # jars}} in stock, {reserved, plural, one {# of them already planned} other {# of them already planned}} in another menu. Generate a menu: 14 jars, lunch and dinner, Monday to Sunday."
+
+#: src/routes/index.tsx
+msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
+msgstr "There {stockTotal, plural, one {is # jar} other {are # jars}} in stock. Generate a menu: 14 jars, lunch and dinner, Monday to Sunday."
+
+#: src/routes/index.tsx
+msgid "Impossible."
+msgstr "Not possible."
+
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Inventaire"
+msgstr "Inventory"
+
+#: src/routes/stock.tsx
+msgid "Inventaire en cours :"
+msgstr "Inventory in progress:"
+
+#: src/routes/stock.tsx
+msgid "L'action n'a pas pu être faite"
+msgstr "The action could not be done"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "L'export n'a pas pu être fait"
+msgstr "The export could not be done"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "L'inventaire n'a pas pu être appliqué"
+msgstr "The inventory could not be applied"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "La base partagée relie ce code à <0>{siblingCode}</0>, déjà en stock."
+msgstr "The shared database links this code to <0>{siblingCode}</0>, already in stock."
+
+#: src/components/scan/CameraView.tsx
+msgid "La caméra n'est pas accessible"
+msgstr "The camera is not available"
+
+#: src/routes/produit.$id.tsx
+msgid "La case {cells} du menu sera vidée."
+msgstr "The {cells} meal of the menu will be emptied."
+
+#: src/routes/produit.$id.tsx
+msgid "la catégorie"
+msgstr "the category"
+
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "La fusion n'a pas pu être faite"
+msgstr "The merge could not be done"
+
+#: src/routes/produit.$id.tsx
+msgid "la marque"
+msgstr "the brand"
+
+#: src/routes/produit.$id.tsx
+msgid "la note"
+msgstr "the rating"
+
+#: src/components/rating/useRate.tsx
+msgid "La note n'a pas pu être enregistrée"
+msgstr "The rating could not be saved"
+
+#: src/components/rating/RatingSheet.tsx
+msgid "La note vaudra pour ce pot partout : menu, stock et fiche."
+msgstr "The rating will apply to this jar everywhere: menu, stock and product page."
+
+#: src/routes/produit.$id.tsx
+msgid "La note vaut pour ce pot partout."
+msgstr "The rating applies to this jar everywhere."
+
+#: src/routes/produit.$id.tsx
+msgid "la proposition dans les menus"
+msgstr "the menu setting"
+
+#: src/components/LanguageSwitch.tsx
+msgid "Langue"
+msgstr "Language"
+
+#: src/components/LanguageSwitch.tsx
+msgid "Langue de l'application"
+msgstr "App language"
+
+#: src/routes/produit.$id.tsx
+msgid "Le code {removedCode} ne sera plus reconnu au scan. Le stock ne change pas."
+msgstr "The code {removedCode} will no longer be recognised when scanning. The stock does not change."
+
+#: src/components/product/CodeSheet.tsx
+msgid "Le code n'a pas pu être enregistré."
+msgstr "The code could not be saved."
+
+#: src/routes/produit.$id.tsx
+msgid "Le code n'a pas pu être retiré"
+msgstr "The code could not be removed"
+
+#: src/routes/produit.$id.tsx
+msgid "le créneau"
+msgstr "the meal"
+
+#: src/components/ui/BarcodeField.tsx
+msgid "Le dernier chiffre ne correspond pas. Compare avec l'étiquette."
+msgstr "The last digit does not match. Compare with the label."
+
+#: src/routes/produit.$id.tsx
+msgid "Le garder"
+msgstr "Keep it"
+
+#: src/routes/stock.tsx
+msgid "Le même pot enregistré deux fois (souvent le pot et son pack). Fusionner regroupe les codes-barres et additionne le stock."
+msgstr "The same jar saved twice (often the jar and its pack). Merging combines the barcodes and adds up the stock."
+
+#: src/server/menu.ts
+msgid "Le menu de cette semaine est déjà validé : remplace les pots un par un."
+msgstr "This week's menu is already confirmed: replace the jars one by one."
+
+#: src/routes/index.tsx
+msgid "Le menu n'a pas pu être régénéré, réessaie dans un instant."
+msgstr "The menu could not be regenerated, try again in a moment."
+
+#: src/routes/index.tsx
+msgid "Le menu n'a pas pu être validé, réessaie dans un instant."
+msgstr "The menu could not be confirmed, try again in a moment."
+
+#: src/components/scan/CameraView.tsx
+msgid "Le navigateur l'a refusée, ou la page n'est pas ouverte en <0>https://</0>. Tu peux autoriser la caméra dans les réglages du navigateur, ou taper le code-barres juste en dessous."
+msgstr "The browser refused it, or the page is not opened over <0>https://</0>. You can allow the camera in the browser settings, or type the barcode just below."
+
+#: src/routes/produit.$id.tsx
+msgid "le nom"
+msgstr "the name"
+
+#: src/routes/produit.$id.tsx
+#: src/server/products.ts
+msgid "Le nom est obligatoire"
+msgstr "The name is required"
+
+#: src/routes/produit.$id.tsx
+msgid "le nombre de pots d’un code-barres"
+msgstr "the number of jars of a barcode"
+
+#: src/routes/index.tsx
+msgid "Le pot n'a pas pu être remplacé"
+msgstr "The jar could not be replaced"
+
+#: src/routes/index.tsx
+msgid "Le pot n'a pas pu être remplacé, réessaie dans un instant."
+msgstr "The jar could not be replaced, try again in a moment."
+
+#: src/routes/produit.$id.tsx
+msgid "Le produit n'a pas pu être supprimé"
+msgstr "The product could not be deleted"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Le récapitulatif n'a pas pu être calculé, réessaie dans un instant."
+msgstr "The summary could not be computed, try again in a moment."
+
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "Le refus n'a pas pu être enregistré"
+msgstr "The dismissal could not be saved"
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Le réglage n'a pas pu être enregistré"
+msgstr "The setting could not be saved"
+
+#: src/routes/index.tsx
+msgid "Le remplacement n'a pas pu être annulé, réessaie dans un instant."
+msgstr "The replacement could not be undone, try again in a moment."
+
+#: src/routes/produit.$id.tsx
+msgid "le stock"
+msgstr "the stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Le stock de {corrections, plural, one {# produit} other {# produits}} sera remplacé par ce que tu as compté, moins les pots des repas validés à venir."
+msgstr "The stock of {corrections, plural, one {# product} other {# products}} will be replaced by what you counted, minus the jars of the confirmed meals still to come."
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Le stock de {corrections, plural, one {# produit} other {# produits}} sera remplacé par ce que tu as compté."
+msgstr "The stock of {corrections, plural, one {# product} other {# products}} will be replaced by what you counted."
+
+#: src/routes/__root.tsx
+#: src/routes/manifest[.]json.ts
+msgid "Le stock de petits pots et le menu de la semaine, midi et soir."
+msgstr "Baby food jars in stock and the weekly menu, lunch and dinner."
+
+#: src/routes/stock.tsx
+msgid "Le stock n'a pas pu être modifié"
+msgstr "The stock could not be changed"
+
+#: src/routes/index.tsx
+msgid "Lecture seule"
+msgstr "Read-only"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Les {total, plural, one {# pot compté} other {# pots comptés}} seront oubliés. Le stock ne change pas."
+msgstr "The {total, plural, one {# counted jar} other {# counted jars}} will be forgotten. The stock does not change."
+
+#: src/routes/produit.$id.tsx
+msgid "Les cases {cells} du menu seront vidées."
+msgstr "The {cells} meals of the menu will be emptied."
+
+#: src/routes/produit.$id.tsx
+msgid "Les changements n'ont pas pu être enregistrés"
+msgstr "The changes could not be saved"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Les pots disponibles n'ont pas pu être chargés, réessaie dans un instant."
+msgstr "The available jars could not be loaded, try again in a moment."
+
+#: src/routes/produit.$id.tsx
+msgid "Les pots du soir sont toujours végétariens : la catégorie suit le créneau."
+msgstr "Dinner jars are always vegetarian: the category follows the meal."
+
+#: src/lib/ratings.ts
+msgid "mangé sans enthousiasme"
+msgstr "eaten without enthusiasm"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "marque"
+msgstr "brand"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/routes/produit.$id.tsx
+msgid "Marque"
+msgstr "Brand"
+
+#: src/components/stock/StockRow.tsx
+msgid "Marque inconnue"
+msgstr "Unknown brand"
+
+#: src/routes/stock.tsx
+msgid "Même marque, nom proche"
+msgstr "Same brand, similar name"
+
+#: src/routes/produit.$id.tsx
+msgid "Même produit ailleurs ?"
+msgstr "Same product elsewhere?"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Même produit que « {topName} » ?"
+msgstr "Same product as “{topName}”?"
+
+#: src/server/menu-logic.ts
+msgid "même type que la veille ou le lendemain"
+msgstr "same type as the day before or after"
+
+#: src/lib/suggest.ts
+msgid "mention « du soir »"
+msgstr "“du soir” (dinner) in the name"
+
+#: src/components/Nav.tsx
+#: src/routes/produit.$id.tsx
+msgid "Menu"
+msgstr "Menu"
+
+#: src/routes/index.tsx
+msgid "Menu de la semaine"
+msgstr "Weekly menu"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Menu validé : l'ancien pot sera remis en stock et le nouveau décompté."
+msgstr "Menu confirmed: the old jar goes back to stock and the new one is taken out."
+
+#: src/components/menu/PhotoLightbox.tsx
+#: src/components/menu/ReplaceSheet.tsx
+#: src/components/scan/NewCodeForm.tsx
+msgid "midi"
+msgstr "lunch"
+
+#: src/components/menu/MealCell.tsx
+#: src/routes/index.tsx
+msgid "Midi"
+msgstr "Lunch"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Midi servi"
+msgstr "Lunch served"
+
+#: src/routes/produit.$id.tsx
+msgid "Modifier"
+msgstr "Edit"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Modifier le code du pack"
+msgstr "Edit the pack's code"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Modifier le code du pot unitaire"
+msgstr "Edit the single jar's code"
+
+#: src/components/Nav.tsx
+msgid "Navigation principale"
+msgstr "Main navigation"
+
+#: src/routes/produit.$id.tsx
+msgid "Ne plus le proposer"
+msgstr "Stop offering it"
+
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "Ne sera plus proposé"
+msgstr "Will no longer be offered"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "nom"
+msgstr "name"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/routes/produit.$id.tsx
+msgid "Nom"
+msgstr "Name"
+
+#: src/components/scan/NewCodeForm.tsx
+#: src/routes/produit.$id.tsx
+msgid "Nom inscrit sur le pot"
+msgstr "Name written on the jar"
+
+#: src/routes/produit.$id.tsx
+msgid "nom très proche"
+msgstr "very similar name"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Nom très proche."
+msgstr "Very similar name."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "nombre de pots"
+msgstr "number of jars"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Nombre de pots avec ce code"
+msgstr "Number of jars with this code"
+
+#: src/server/inventory.ts
+msgid "Nombre de pots invalide"
+msgstr "Invalid number of jars"
+
+#: src/components/rating/useRate.tsx
+msgid "Noté <0>{label}</0> : {name}"
+msgstr "Rated <0>{label}</0>: {name}"
+
+#: src/components/rating/RatingSheet.tsx
+msgid "Note actuelle : <0>{currentLabel}</0><1/>Elle vaut pour ce pot partout."
+msgstr "Current rating: <0>{currentLabel}</0><1/>It applies to this jar everywhere."
+
+#: src/components/rating/RatingSheet.tsx
+msgid "Note de {name}"
+msgstr "Rating of {name}"
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Note de {productName}"
+msgstr "Rating of {productName}"
+
+#: src/components/rating/Rating.tsx
+msgid "Note de {productName} : {label}. Changer la note"
+msgstr "Rating of {productName}: {label}. Change the rating"
+
+#: src/components/rating/RatingSheet.tsx
+#: src/routes/produit.$id.tsx
+msgid "Note du pot"
+msgstr "Jar rating"
+
+#: src/components/rating/useRate.tsx
+msgid "Note effacée : {name}"
+msgstr "Rating cleared: {name}"
+
+#: src/server/products.ts
+msgid "Note inconnue"
+msgstr "Unknown rating"
+
+#: src/components/rating/Rating.tsx
+msgid "Noter"
+msgstr "Rate"
+
+#: src/components/rating/Rating.tsx
+msgid "Noter {productName}"
+msgstr "Rate {productName}"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Nouveau code-barres"
+msgstr "New barcode"
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Nouveau pot · il a aimé ?"
+msgstr "New jar · did they like it?"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "nouveau produit"
+msgstr "new product"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Nouveau produit enregistré"
+msgstr "New product saved"
+
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "OK"
+msgstr "OK"
+
+#: src/routes/produit.$id.tsx
+msgid "Open Food Facts n'a pas de nom : recopie celui de l'étiquette."
+msgstr "Open Food Facts has no name: copy the one on the label."
+
+#: src/routes/produit.$id.tsx
+msgid "Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres parents qui utilisent Repas Bébé."
+msgstr "Was Open Food Facts wrong about this jar? Suggest your correction: once reviewed, it will help other parents who use Repas Bébé."
+
+#: src/routes/index.tsx
+msgid "Ou scanner d'abord des pots"
+msgstr "Or scan some jars first"
+
+#: src/routes/__root.tsx
+msgid "Ouvrir le menu"
+msgstr "Open the menu"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Ouvrir le menu pour les remplacer"
+msgstr "Open the menu to replace them"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Pack de {guessedUnits} détecté ({quantity})"
+msgstr "Pack of {guessedUnits} detected ({quantity})"
+
+#: src/routes/produit.$id.tsx
+msgid "Pack de {packSize}"
+msgstr "Pack of {packSize}"
+
+#: src/lib/ratings.ts
+msgid "Pas aimé"
+msgstr "Disliked"
+
+#: src/components/rating/useRate.tsx
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/scan/SharedDataCard.tsx
+#: src/routes/__root.tsx
+#: src/routes/produit.$id.tsx
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Pas de connexion"
+msgstr "No connection"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Pas de connexion : le classement n'est pas enregistré"
+msgstr "No connection: the classification is not saved"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Pas de connexion : réessaie dans un instant."
+msgstr "No connection: try again in a moment."
+
+#: src/components/menu/ReplaceSheet.tsx
+#: src/routes/index.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "Pas de connexion."
+msgstr "No connection."
+
+#: src/routes/index.tsx
+msgid "Pas de menu cette semaine-là"
+msgstr "No menu that week"
+
+#: src/routes/produit.$id.tsx
+msgid "pas de note"
+msgstr "no rating"
+
+#: src/routes/index.tsx
+msgid "Pas encore de menu cette semaine"
+msgstr "No menu this week yet"
+
+#: src/routes/produit.$id.tsx
+msgid "Pas encore noté."
+msgstr "Not rated yet."
+
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "Pas le même"
+msgstr "Not the same"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Pas trouvés"
+msgstr "Not found"
+
+#: src/components/scan/CameraView.tsx
+msgid "Place le code-barres dans le cadre"
+msgstr "Put the barcode inside the frame"
+
+#: src/routes/index.tsx
+msgid "Plus assez de pots du soir :"
+msgstr "Not enough dinner jars:"
+
+#: src/components/ui/Badges.tsx
+msgid "Plus qu'un"
+msgstr "Last one"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Plusieurs pots identiques ? Ajuste le nombre au lieu de tous les scanner."
+msgstr "Several identical jars? Adjust the number instead of scanning them all."
+
+#: src/routes/index.tsx
+msgid "poisson"
+msgstr "fish"
+
+#: src/lib/categories.ts
+msgid "Poisson"
+msgstr "Fish"
+
+#: src/lib/categories.ts
+msgid "Porc / Jambon"
+msgstr "Pork / Ham"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "pot compté · image figée"
+msgstr "jar counted · picture frozen"
+
+#: src/server/menu-logic.ts
+msgid "pot du midi"
+msgstr "lunch jar"
+
+#: src/components/scan/ResultCards.tsx
+msgid "Pot du soir → toujours végétarien."
+msgstr "Dinner jar → always vegetarian."
+
+#: src/routes/index.tsx
+msgid "Pot remplacé"
+msgstr "Jar replaced"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "pot spécial soir"
+msgstr "dinner jar"
+
+#: src/routes/produit.$id.tsx
+msgid "Pot unitaire"
+msgstr "Single jar"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Pots avec ce code"
+msgstr "Jars with this code"
+
+#: src/routes/produit.$id.tsx
+msgid "Pots avec le code {formatted}"
+msgstr "Jars with the code {formatted}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Pots comptés"
+msgstr "Counted jars"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Pots comptés de {knownName}"
+msgstr "Counted jars of {knownName}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Pots comptés de {lineName}"
+msgstr "Counted jars of {lineName}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Pots de ce produit comptés"
+msgstr "Counted jars of this product"
+
+#: src/routes/produit.$id.tsx
+msgid "Pots en stock"
+msgstr "Jars in stock"
+
+#: src/lib/categories.ts
+msgid "Poulet"
+msgstr "Chicken"
+
+#: src/server/menu-logic.ts
+msgid "proche de la veille"
+msgstr "similar to the day before"
+
+#: src/server/menu-logic.ts
+msgid "proche du lendemain"
+msgstr "similar to the day after"
+
+#: src/server/menu-logic.ts
+msgid "proche du midi"
+msgstr "similar to lunch"
+
+#: src/server/menu-logic.ts
+msgid "proche du soir"
+msgstr "similar to dinner"
+
+#: src/server/products.ts
+msgid "Produit à fusionner introuvable"
+msgstr "Product to merge not found"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Produit déjà en stock"
+msgstr "Product already in stock"
+
+#: src/routes/produit.$id.tsx
+#: src/server/products.ts
+msgid "Produit introuvable"
+msgstr "Product not found"
+
+#: src/routes/produit.$id.tsx
+#: src/routes/stock.tsx
+msgid "Produits fusionnés"
+msgstr "Products merged"
+
+#: src/server/products.ts
+msgid "Produits identiques"
+msgstr "Identical products"
+
+#: src/routes/produit.$id.tsx
+msgid "Proposer dans les menus"
+msgstr "Offer in menus"
+
+#: src/routes/produit.$id.tsx
+msgid "Proposer une correction"
+msgstr "Suggest a correction"
+
+#: src/routes/produit.$id.tsx
+msgid "Quitter sans enregistrer"
+msgstr "Leave without saving"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Rapprochement avec « {topName} » refusé : il ne sera plus proposé."
+msgstr "Match with “{topName}” dismissed: it will no longer be suggested."
+
+#: src/routes/stock.tsx
+msgid "Rapprochements reproposés"
+msgstr "Matches offered again"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "rattaché à « {chosenName} »"
+msgstr "attached to “{chosenName}”"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Récapitulatif"
+msgstr "Summary"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Recherche du pot…"
+msgstr "Looking for the jar…"
+
+#: src/routes/scan.tsx
+msgid "Recherche sur Open Food Facts…"
+msgstr "Searching Open Food Facts…"
+
+#: src/routes/__root.tsx
+msgid "Réessaie dans un instant."
+msgstr "Try again in a moment."
+
+#: src/components/rating/useRate.tsx
+#: src/components/scan/CameraView.tsx
+#: src/components/scan/NewCodeForm.tsx
+#: src/components/scan/ResultCards.tsx
+#: src/routes/__root.tsx
+#: src/routes/index.tsx
+#: src/routes/produit.$id.tsx
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Réessayer"
+msgstr "Try again"
+
+#: src/lib/ratings.ts
+msgid "refusé, recraché"
+msgstr "refused, spat out"
+
+#: src/components/menu/PhotoLightbox.tsx
+msgid "Remplacer"
+msgstr "Replace"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Remplacer « {productName} »"
+msgstr "Replace “{productName}”"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Remplacer le midi"
+msgstr "Replace lunch"
+
+#: src/components/menu/MealCell.tsx
+msgid "Remplacer le midi de {day}"
+msgstr "Replace {day}'s lunch"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Remplacer le soir"
+msgstr "Replace dinner"
+
+#: src/components/menu/MealCell.tsx
+msgid "Remplacer le soir de {day}"
+msgstr "Replace {day}'s dinner"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Repas d'aujourd'hui déjà servis ?"
+msgstr "Today's meals already served?"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Reprendre"
+msgstr "Resume"
+
+#: src/routes/stock.tsx
+msgid "Reprendre l'inventaire"
+msgstr "Resume the inventory"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Reprendre le comptage"
+msgstr "Resume counting"
+
+#: src/routes/stock.tsx
+msgid "Reproposer"
+msgstr "Offer again"
+
+#: src/routes/stock.tsx
+msgid "Reproposer les rapprochements refusés ?"
+msgstr "Offer the dismissed matches again?"
+
+#: src/routes/produit.$id.tsx
+msgid "Rescanner"
+msgstr "Scan again"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Rescanner le code du pack"
+msgstr "Scan the pack's code again"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Rescanner le code du pot unitaire"
+msgstr "Scan the single jar's code again"
+
+#: src/components/MergeSheet.tsx
+msgid "Résultat : <0>un seul produit</0>, {codes, plural, one {# code-barres} other {# codes-barres}}, <1>{pots, plural, one {# pot} other {# pots}}</1> en stock. Le nom gardé : « {keepName} » (modifiable ensuite)."
+msgstr "Result: <0>a single product</0>, {codes, plural, one {# barcode} other {# barcodes}}, <1>{pots, plural, one {# jar} other {# jars}}</1> in stock. Name kept: “{keepName}” (you can change it later)."
+
+#: src/components/rating/Rating.tsx
+msgid "retiré des menus"
+msgstr "removed from menus"
+
+#: src/routes/produit.$id.tsx
+msgid "Retirer"
+msgstr "Remove"
+
+#: src/routes/produit.$id.tsx
+msgid "Retirer ce code-barres ?"
+msgstr "Remove this barcode?"
+
+#: src/routes/produit.$id.tsx
+msgid "Retirer le code"
+msgstr "Remove the code"
+
+#: src/routes/produit.$id.tsx
+msgid "Retirer le dernier code-barres ?"
+msgstr "Remove the last barcode?"
+
+#: src/components/ui/Stepper.tsx
+msgid "Retirer un ({label})"
+msgstr "Remove one ({label})"
+
+#: src/routes/index.tsx
+msgid "Revenir à cette semaine"
+msgstr "Back to this week"
+
+#: src/components/ui/Badges.tsx
+msgid "Rupture"
+msgstr "Out of stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "sans code-barres"
+msgstr "without a barcode"
+
+#: src/routes/produit.$id.tsx
+msgid "Sans code-barres, « {productName} » ne pourra plus être scanné. Son stock et sa place dans le menu restent."
+msgstr "Without a barcode, “{productName}” can no longer be scanned. Its stock and its place in the menu stay."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Sans doute le pack du pot unitaire {siblingCode} — vérifie"
+msgstr "Probably the pack of the single jar {siblingCode}, check it"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Scanne chaque pot du placard, y compris ceux prévus au menu. <0>{total, plural, one {# pot compté} other {# pots comptés}} · {productCount, plural, one {# produit} other {# produits}}</0>"
+msgstr "Scan every jar in the cupboard, including the ones planned in the menu. <0>{total, plural, one {# jar counted} other {# jars counted}} · {productCount, plural, one {# product} other {# products}}</0>"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Scanne de nouveaux pots du midi pour avoir le choix."
+msgstr "Scan new lunch jars to have a choice."
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Scanne de nouveaux pots du soir pour avoir le choix."
+msgstr "Scan new dinner jars to have a choice."
+
+#: src/routes/stock.tsx
+msgid "Scanne les pots en les rangeant : chacun s'ajoute tout seul au stock."
+msgstr "Scan the jars as you put them away: each one is added to the stock on its own."
+
+#: src/components/Nav.tsx
+#: src/routes/manifest[.]json.ts
+#: src/routes/produit.$id.tsx
+msgid "Scanner"
+msgstr "Scan"
+
+#: src/components/product/CodeSheet.tsx
+msgid "Scanner avec la caméra"
+msgstr "Scan with the camera"
+
+#: src/routes/scan.tsx
+#: src/routes/stock_.inventaire.tsx
+msgid "Scanner le pot suivant"
+msgstr "Scan the next jar"
+
+#: src/routes/stock.tsx
+msgid "Scanner mes pots"
+msgstr "Scan my jars"
+
+#: src/routes/manifest[.]json.ts
+#: src/routes/scan.tsx
+msgid "Scanner un pot"
+msgstr "Scan a jar"
+
+#: src/lib/dates.ts
+msgid "Semaine du {from} {fromMonth} au {to} {month}"
+msgstr "Week of {fromMonth} {from} to {month} {to}"
+
+#: src/lib/dates.ts
+msgid "Semaine du {from} au {to} {month}"
+msgstr "Week of {month} {from} to {to}"
+
+#: src/routes/index.tsx
+msgid "Semaine passée"
+msgstr "Past week"
+
+#: src/routes/index.tsx
+msgid "Semaine précédente : {prevLabel}"
+msgstr "Previous week: {prevLabel}"
+
+#: src/routes/index.tsx
+msgid "Semaine suivante : {nextLabel}"
+msgstr "Next week: {nextLabel}"
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Servi ce midi, pas encore noté. Tu pourras changer d'avis."
+msgstr "Served for lunch, not rated yet. You can change your mind."
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Servi ce soir, pas encore noté. Tu pourras changer d'avis."
+msgstr "Served for dinner, not rated yet. You can change your mind."
+
+#: src/components/menu/PhotoLightbox.tsx
+#: src/components/menu/ReplaceSheet.tsx
+#: src/components/scan/NewCodeForm.tsx
+msgid "soir"
+msgstr "dinner"
+
+#: src/components/menu/MealCell.tsx
+#: src/routes/index.tsx
+msgid "Soir"
+msgstr "Dinner"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Soir servi"
+msgstr "Dinner served"
+
+#: src/components/Nav.tsx
+#: src/routes/manifest[.]json.ts
+#: src/routes/produit.$id.tsx
+#: src/routes/stock_.inventaire.tsx
+#: src/routes/stock.tsx
+msgid "Stock"
+msgstr "Stock"
+
+#: src/components/scan/ResultCards.tsx
+msgid "stock : <0>{stock}</0> · {pack}"
+msgstr "stock: <0>{stock}</0> · {pack}"
+
+#: src/components/stock/StockRow.tsx
+msgid "Stock de {name}"
+msgstr "Stock of {name}"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Stock juste · terminer"
+msgstr "Stock is right · finish"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "suggestion"
+msgstr "suggestion"
+
+#: src/routes/produit.$id.tsx
+msgid "Supprime aussi ses codes-barres."
+msgstr "Also deletes its barcodes."
+
+#: src/routes/produit.$id.tsx
+msgid "Supprimer"
+msgstr "Delete"
+
+#: src/routes/produit.$id.tsx
+msgid "Supprimer « {productName} » ?"
+msgstr "Delete “{productName}”?"
+
+#: src/routes/produit.$id.tsx
+msgid "Supprimer le produit"
+msgstr "Delete the product"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Terminer"
+msgstr "Finish"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Terminer · voir le récapitulatif"
+msgstr "Finish · see the summary"
+
+#: src/routes/produit.$id.tsx
+msgid "Touche la note choisie pour l’enlever."
+msgstr "Tap the chosen rating to remove it."
+
+#: src/routes/produit.$id.tsx
+msgid "Touche le nombre pour le taper (après un inventaire)."
+msgstr "Tap the number to type it (after an inventory)."
+
+#: src/routes/index.tsx
+msgid "Touche un pot pour le changer"
+msgstr "Tap a jar to change it"
+
+#: src/routes/stock.tsx
+msgid "Tous"
+msgstr "All"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Trouvé sur Open Food Facts"
+msgstr "Found on Open Food Facts"
+
+#: src/routes/produit.$id.tsx
+msgid "Tu as changé {changedWords} de ce pot. Si tu quittes maintenant, ces changements seront perdus."
+msgstr "You changed {changedWords} of this jar. If you leave now, these changes will be lost."
+
+#: src/routes/__root.tsx
+msgid "Tu consultes la dernière version enregistrée. Les modifications seront possibles au retour du réseau."
+msgstr "You are viewing the last saved version. Changes will be possible when the network is back."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Un nouveau produit"
+msgstr "A new product"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Un produit déjà en stock <0>(l'autre format : pot ou pack)</0>"
+msgstr "A product already in stock <0>(the other format: jar or pack)</0>"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "Un repas déjà servi n'est plus dans le placard ; un repas à venir y est encore et sera déduit du compte."
+msgstr "A meal already served is no longer in the cupboard; a meal still to come is still there and will be deducted from the count."
+
+#: src/lib/errors.ts
+msgid "Une erreur est survenue."
+msgstr "Something went wrong."
+
+#: src/components/scan/SharedDataCard.tsx
+msgid "Utiliser la base partagée"
+msgstr "Use the shared database"
+
+#: src/routes/index.tsx
+msgid "Validation…"
+msgstr "Confirming…"
+
+#: src/routes/index.tsx
+msgid "Variété limitée :"
+msgstr "Limited variety:"
+
+#: src/lib/categories.ts
+msgid "Veau"
+msgstr "Veal"
+
+#: src/routes/index.tsx
+msgid "végétarien"
+msgstr "vegetarian"
+
+#: src/lib/categories.ts
+msgid "Végétarien"
+msgstr "Vegetarian"
+
+#: src/components/ui/CategorySelect.tsx
+msgid "verrouillé"
+msgstr "locked"
+
+#: src/routes/index.tsx
+msgid "viande"
+msgstr "meat"
+
+#: src/routes/scan.tsx
+msgid "Vise le code-barres, le pot est ajouté tout seul."
+msgstr "Point at the barcode, the jar is added on its own."
+
+#: src/components/menu/PhotoLightbox.tsx
+#: src/components/scan/ResultCards.tsx
+msgid "Voir la fiche produit"
+msgstr "See the product page"

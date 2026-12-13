@@ -1,7 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
+import type { I18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
 import { and, asc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { menuEntries, menus, products } from '../db/schema'
+import { serverI18n } from './i18n-server'
 
 // Inventaire : on compte les pots réellement présents dans le placard.
 //
@@ -22,10 +25,12 @@ export type InventoryInput = {
   served: { midi: boolean; soir: boolean }
 }
 
-function validate(data: InventoryInput): InventoryInput {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new Error('Date invalide')
+// Appelée dans le corps des handlers : les messages sont traduits dans la
+// langue de la requête.
+function validate(i18n: I18n, data: InventoryInput): InventoryInput {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new Error(t(i18n)`Date invalide`)
   for (const c of data.counts) {
-    if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new Error('Nombre de pots invalide')
+    if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new Error(t(i18n)`Nombre de pots invalide`)
   }
   return data
 }
@@ -112,14 +117,14 @@ async function compute(data: InventoryInput) {
 
 // Récapitulatif avant d'appliquer (aucune écriture).
 export const previewInventory = createServerFn({ method: 'POST' })
-  .validator(validate)
-  .handler(async ({ data }) => compute(data))
+  .validator((data: InventoryInput) => data)
+  .handler(async ({ data }) => compute(validate(serverI18n(), data)))
 
 // Applique les corrections de stock en une transaction.
 export const applyInventory = createServerFn({ method: 'POST' })
-  .validator(validate)
+  .validator((data: InventoryInput) => data)
   .handler(async ({ data }) => {
-    const { rows, shortages } = await compute(data)
+    const { rows, shortages } = await compute(validate(serverI18n(), data))
     const changes = rows.filter((r) => r.delta !== 0)
     await db.transaction(async (tx) => {
       for (const r of changes) {

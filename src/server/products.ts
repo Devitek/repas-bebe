@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { t } from '@lingui/core/macro'
 import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
 import { db } from '../db'
 import { products, barcodes, menus, menuEntries, dismissedDuplicates } from '../db/schema'
@@ -8,6 +9,7 @@ import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
+import { serverI18n } from './i18n-server'
 
 // Open Food Facts demande un User-Agent identifiant l'application
 // (https://openfoodfacts.github.io/openfoodfacts-server/api/).
@@ -350,10 +352,11 @@ export const clearDismissedDuplicates = createServerFn({ method: 'POST' }).handl
 export const mergeProducts = createServerFn({ method: 'POST' })
   .validator((data: { keepId: number; dropId: number }) => data)
   .handler(async ({ data }) => {
-    if (data.keepId === data.dropId) throw new Error('Produits identiques')
+    const i18n = serverI18n()
+    if (data.keepId === data.dropId) throw new Error(t(i18n)`Produits identiques`)
     return db.transaction(async (tx) => {
       const [drop] = await tx.select().from(products).where(eq(products.id, data.dropId))
-      if (!drop) throw new Error('Produit à fusionner introuvable')
+      if (!drop) throw new Error(t(i18n)`Produit à fusionner introuvable`)
       await tx.update(barcodes).set({ productId: data.keepId }).where(eq(barcodes.productId, data.dropId))
       await tx
         .update(menuEntries)
@@ -464,7 +467,7 @@ export const saveProduct = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const name = data.name.trim()
-    if (!name) throw new Error('Le nom est obligatoire')
+    if (!name) throw new Error(t(serverI18n())`Le nom est obligatoire`)
     await db.transaction(async (tx) => {
       await tx
         .update(products)
@@ -572,13 +575,12 @@ const RATINGS: Rating[] = ['adore', 'bof', 'pas_aime']
 // Note immédiate (depuis le menu) : une note par produit, valable partout.
 // Renvoie la note précédente pour « Annuler ».
 export const rateProduct = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; rating: Rating | null }) => {
-    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new Error('Note inconnue')
-    return data
-  })
+  .validator((data: { productId: number; rating: Rating | null }) => data)
   .handler(async ({ data }) => {
+    const i18n = serverI18n()
+    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new Error(t(i18n)`Note inconnue`)
     const [before] = await db.select({ rating: products.rating }).from(products).where(eq(products.id, data.productId))
-    if (!before) throw new Error('Produit introuvable')
+    if (!before) throw new Error(t(i18n)`Produit introuvable`)
     await db.update(products).set({ rating: data.rating }).where(eq(products.id, data.productId))
     return { previous: before.rating, rating: data.rating }
   })

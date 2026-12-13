@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Trans } from '@lingui/react/macro'
 
 export type SegmentOption<T extends string> = { value: T; label: ReactNode; sub?: ReactNode }
 
@@ -42,6 +43,6 @@ export function Segmented<T extends string>({
 }
 
 export const SLOT_OPTIONS: SegmentOption<'midi' | 'soir'>[] = [
-  { value: 'midi', label: '☀ Midi' },
-  { value: 'soir', label: '☾ Soir' },
+  { value: 'midi', label: <Trans>☀ Midi</Trans> },
+  { value: 'soir', label: <Trans>☾ Soir</Trans> },
 ]

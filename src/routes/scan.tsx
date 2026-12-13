@@ -1,10 +1,12 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { scanBarcode, listProducts } from '../server/products'
 import { BarcodeField, Button, LoadingLine, useToast } from '../components/ui'
 import { useCamera } from '../components/scan/useCamera'
 import { CameraView } from '../components/scan/CameraView'
 import { SharedDataCard } from '../components/scan/SharedDataCard'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { KnownCard, SavedCard } from '../components/scan/ResultCards'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
 import type { KnownResult, SavedResult, UnknownResult } from '../components/scan/types'
@@ -26,6 +28,7 @@ type Result =
 const VIEW_ID = 'scanner-view'
 
 function ScanPage() {
+  const { t } = useLingui()
   const { products } = Route.useLoaderData()
   const router = useRouter()
   const toast = useToast()
@@ -42,8 +45,8 @@ function ScanPage() {
       setResult(null)
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "Ce code n'a pas pu être lu",
-        action: { label: 'Réessayer', onClick: () => void lookup(code) },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être lu`,
+        action: { label: t`Réessayer`, onClick: () => void lookup(code) },
       })
     }
   }
@@ -71,8 +74,14 @@ function ScanPage() {
     <div className={`scan scan--${cam}${camOn ? ' scan--cam-on' : ''}`}>
       {!camOn && (
         <header className="scan__head">
-          <h1 className="page__title">Scanner un pot</h1>
-          {cam === 'idle' && <p className="scan__sub">Vise le code-barres, le pot est ajouté tout seul.</p>}
+          <h1 className="page__title">
+            <Trans>Scanner un pot</Trans>
+          </h1>
+          {cam === 'idle' && (
+            <p className="scan__sub">
+              <Trans>Vise le code-barres, le pot est ajouté tout seul.</Trans>
+            </p>
+          )}
         </header>
       )}
 
@@ -82,10 +91,14 @@ function ScanPage() {
         {result?.kind === 'loading' && (
           <div className="result-card">
             <div className="newcode__titles">
-              <span className="newcode__eyebrow">Code-barres lu</span>
+              <span className="newcode__eyebrow">
+                <Trans>Code-barres lu</Trans>
+              </span>
               <span className="newcode__code">{formatBarcode(result.code)}</span>
             </div>
-            <LoadingLine>Recherche sur Open Food Facts…</LoadingLine>
+            <LoadingLine>
+              <Trans>Recherche sur Open Food Facts…</Trans>
+            </LoadingLine>
           </div>
         )}
         {result?.kind === 'known' && <KnownCard key={result.data.product.id + ':' + result.data.product.stock} result={result.data} />}
@@ -97,7 +110,7 @@ function ScanPage() {
             onSkip={next}
             onSaved={(saved) => {
               setResult({ kind: 'saved', data: saved })
-              toast({ kind: 'succes', message: '✓ Ajouté — tu peux scanner le suivant' })
+              toast({ kind: 'succes', message: t`✓ Ajouté — tu peux scanner le suivant` })
               void router.invalidate()
             }}
           />
@@ -113,12 +126,14 @@ function ScanPage() {
             submitManual()
           }}
         >
-          <span className="scan-label">…ou taper le code-barres</span>
+          <span className="scan-label">
+            <Trans>…ou taper le code-barres</Trans>
+          </span>
           <div className="manual__row">
             <BarcodeField
               value={manual}
               onChange={setManual}
-              label="Code-barres"
+              label={t`Code-barres`}
               hideLabel
               highlight={cam === 'denied'}
               autoFocus={cam === 'denied'}
@@ -129,24 +144,29 @@ function ScanPage() {
               className="manual__ok"
               disabled={digitsOnly(manual).length < 8 || eanStatus(manual) === 'invalid'}
             >
-              OK
+              <Trans>OK</Trans>
             </Button>
           </div>
         </form>
       )}
 
-      {!result && <SharedDataCard />}
+      {!result && (
+        <>
+          <SharedDataCard />
+          <LanguageSwitch />
+        </>
+      )}
 
       {(camOn || showNextBar) && result?.kind !== 'new' && result?.kind !== 'loading' && (
         <div className="scan-actions">
           {camOn && (
             <Button variant="secondary" size="xl" className="scan-actions__stop" onClick={() => void camera.stop()}>
-              Arrêter
+              <Trans>Arrêter</Trans>
             </Button>
           )}
           {showNextBar && (
             <Button size="xl" className="scan-actions__next" onClick={next}>
-              Scanner le pot suivant
+              <Trans>Scanner le pot suivant</Trans>
             </Button>
           )}
         </div>

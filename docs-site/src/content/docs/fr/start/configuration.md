@@ -17,6 +17,10 @@ description: Variables d'environnement et réglages.
 jamais le site qui publie la base. Une fois activé, la base est téléchargée puis gardée en mémoire
 24 heures.
 
+**Scanner → Langue** : français ou anglais. Par défaut, l'app suit la langue du navigateur ; un choix
+manuel est mémorisé sur l'appareil (cookie `repas-lang`). Le nom et les raccourcis de l'app installée
+suivent la même langue.
+
 ## Requêtes sortantes
 
 Le serveur n'appelle que :

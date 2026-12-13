@@ -1,4 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { IconMenu, IconScan, IconStock } from './ui'
 
 // Pages de détail : pas de barre d'onglets sur mobile (bouton retour à la place).
@@ -9,15 +10,16 @@ export function isDetailPath(pathname: string): boolean {
 // Mobile (< 900 px) : barre d'onglets en bas, Scanner en rond central.
 export function TabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { t } = useLingui()
   if (isDetailPath(pathname)) return null
   const active = (p: string) => (p === '/' ? pathname === '/' : pathname.startsWith(p))
   return (
-    <nav className="tabbar" aria-label="Navigation principale">
+    <nav className="tabbar" aria-label={t`Navigation principale`}>
       <Link to="/" className={`tabbar__tab${active('/') ? ' is-active' : ''}`} aria-current={active('/') ? 'page' : undefined}>
         <span className="tabbar__pill">
           <IconMenu />
         </span>
-        Menu
+        <Trans>Menu</Trans>
       </Link>
       <Link
         to="/scan"
@@ -27,7 +29,7 @@ export function TabBar() {
         <span className="tabbar__fab">
           <IconScan />
         </span>
-        Scanner
+        <Trans>Scanner</Trans>
       </Link>
       <Link
         to="/stock"
@@ -37,7 +39,7 @@ export function TabBar() {
         <span className="tabbar__pill">
           <IconStock />
         </span>
-        Stock
+        <Trans>Stock</Trans>
       </Link>
     </nav>
   )
@@ -48,22 +50,24 @@ export function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const menuActive = pathname === '/'
   const stockActive = pathname.startsWith('/stock') || pathname.startsWith('/produit/')
+  const { t } = useLingui()
   return (
     <header className="topbar">
       <Link to="/" className="topbar__brand">
+        {/* Nom de l'application : non traduit (comme le titre et le manifeste) */}
         Repas Bébé
       </Link>
-      <nav className="topbar__tabs" aria-label="Navigation principale">
+      <nav className="topbar__tabs" aria-label={t`Navigation principale`}>
         <Link to="/" className={`topbar__tab${menuActive ? ' is-active' : ''}`} aria-current={menuActive ? 'page' : undefined}>
-          Menu
+          <Trans>Menu</Trans>
         </Link>
         <Link to="/stock" className={`topbar__tab${stockActive ? ' is-active' : ''}`} aria-current={stockActive ? 'page' : undefined}>
-          Stock
+          <Trans>Stock</Trans>
         </Link>
       </nav>
       <Link to="/scan" className="topbar__scan" aria-current={pathname.startsWith('/scan') ? 'page' : undefined}>
         <IconScan />
-        Scanner
+        <Trans>Scanner</Trans>
       </Link>
     </header>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { Thumb } from '../ui'
 import { RatingChoices } from './Rating'
 import type { MenuEntry } from '../menu/types'
@@ -37,19 +38,28 @@ export function RatePrompt({
   busy: boolean
   onRate: (rating: Rating) => void
 }) {
-  const slot = entry.slot === 'midi' ? 'ce midi' : 'ce soir'
+  const { t } = useLingui()
+  const productName = entry.productName
   return (
-    <section className="rprompt" aria-label="Il a aimé ?">
+    <section className="rprompt" aria-label={t`Il a aimé ?`}>
       <div className="rprompt__head">
         <Thumb src={entry.productImage} alt={entry.productName!} size={52} />
         <div className="rprompt__titles">
-          <span className="rprompt__eyebrow">Nouveau pot · il a aimé ?</span>
+          <span className="rprompt__eyebrow">
+            <Trans>Nouveau pot · il a aimé ?</Trans>
+          </span>
           <span className="rprompt__name">{entry.productName}</span>
           {entry.productBrand && <span className="rprompt__brand">{entry.productBrand}</span>}
         </div>
       </div>
-      <RatingChoices value={null} onChange={onRate} disabled={busy} label={`Note de ${entry.productName}`} />
-      <p className="rprompt__note">Servi {slot}, pas encore noté. Tu pourras changer d'avis.</p>
+      <RatingChoices value={null} onChange={onRate} disabled={busy} label={t`Note de ${productName}`} />
+      <p className="rprompt__note">
+        {entry.slot === 'midi' ? (
+          <Trans>Servi ce midi, pas encore noté. Tu pourras changer d'avis.</Trans>
+        ) : (
+          <Trans>Servi ce soir, pas encore noté. Tu pourras changer d'avis.</Trans>
+        )}
+      </p>
     </section>
   )
 }

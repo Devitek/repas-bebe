@@ -7,9 +7,8 @@ Repas Bébé is a progressive web app: it can be installed like a native app, wi
 
 ## Install
 
-- **Android (Chrome)**: menu ⋮ → « Installer l'application » (install app) or « Ajouter à l'écran
-  d'accueil ».
-- **iPhone (Safari)**: share button → « Sur l'écran d'accueil ».
+- **Android (Chrome)**: menu ⋮ → **Install app** or **Add to Home screen**.
+- **iPhone (Safari)**: share button → **Add to Home Screen**.
 
 A long press on the icon offers shortcuts to the scanner and the stock. Installation requires HTTPS.
 
@@ -17,6 +16,6 @@ A long press on the icon offers shortcuts to the scanner and the stock. Installa
 
 Once installed, the pages you already opened (menu of each week, stock, product pages) stay readable
 without network, in their last saved version; a banner says so. Changes (scan, stock, replacement,
-rating) need the network and show « Pas de connexion · Réessayer » (no connection, retry) otherwise.
+rating) need the network and show **No connection · Try again** otherwise.
 
 When the network is back, the app always shows fresh data.

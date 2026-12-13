@@ -12,6 +12,7 @@ import {
   similarity,
 } from './menu-logic'
 import { product } from '../test/fixtures'
+import { createI18n } from '../lib/i18n'
 import type { Product } from '../db/schema'
 
 const varied = (): Product[] => [
@@ -104,6 +105,7 @@ describe('note du pot', () => {
 })
 
 describe('rankAlternatives', () => {
+  const i18n = createI18n('fr')
   const plan = { midi: Array<Product | null>(7).fill(null), soir: Array<Product | null>(7).fill(null) }
 
   it('classe « Adoré » devant et « Pas aimé » derrière', () => {
@@ -124,7 +126,7 @@ describe('rankAlternatives', () => {
     ].map((p) => ({ product: p, available: 2 }))
     const ranked = rankAlternatives({ slot: 'soir', dayIndex: 0, plan, candidates, currentId: null })
     expect(ranked.map((a) => a.product.id)).toEqual([3, 2])
-    expect(ranked[1].notes).toContain('pot du midi')
+    expect(ranked[1].notes.map((n) => i18n._(n))).toContain('pot du midi')
   })
 
   it('exclut le pot actuel et les pots sans stock disponible', () => {
@@ -134,5 +136,12 @@ describe('rankAlternatives', () => {
     ]
     const ranked = rankAlternatives({ slot: 'midi', dayIndex: 0, plan, candidates, currentId: 2 })
     expect(ranked).toHaveLength(0)
+  })
+
+  it('signale un pot déjà prévu dans la semaine', () => {
+    const veau = product({ id: 2, name: 'Veau', category: 'veau' })
+    const used = { midi: [veau, ...Array<Product | null>(6).fill(null)], soir: Array<Product | null>(7).fill(null) }
+    const ranked = rankAlternatives({ slot: 'midi', dayIndex: 4, plan: used, candidates: [{ product: veau, available: 2 }], currentId: null })
+    expect(ranked[0].notes.map((n) => i18n._(n))).toContain('déjà 1× cette semaine')
   })
 })

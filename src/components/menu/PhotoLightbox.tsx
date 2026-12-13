@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { buttonClass } from '../ui/Button'
 import { PhotoZoom } from '../PhotoZoom'
 import { dayName } from '../../lib/dates'
@@ -17,9 +18,11 @@ export function PhotoLightbox({
   /** Absent en lecture seule (semaine passée). */
   onReplace?: () => void
 }) {
+  const { t, i18n } = useLingui()
   const open = !!entry?.productId
+  const stock = entry?.productStock
   const meta = entry
-    ? [entry.productBrand, entry.productUnitSize, entry.productStock != null ? `${entry.productStock} en stock` : null]
+    ? [entry.productBrand, entry.productUnitSize, stock != null ? t`${stock} en stock` : null]
         .filter(Boolean)
         .join(' · ')
     : ''
@@ -27,7 +30,7 @@ export function PhotoLightbox({
     <PhotoZoom
       open={open}
       src={entry?.productImage ?? null}
-      eyebrow={entry ? `${dayName(entry.day)} · ${entry.slot}` : undefined}
+      eyebrow={entry ? `${dayName(i18n, entry.day)} · ${entry.slot === 'midi' ? t`midi` : t`soir`}` : undefined}
       title={entry?.productName}
       meta={meta || undefined}
       onClose={onClose}
@@ -40,11 +43,11 @@ export function PhotoLightbox({
               search={{ from: 'menu' }}
               className={buttonClass('secondary', 'md', true, 'lightbox__btn-fiche')}
             >
-              Voir la fiche produit
+              <Trans>Voir la fiche produit</Trans>
             </Link>
             {onReplace && (
               <button type="button" className={buttonClass('secondary', 'md', true, 'lightbox__btn-replace')} onClick={onReplace}>
-                Remplacer
+                <Trans>Remplacer</Trans>
               </button>
             )}
           </>

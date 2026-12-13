@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { msg, plural } from '@lingui/core/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, CategorySelect, PotIcon, Segmented, Stepper, TextField, Thumb, useToast } from '../ui'
 import { registerBarcode } from '../../server/products'
 import { suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
@@ -6,11 +8,6 @@ import { CATEGORY } from '../../lib/categories'
 import { formatBarcode } from '../../lib/ean'
 import { isNetworkError } from '../../lib/errors'
 import type { Category, ProductRow, SavedResult, Slot, UnknownResult } from './types'
-
-const SLOT_NEW = [
-  { value: 'midi' as const, label: '☀ Midi' },
-  { value: 'soir' as const, label: '☾ Soir', sub: 'pot spécial soir' },
-]
 
 // B — code inconnu : aperçu Open Food Facts, rapprochement, choix
 // « produit déjà en stock » / « nouveau produit », compteur de pots (1 à 12,
@@ -26,7 +23,12 @@ export function NewCodeForm({
   onSaved: (s: SavedResult) => void
   onSkip: () => void
 }) {
+  const { t, i18n } = useLingui()
   const toast = useToast()
+  const SLOT_NEW = [
+    { value: 'midi' as const, label: t`☀ Midi` },
+    { value: 'soir' as const, label: t`☾ Soir`, sub: t`pot spécial soir` },
+  ]
   const off = result.suggestion
   // Base partagée (si activée) : prioritaire sur Open Food Facts et sur la détection
   const shared = result.shared
@@ -39,12 +41,12 @@ export function NewCodeForm({
   const initialUnits = shared ? shared.units : guessedUnits > 1 ? guessedUnits : inferredPack ? 2 : 1
   const sharedFields = shared
     ? [
-        shared.name && 'nom',
-        shared.brand && 'marque',
-        shared.category && 'catégorie',
-        shared.slot && 'créneau',
-        'nombre de pots',
-        shared.unitSize && 'contenance',
+        shared.name && t`nom`,
+        shared.brand && t`marque`,
+        shared.category && t`catégorie`,
+        shared.slot && t`créneau`,
+        t`nombre de pots`,
+        shared.unitSize && t`contenance`,
       ].filter(Boolean)
     : []
 
@@ -76,15 +78,16 @@ export function NewCodeForm({
       : undefined
 
   const chosen = products.find((p) => p.id === existingId)
+  const chosenName = chosen?.name
   const missing = choice === 'new' ? !name.trim() : existingId === null
   const sub =
     choice === 'existing'
       ? chosen
-        ? `rattaché à « ${chosen.name} »`
-        : 'choisis le produit'
+        ? t`rattaché à « ${chosenName} »`
+        : t`choisis le produit`
       : name.trim()
-        ? 'nouveau produit'
-        : 'il manque le nom'
+        ? t`nouveau produit`
+        : t`il manque le nom`
 
   const save = async () => {
     if (missing) return
@@ -127,31 +130,49 @@ export function NewCodeForm({
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "Ce code n'a pas pu être enregistré",
-        action: { label: 'Réessayer', onClick: () => void save() },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être enregistré`,
+        action: { label: t`Réessayer`, onClick: () => void save() },
       })
     } finally {
       setSaving(false)
     }
   }
 
+  const quantity = off?.quantity?.replace(/\s*x\s*/i, ' × ')
+  const topName = top?.productName
+  const siblingCode = top?.siblingCode
+  const sharedUnits = shared?.units ?? 1
   const countHint = shared
-    ? `${shared.units > 1 ? `Pack de ${shared.units}` : 'Pot unitaire'} d'après la base partagée`
+    ? i18n._(
+        msg({
+          message: plural(sharedUnits, {
+            one: "Pot unitaire d'après la base partagée",
+            other: "Pack de # d'après la base partagée",
+          }),
+        }),
+      )
     : guessedUnits > 1
-      ? `Pack de ${guessedUnits} détecté (${off?.quantity?.replace(/\s*x\s*/i, ' × ')})`
+      ? t`Pack de ${guessedUnits} détecté (${quantity})`
       : inferredPack && top
-        ? `Sans doute le pack du pot unitaire ${top.siblingCode} — vérifie`
+        ? t`Sans doute le pack du pot unitaire ${siblingCode} — vérifie`
         : null
+  const fields = sharedFields.join(', ')
+  const matched = guess.matched ? i18n._(guess.matched) : ''
+  const guessSlot = guess.slot === 'soir' ? t`soir` : t`midi`
+  const guessCategory = i18n._(CATEGORY[guess.category].label)
+  const productCount = products.length
 
   return (
     <div className="result-card result-card--form">
       <div className="newcode__head">
         <div className="newcode__titles">
-          <span className="newcode__eyebrow">Nouveau code-barres</span>
+          <span className="newcode__eyebrow">
+            <Trans>Nouveau code-barres</Trans>
+          </span>
           <span className="newcode__code">{formatBarcode(result.barcode)}</span>
         </div>
         <Button variant="link" size="sm" onClick={onSkip}>
-          Ignorer
+          <Trans>Ignorer</Trans>
         </Button>
       </div>
 
@@ -160,22 +181,28 @@ export function NewCodeForm({
         <div className="off off--found">
           <Thumb src={off.imageUrl} alt={off.name} size={64} />
           <div className="off__text">
-            <span className="off__lead">Trouvé sur Open Food Facts</span>
+            <span className="off__lead">
+              <Trans>Trouvé sur Open Food Facts</Trans>
+            </span>
             <span className="off__name">{off.name}</span>
-            <span className="off__meta">{[off.brand, off.quantity?.replace(/\s*x\s*/i, ' × ')].filter(Boolean).join(' · ')}</span>
+            <span className="off__meta">{[off.brand, quantity].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
       ) : off && !sharedName ? (
         <div className="off off--noname">
           {off.imageUrl ? <Thumb src={off.imageUrl} alt="" size={64} /> : <span className="off__ph"><PotIcon /></span>}
           <span>
-            <b>Open Food Facts connaît ce code, mais sans nom.</b> Recopie le nom depuis l'étiquette.
+            <Trans>
+              <b>Open Food Facts connaît ce code, mais sans nom.</b> Recopie le nom depuis l'étiquette.
+            </Trans>
           </span>
         </div>
       ) : sharedName ? null : (
         <div className="off off--notfound">
           <span>
-            <b>Inconnu d'Open Food Facts.</b> Pas grave : remplis les infos à la main.
+            <Trans>
+              <b>Inconnu d'Open Food Facts.</b> Pas grave : remplis les infos à la main.
+            </Trans>
           </span>
         </div>
       )}
@@ -183,8 +210,16 @@ export function NewCodeForm({
       {shared && (
         <div className="off off--shared">
           <span>
-            <b>Corrigé par la base partagée</b> ({sharedFields.join(', ')}){sharedName ? ` : ${sharedName}` : ''}.
-            Vérifie avec l'étiquette avant d'enregistrer.
+            {sharedName ? (
+              <Trans>
+                <b>Corrigé par la base partagée</b> ({fields}) : {sharedName}. Vérifie avec l'étiquette avant
+                d'enregistrer.
+              </Trans>
+            ) : (
+              <Trans>
+                <b>Corrigé par la base partagée</b> ({fields}). Vérifie avec l'étiquette avant d'enregistrer.
+              </Trans>
+            )}
           </span>
         </div>
       )}
@@ -192,44 +227,56 @@ export function NewCodeForm({
       {/* Rapprochement */}
       {top && (
         <div className="match">
-          <b className="match__lead">Même produit que « {top.productName} » ?</b>
+          <b className="match__lead">
+            <Trans>Même produit que « {topName} » ?</Trans>
+          </b>
           <span>
             {top.via === 'shared' ? (
-              <>
-                La base partagée relie ce code à <span className="match__code">{top.siblingCode}</span>, déjà en stock.
-              </>
+              <Trans>
+                La base partagée relie ce code à <span className="match__code">{siblingCode}</span>, déjà en stock.
+              </Trans>
             ) : top.via === 'ean' ? (
-              <>
-                Code-barres voisin de <span className="match__code">{top.siblingCode}</span>
-                {top.reason.includes('nom proche') ? ' et nom proche' : ''}.
-              </>
+              top.reason.includes('nom proche') ? (
+                <Trans>
+                  Code-barres voisin de <span className="match__code">{siblingCode}</span> et nom proche.
+                </Trans>
+              ) : (
+                <Trans>
+                  Code-barres voisin de <span className="match__code">{siblingCode}</span>.
+                </Trans>
+              )
             ) : (
-              'Nom très proche.'
+              t`Nom très proche.`
             )}{' '}
-            Ce code sera rattaché à ce produit : un seul stock, pas de doublon.
+            <Trans>Ce code sera rattaché à ce produit : un seul stock, pas de doublon.</Trans>
           </span>
         </div>
       )}
 
       {/* Choix */}
       <fieldset className="choice">
-        <legend className="scan-label">Ce code-barres correspond à…</legend>
+        <legend className="scan-label">
+          <Trans>Ce code-barres correspond à…</Trans>
+        </legend>
         <label className={`choice__opt${choice === 'existing' ? ' is-on' : ''}`}>
           <input type="radio" name="choice" checked={choice === 'existing'} onChange={() => setChoice('existing')} />
           <span className="choice__dot" aria-hidden="true" />
           <span>
-            Un produit déjà en stock <span className="choice__muted">(l'autre format : pot ou pack)</span>
+            <Trans>
+              Un produit déjà en stock <span className="choice__muted">(l'autre format : pot ou pack)</span>
+            </Trans>
           </span>
         </label>
         {choice === 'existing' && (
-          <div className="pick" role="radiogroup" aria-label="Produit déjà en stock">
+          <div className="pick" role="radiogroup" aria-label={t`Produit déjà en stock`}>
             {result.candidates.map((c) => {
               const p = products.find((x) => x.id === c.productId)
+              const stock = p?.stock
               return (
                 <PickRow
                   key={c.productId}
                   name={c.productName}
-                  meta={[p?.brand, p ? `${p.stock} en stock` : null, 'suggestion'].filter(Boolean).join(' · ')}
+                  meta={[p?.brand, p ? t`${stock} en stock` : null, t`suggestion`].filter(Boolean).join(' · ')}
                   image={p?.imageUrl ?? null}
                   suggested
                   on={existingId === c.productId}
@@ -237,21 +284,26 @@ export function NewCodeForm({
                 />
               )
             })}
-            {[...(chosenExtra ? [chosenExtra] : []), ...searchResults].map((p) => (
-              <PickRow
-                key={p.id}
-                name={p.name}
-                meta={[p.brand, `${p.stock} en stock`].filter(Boolean).join(' · ')}
-                image={p.imageUrl}
-                on={existingId === p.id}
-                onPick={() => setExistingId(p.id)}
-              />
-            ))}
+            {[...(chosenExtra ? [chosenExtra] : []), ...searchResults].map((p) => {
+              const stock = p.stock
+              return (
+                <PickRow
+                  key={p.id}
+                  name={p.name}
+                  meta={[p.brand, t`${stock} en stock`].filter(Boolean).join(' · ')}
+                  image={p.imageUrl}
+                  on={existingId === p.id}
+                  onPick={() => setExistingId(p.id)}
+                />
+              )
+            })}
             <label className="pick__search">
-              <span className="sr-only">Chercher un produit</span>
+              <span className="sr-only">
+                <Trans>Chercher un produit</Trans>
+              </span>
               <input
                 type="search"
-                placeholder={`Chercher parmi les ${products.length} produits…`}
+                placeholder={t`Chercher parmi les ${productCount} produits…`}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -262,30 +314,34 @@ export function NewCodeForm({
         <label className={`choice__opt${choice === 'new' ? ' is-on' : ''}`}>
           <input type="radio" name="choice" checked={choice === 'new'} onChange={() => setChoice('new')} />
           <span className="choice__dot" aria-hidden="true" />
-          <span>Un nouveau produit</span>
+          <span>
+            <Trans>Un nouveau produit</Trans>
+          </span>
         </label>
         {choice === 'new' && (
           <div className="newprod">
             {top && (
               <span className="newprod__refused">
-                Rapprochement avec « {top.productName} » refusé : il ne sera plus proposé.
+                <Trans>Rapprochement avec « {topName} » refusé : il ne sera plus proposé.</Trans>
               </span>
             )}
             <TextField
-              label="Nom"
+              label={t`Nom`}
               value={name}
-              placeholder="Nom inscrit sur le pot"
+              placeholder={t`Nom inscrit sur le pot`}
               highlight={!!off && !off.name && !name.trim()}
               autoFocus={!!off && !off.name}
               onChange={(e) => setName(e.target.value)}
             />
-            <TextField label="Marque" value={brand} placeholder="Marque" onChange={(e) => setBrand(e.target.value)} />
+            <TextField label={t`Marque`} value={brand} placeholder={t`Marque`} onChange={(e) => setBrand(e.target.value)} />
             <div className="field">
-              <span className="field__label">Créneau</span>
+              <span className="field__label">
+                <Trans>Créneau</Trans>
+              </span>
               <Segmented
                 options={SLOT_NEW}
                 value={slot}
-                label="Créneau"
+                label={t`Créneau`}
                 onChange={(s) => {
                   setSlot(s)
                   if (s === 'soir') setCategory('vege')
@@ -293,16 +349,20 @@ export function NewCodeForm({
               />
             </div>
             <div className="field">
-              <span className="field__label">Catégorie</span>
+              <span className="field__label">
+                <Trans>Catégorie</Trans>
+              </span>
               <CategorySelect value={category} onChange={setCategory} locked={slot === 'soir'} />
             </div>
             {guess.matched && !shared?.category && !shared?.slot && (
               <div className="detect">
-                Devinés d'après le nom ({guess.matched}) :{' '}
-                <b>
-                  {guess.slot} · {CATEGORY[guess.category].label}
-                </b>
-                . Vérifie avant d'enregistrer.
+                <Trans>
+                  Devinés d'après le nom ({matched}) :{' '}
+                  <b>
+                    {guessSlot} · {guessCategory}
+                  </b>
+                  . Vérifie avant d'enregistrer.
+                </Trans>
               </div>
             )}
           </div>
@@ -311,15 +371,17 @@ export function NewCodeForm({
 
       {/* Nombre de pots */}
       <div className="count">
-        <span className="scan-label">Combien de pots avec ce code ?</span>
+        <span className="scan-label">
+          <Trans>Combien de pots avec ce code ?</Trans>
+        </span>
         <Stepper
           size="xl"
           value={units}
           onChange={setUnits}
           min={1}
           max={12}
-          unit={(v) => (v > 1 ? 'pots' : 'pot')}
-          label="Nombre de pots avec ce code"
+          unit={(v) => i18n._(msg({ message: plural(v, { one: 'pot', other: 'pots' }) }))}
+          label={t`Nombre de pots avec ce code`}
         />
         {countHint && <span className="count__hint">{countHint}</span>}
       </div>
@@ -331,10 +393,10 @@ export function NewCodeForm({
           onClick={save}
           disabled={missing}
           loading={saving}
-          loadingLabel="Enregistrement…"
+          loadingLabel={t`Enregistrement…`}
           sub={sub}
         >
-          Enregistrer et ajouter {units}
+          <Trans>Enregistrer et ajouter {units}</Trans>
         </Button>
       </div>
     </div>

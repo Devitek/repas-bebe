@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import type { Product, Category } from '../db/schema'
 import { nameSimilarity } from '../lib/match'
 
@@ -268,7 +270,8 @@ export type Alternative = {
   product: Product
   available: number
   fallback: boolean
-  notes: string[]
+  // Raisons affichées dans « Remplacer » : traduites côté client (i18n._).
+  notes: MessageDescriptor[]
   score: number
 }
 
@@ -298,28 +301,28 @@ export function rankAlternatives(opts: {
     .filter((c) => (slot === 'midi' ? c.product.slot === 'midi' : c.product.slot === 'soir' || c.product.category === 'vege'))
     .map(({ product: p, available }) => {
       const fallback = slot === 'soir' && p.slot === 'midi'
-      const notes: string[] = []
+      const notes: MessageDescriptor[] = []
       let score = (available / maxAvail) * 0.3 + ratingBonus(p) * 0.8
       const sPrev = similarity(p, prev)
       const sNext = similarity(p, next)
       const sOther = similarity(p, otherSlot)
-      if (sPrev >= SIMILAR) notes.push('proche de la veille')
-      if (sNext >= SIMILAR) notes.push('proche du lendemain')
-      if (sOther >= SIMILAR) notes.push(slot === 'midi' ? 'proche du soir' : 'proche du midi')
+      if (sPrev >= SIMILAR) notes.push(msg`proche de la veille`)
+      if (sNext >= SIMILAR) notes.push(msg`proche du lendemain`)
+      if (sOther >= SIMILAR) notes.push(slot === 'midi' ? msg`proche du soir` : msg`proche du midi`)
       score -= (sPrev + sNext) * 3 + sOther * 1.5
       if (slot === 'midi') {
         if (groupClash(p, prev) || groupClash(p, next)) {
-          notes.push('même type que la veille ou le lendemain')
+          notes.push(msg`même type que la veille ou le lendemain`)
           score -= 2
         }
       }
       const used = usedElsewhere.get(p.id) ?? 0
       if (used > 0) {
-        notes.push(`déjà ${used}× cette semaine`)
+        notes.push(msg`déjà ${used}× cette semaine`)
         score -= used * 2
       }
       if (fallback) {
-        notes.push('pot du midi')
+        notes.push(msg`pot du midi`)
         score -= 3
       }
       return { product: p, available, fallback, notes, score }

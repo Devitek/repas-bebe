@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLingui } from '@lingui/react/macro'
 
 export type ThumbSize = 44 | 48 | 52 | 64 | 104
 
@@ -30,6 +31,7 @@ export function Thumb({
   /** Image en taille d'origine (photo en grand, fiche). */
   full?: boolean
 }) {
+  const { t } = useLingui()
   const [broken, setBroken] = useState(false)
   const url = full ? src : smallImage(src)
   const content =
@@ -41,7 +43,7 @@ export function Thumb({
   const cls = `thumb thumb--${size}${dimmed ? ' is-dimmed' : ''}`
   if (onZoom) {
     return (
-      <button type="button" className={`${cls} thumb--zoom`} onClick={onZoom} aria-label={zoomLabel ?? `Agrandir la photo de ${alt}`}>
+      <button type="button" className={`${cls} thumb--zoom`} onClick={onZoom} aria-label={zoomLabel ?? t`Agrandir la photo de ${alt}`}>
         {content}
         <span className="thumb__plus" aria-hidden="true">
           +

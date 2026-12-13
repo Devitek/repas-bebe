@@ -33,5 +33,7 @@ reverse proxy and login. See [Install](/repas-bebe/start/install/).
 
 ## Language
 
-The interface is in French. This documentation is available in English and French; translating the
-interface is a welcome contribution.
+The interface is available in English and French: it follows the browser's language, and can be
+changed in the app (Scanner → Language). This documentation is available in English and French.
+Translating the app into another language is a welcome
+[contribution](https://github.com/Devitek/repas-bebe/blob/main/CONTRIBUTING.md#translations).

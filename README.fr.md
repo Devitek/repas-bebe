@@ -27,11 +27,8 @@ pots. Scanne chaque pot avec le téléphone pour garder un stock juste, et reço
 semaine, midi et soir, à partir de ce qu'il y a vraiment dans le placard : viandes, poissons et
 végétarien alternent, et deux plats proches ne se suivent jamais. Les données produit viennent
 d'[Open Food Facts](https://fr.openfoodfacts.org/). Elle tourne sur ton serveur, sans compte ni
-pistage.
-
-> [!NOTE]
-> L'interface est en français. La [documentation](https://devitek.github.io/repas-bebe/fr/) existe en
-> français et en anglais.
+pistage. L'interface et la [documentation](https://devitek.github.io/repas-bebe/fr/) existent en
+français et en anglais.
 
 ## Installation
 

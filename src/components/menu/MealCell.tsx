@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro'
 import { CategoryBadge, StatusBadge, Thumb } from '../ui'
 import { dayName } from '../../lib/dates'
 import { isFallback } from './types'
@@ -26,19 +27,24 @@ export function MealCell({
   onZoom: () => void
   onRate: () => void
 }) {
+  const { t, i18n } = useLingui()
   const slot = entry.slot === 'midi' ? 'midi' : 'soir'
-  const replaceLabel = `Remplacer le ${slot} de ${dayName(entry.day)}`
+  const day = dayName(i18n, entry.day)
+  const replaceLabel = slot === 'midi' ? t`Remplacer le midi de ${day}` : t`Remplacer le soir de ${day}`
+  const productName = entry.productName
   const empty = !entry.productName
   return (
     <div className={`cell${selected ? ' is-selected' : ''}${empty ? ' is-empty' : ''}${onReplace ? '' : ' is-readonly'}`}>
-      {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? 'Midi' : 'Soir'}</span>}
+      {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? <Trans>Midi</Trans> : <Trans>Soir</Trans>}</span>}
       {empty ? (
         onReplace ? (
           <button type="button" className="cell__main cell__empty" onClick={onReplace} aria-label={replaceLabel}>
-            Aucun pot disponible
+            <Trans>Aucun pot disponible</Trans>
           </button>
         ) : (
-          <div className="cell__main cell__empty">Aucun pot</div>
+          <div className="cell__main cell__empty">
+            <Trans>Aucun pot</Trans>
+          </div>
         )
       ) : (
         <>
@@ -47,7 +53,7 @@ export function MealCell({
             alt={entry.productName!}
             size={48}
             onZoom={onZoom}
-            zoomLabel={`Agrandir la photo de ${entry.productName}`}
+            zoomLabel={t`Agrandir la photo de ${productName}`}
           />
           {(() => {
             const content = (

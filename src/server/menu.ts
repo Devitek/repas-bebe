@@ -1,8 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
+import type { I18n } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 import { eq, gt, gte, ne, and, sql, asc, count, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
 import { products, menus, menuEntries } from '../db/schema'
 import type { Product } from '../db/schema'
+import { serverI18n } from './i18n-server'
 import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf } from './menu-logic'
 
 // ---------- Semaines ----------
@@ -56,15 +59,16 @@ async function reservedElsewhere(weekStart: string) {
   }
 }
 
-const PAST_WEEK = 'Cette semaine est passée : son menu ne peut plus être modifié.'
+const PAST_WEEK = msg`Cette semaine est passée : son menu ne peut plus être modifié.`
 
 // ---------- Server functions ----------
 
 export const generateMenu = createServerFn({ method: 'POST' })
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
+    const i18n = serverI18n()
     const weekStart = normalizeWeek(data.weekStart)
-    if (isPastWeek(weekStart)) throw new Error(PAST_WEEK)
+    if (isPastWeek(weekStart)) throw new Error(i18n._(PAST_WEEK))
 
     // Un menu validé a déjà décompté le stock : le régénérer créerait un
     // second menu et un double décompte. On remplace alors pot par pot.
@@ -72,7 +76,7 @@ export const generateMenu = createServerFn({ method: 'POST' })
       where: and(eq(menus.weekStart, weekStart), eq(menus.status, 'validated')),
     })
     if (validated) {
-      throw new Error('Le menu de cette semaine est déjà validé : remplace les pots un par un.')
+      throw new Error(t(i18n)`Le menu de cette semaine est déjà validé : remplace les pots un par un.`)
     }
 
     // Pots « retirés des menus » : jamais tirés au sort (restent dans Remplacer)
@@ -181,9 +185,9 @@ export const getMenuForWeek = createServerFn()
   })
 
 // Contexte d'un créneau : menu, plan de la semaine et disponibilités.
-async function loadEntryContext(entryId: number) {
+async function loadEntryContext(i18n: I18n, entryId: number) {
   const [entry] = await db.select().from(menuEntries).where(eq(menuEntries.id, entryId))
-  if (!entry) throw new Error('Créneau introuvable')
+  if (!entry) throw new Error(t(i18n)`Créneau introuvable`)
   const [menu] = await db.select().from(menus).where(eq(menus.id, entry.menuId))
   const entries = await db
     .select()
@@ -222,7 +226,7 @@ async function loadEntryContext(entryId: number) {
 export const getAlternatives = createServerFn()
   .validator((data: { entryId: number }) => data)
   .handler(async ({ data }) => {
-    const ctx = await loadEntryContext(data.entryId)
+    const ctx = await loadEntryContext(serverI18n(), data.entryId)
     return rankAlternatives({
       slot: ctx.entry.slot,
       dayIndex: ctx.dayIndex,
@@ -239,7 +243,13 @@ export const getAlternatives = createServerFn()
       inMenus: a.product.inMenus,
       available: a.available,
       fallback: a.fallback,
-      notes: a.notes,
+      // Descripteurs Lingui, réduits à des champs sérialisables (valeurs : nombres
+      // et chaînes) : traduits côté client avec i18n._()
+      notes: a.notes.map((n) => ({
+        id: n.id,
+        message: n.message,
+        values: n.values as Record<string, string | number> | undefined,
+      })),
     }))
   })
 
@@ -248,8 +258,9 @@ export const getAlternatives = createServerFn()
 export const replaceEntry = createServerFn({ method: 'POST' })
   .validator((data: { entryId: number; productId: number }) => data)
   .handler(async ({ data }) => {
-    const ctx = await loadEntryContext(data.entryId)
-    if (isPastWeek(ctx.menu.weekStart)) throw new Error(PAST_WEEK)
+    const i18n = serverI18n()
+    const ctx = await loadEntryContext(i18n, data.entryId)
+    if (isPastWeek(ctx.menu.weekStart)) throw new Error(i18n._(PAST_WEEK))
     const allowed = rankAlternatives({
       slot: ctx.entry.slot,
       dayIndex: ctx.dayIndex,
@@ -257,7 +268,7 @@ export const replaceEntry = createServerFn({ method: 'POST' })
       candidates: ctx.candidates,
       currentId: ctx.entry.productId,
     }).some((a) => a.product.id === data.productId)
-    if (!allowed) throw new Error('Ce pot ne peut pas être servi à ce créneau (ou plus en stock)')
+    if (!allowed) throw new Error(t(i18n)`Ce pot ne peut pas être servi à ce créneau (ou plus en stock)`)
 
     await db.transaction(async (tx) => {
       if (ctx.menu.status === 'validated') {
@@ -281,8 +292,9 @@ export const replaceEntry = createServerFn({ method: 'POST' })
 export const validateMenu = createServerFn({ method: 'POST' })
   .validator((data: { menuId: number }) => data)
   .handler(async ({ data }) => {
+    const i18n = serverI18n()
     const [target] = await db.select({ weekStart: menus.weekStart }).from(menus).where(eq(menus.id, data.menuId))
-    if (target && isPastWeek(target.weekStart)) throw new Error(PAST_WEEK)
+    if (target && isPastWeek(target.weekStart)) throw new Error(i18n._(PAST_WEEK))
     // Passage draft → validated atomique : un double tap ne décompte pas deux fois
     const flipped = await db
       .update(menus)

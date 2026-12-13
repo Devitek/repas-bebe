@@ -1,6 +1,9 @@
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import type { Category } from '../db/schema'
 
-export type Suggestion = { category: Category; slot: 'midi' | 'soir'; matched: string | null }
+/** `matched` : ce qui a été reconnu dans le nom, à afficher avec `i18n._(…)`. */
+export type Suggestion = { category: Category; slot: 'midi' | 'soir'; matched: MessageDescriptor | null }
 
 // Mots-clés → catégorie (ordre = priorité). Insensible à la casse et aux accents.
 const KEYWORDS: [RegExp, Category][] = [
@@ -55,10 +58,13 @@ function clampUnits(n: number): number {
 // Les pots du soir sont toujours végé.
 export function suggestFromName(name: string | null | undefined): Suggestion {
   const n = normalize(name ?? '')
-  if (SOIR.test(n)) return { category: 'vege', slot: 'soir', matched: 'mention « du soir »' }
+  if (SOIR.test(n)) return { category: 'vege', slot: 'soir', matched: msg`mention « du soir »` }
   for (const [re, category] of KEYWORDS) {
     const m = n.match(re)
-    if (m) return { category, slot: 'midi', matched: `« ${m[0]} »` }
+    if (m) {
+      const word = m[0]
+      return { category, slot: 'midi', matched: msg`« ${word} »` }
+    }
   }
   return { category: 'vege', slot: 'midi', matched: null }
 }

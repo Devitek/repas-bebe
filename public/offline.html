@@ -33,10 +33,22 @@
 <body>
 <main>
   <img src="/icon-192.png" alt="">
-  <h1>Pas de connexion</h1>
-  <p>Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible.</p>
-  <button type="button" onclick="location.reload()">Réessayer</button>
-  <a href="/">Ouvrir le menu</a>
+  <h1 data-en="No connection">Pas de connexion</h1>
+  <p data-en="This page has not been saved for offline use yet. The weekly menu is still available.">Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible.</p>
+  <button type="button" onclick="location.reload()" data-en="Try again">Réessayer</button>
+  <a href="/" data-en="Open the menu">Ouvrir le menu</a>
 </main>
+<script>
+  // Page autonome (sans Lingui) : même choix de langue que l'app, le cookie
+  // repas-lang sinon la langue du navigateur.
+  (function () {
+    var m = document.cookie.match(/(?:^|;\s*)repas-lang=(\w+)/)
+    var lang = m ? m[1] : (navigator.language || 'fr').slice(0, 2)
+    if (lang !== 'en') return
+    document.documentElement.lang = 'en'
+    document.title = 'Repas Bébé · offline'
+    document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en') })
+  })()
+</script>
 </body>
 </html>

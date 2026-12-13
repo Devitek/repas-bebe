@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro'
 import type { Rating } from '../../db/schema'
 import { RATING, RATING_ORDER } from '../../lib/ratings'
 
@@ -12,24 +13,26 @@ export function RatingPill({
   productName: string
   onClick: () => void
 }) {
+  const { t, i18n } = useLingui()
   const r = rating ? RATING[rating] : null
+  const label = r ? i18n._(r.label) : null
   return (
     <button
       type="button"
       className={`rpill${r ? '' : ' rpill--empty'}`}
       style={r ? { background: r.bg, color: r.ink } : undefined}
       onClick={onClick}
-      aria-label={r ? `Note de ${productName} : ${r.label}. Changer la note` : `Noter ${productName}`}
+      aria-label={label ? t`Note de ${productName} : ${label}. Changer la note` : t`Noter ${productName}`}
     >
       {r ? (
         <>
           <span className="rpill__sym" aria-hidden="true">
             {r.symbol}
           </span>
-          {r.label}
+          {label}
         </>
       ) : (
-        'Noter'
+        <Trans>Noter</Trans>
       )}
     </button>
   )
@@ -37,15 +40,20 @@ export function RatingPill({
 
 // Petite pastille de note (Stock, Remplacer) ; « retiré des menus » si besoin.
 export function RatingTag({ rating, inMenus = true }: { rating: Rating | null | undefined; inMenus?: boolean }) {
+  const { i18n } = useLingui()
   const r = rating ? RATING[rating] : null
   return (
     <>
       {r && (
         <span className="rtag" style={{ background: r.bg, color: r.ink }}>
-          <span aria-hidden="true">{r.symbol}</span> {r.label}
+          <span aria-hidden="true">{r.symbol}</span> {i18n._(r.label)}
         </span>
       )}
-      {!inMenus && <span className="rtag rtag--off">retiré des menus</span>}
+      {!inMenus && (
+        <span className="rtag rtag--off">
+          <Trans>retiré des menus</Trans>
+        </span>
+      )}
     </>
   )
 }
@@ -65,6 +73,7 @@ export function RatingChoices({
   disabled?: boolean
   label: string
 }) {
+  const { i18n } = useLingui()
   return (
     <div className={`rchoices${muted ? ' rchoices--muted' : ''}`} role="radiogroup" aria-label={label}>
       {RATING_ORDER.map((k) => {
@@ -85,7 +94,7 @@ export function RatingChoices({
             <span className="rchoice__sym" aria-hidden="true">
               {r.symbol}
             </span>
-            {r.label}
+            {i18n._(r.label)}
           </button>
         )
       })}

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
+import { Trans } from '@lingui/react/macro'
 
 // Libellé de champ avec la marque « ● modifié » (brouillon de la fiche).
 export function FieldLabel({
@@ -22,7 +23,8 @@ export function FieldLabel({
       </label>
       {modified ? (
         <span className="field__modified">
-          ● modifié{modifiedNote ? <> · {modifiedNote}</> : null}
+          <Trans>● modifié</Trans>
+          {modifiedNote ? <> · {modifiedNote}</> : null}
         </span>
       ) : (
         aside

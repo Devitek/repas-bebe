@@ -1,3 +1,4 @@
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { BottomSheet, Button, Thumb } from './ui'
 import { formatBarcode } from '../lib/ean'
 
@@ -23,21 +24,23 @@ export function MergeSheet({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const { t } = useLingui()
   const open = !!keep && !!drop
   const codes = (keep?.codes.length ?? 0) + (drop?.codes.length ?? 0)
   const pots = (keep?.stock ?? 0) + (drop?.stock ?? 0)
+  const keepName = keep?.name ?? ''
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="Fusionner ces deux produits ?"
+      title={t`Fusionner ces deux produits ?`}
       footer={
         <>
           <Button variant="secondary" className="sheet__cancel" onClick={onClose} disabled={loading}>
-            Annuler
+            <Trans>Annuler</Trans>
           </Button>
-          <Button variant="confirm" onClick={onConfirm} loading={loading} loadingLabel="Fusion…">
-            Fusionner
+          <Button variant="confirm" onClick={onConfirm} loading={loading} loadingLabel={t`Fusion…`}>
+            <Trans>Fusionner</Trans>
           </Button>
         </>
       }
@@ -45,24 +48,36 @@ export function MergeSheet({
       {keep && drop && (
         <>
           <div className="merge-list">
-            {[keep, drop].map((p) => (
-              <div className="merge-item" key={p.id}>
-                <Thumb src={p.imageUrl} alt={p.name} size={44} />
-                <div className="merge-item__text">
-                  <span className="merge-item__name">{p.name}</span>
-                  <span className="merge-item__codes">
-                    {p.codes.length > 0
-                      ? p.codes.map((c) => `${formatBarcode(c.code)} · ×${c.unitsPerPack}`).join(' / ')
-                      : 'aucun code-barres'}{' '}
-                    · {p.stock} en stock
-                  </span>
+            {[keep, drop].map((p) => {
+              const codeList = p.codes.map((c) => `${formatBarcode(c.code)} · ×${c.unitsPerPack}`).join(' / ')
+              const stock = p.stock
+              return (
+                <div className="merge-item" key={p.id}>
+                  <Thumb src={p.imageUrl} alt={p.name} size={44} />
+                  <div className="merge-item__text">
+                    <span className="merge-item__name">{p.name}</span>
+                    <span className="merge-item__codes">
+                      {p.codes.length > 0 ? (
+                        <Trans>
+                          {codeList} · {stock} en stock
+                        </Trans>
+                      ) : (
+                        <Trans>aucun code-barres · {stock} en stock</Trans>
+                      )}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <div className="merge-result">
-            Résultat : <b>un seul produit</b>, {codes} code{codes > 1 ? 's' : ''}-barres, <b>{pots} pot{pots > 1 ? 's' : ''}</b>{' '}
-            en stock. Le nom gardé : « {keep.name} » (modifiable ensuite).
+            <Trans>
+              Résultat : <b>un seul produit</b>, <Plural value={codes} one="# code-barres" other="# codes-barres" />,{' '}
+              <b>
+                <Plural value={pots} one="# pot" other="# pots" />
+              </b>{' '}
+              en stock. Le nom gardé : « {keepName} » (modifiable ensuite).
+            </Trans>
           </div>
         </>
       )}
