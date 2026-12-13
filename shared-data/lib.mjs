@@ -333,7 +333,10 @@ export function lotReport(report) {
     lines.push('')
   }
   if (report.conflicts.length) {
-    lines.push(`**Conflits** (${report.conflicts.length}) : la base garde sa valeur, à trancher avant de fusionner.`, '')
+    lines.push(
+      `**Conflits** (${report.conflicts.length}) : le lot ne peut pas être intégré tant qu'ils ne sont pas tranchés (corriger la base ou le lot).`,
+      '',
+    )
     lines.push('| Produit | Champ | Base | Proposé |', '| --- | --- | --- | --- |')
     for (const c of report.conflicts) {
       for (const f of c.conflicts) lines.push(`| ${c.label} | ${f.field} | ${JSON.stringify(f.current)} | ${JSON.stringify(f.proposed)} |`)

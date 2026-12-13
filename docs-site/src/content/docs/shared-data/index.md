@@ -53,17 +53,17 @@ You can also fix the product on Open Food Facts itself: it helps every app that 
 
 ## How a correction gets in
 
-1. A GitHub Action comments on the issue with a **preview**: what would be added, confirmed or
-   completed, and any conflict. Nothing changes yet; editing the issue refreshes the preview.
-2. A maintainer checks the issue and the preview, then adds the `correction-acceptée` label.
-3. A GitHub Action validates it, records what Open Food Facts said at that time, and opens a pull
-   request that adds it to
-   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
-   If the proposal is invalid, the action explains why in the issue. For a batch, each correction
-   already in the database with the same value counts as a **confirmation**; a different value is
-   listed as a conflict in the pull request, and the database keeps its value until a maintainer
-   decides.
-4. A maintainer reviews and merges the pull request; the documentation site publishes the new file.
+1. A maintainer reads the issue and adds the `analyse-correction` label: a GitHub Action checks the
+   proposal and answers in the issue with an **analysis** (what would be added, confirmed or completed,
+   and any conflict). Nothing changes yet; adding the label again refreshes the analysis.
+2. If it looks right, the maintainer adds the `correction-acceptée` label. Only maintainers of the
+   repository can use these two labels.
+3. The action records what Open Food Facts said at that time, adds the correction to
+   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json)
+   through a pull request that it validates and merges, republishes the site, thanks the contributor
+   and closes the issue. For a batch, each correction already in the database with the same value
+   counts as a **confirmation**; a batch with a different value (a conflict) is not applied: the
+   conflicts are listed in the issue, to settle first.
 
 Every change is a reviewed commit: the history of the database is the history of that file.
 

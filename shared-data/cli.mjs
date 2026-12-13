@@ -2,7 +2,8 @@
 // Outils de la base partagée.
 //   node shared-data/cli.mjs validate
 //   node shared-data/cli.mjs format
-//   node shared-data/cli.mjs apply-issue <corps de l'issue> [rapport.md]   (affiche le titre de la PR)
+//   node shared-data/cli.mjs apply-issue <corps de l'issue> [rapport.md]   (affiche le titre de la PR ;
+//     code 3 : lot en conflit avec la base, rien n'est écrit)
 //   node shared-data/cli.mjs preview <corps de l'issue> <aperçu.md>   (rien n'est modifié)
 //   node shared-data/cli.mjs publish <dossier>   (corrections.json v1 et corrections-v2.json)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -68,6 +69,12 @@ if (cmd === 'validate') {
     const result = applyLot(data, entries, await readOff(entries.flatMap((e) => e.codes.map((c) => c.code))))
     next = result.data
     report = lotReport(result.report)
+    // Conflits : rien n'est intégré, un mainteneur tranche (code de sortie 3)
+    if (result.report.conflicts.length) {
+      if (out) writeFileSync(out, report)
+      console.log(title)
+      process.exit(3)
+    }
   } else {
     // Formulaire « Correction de produit » : la proposition prime (relue par un mainteneur)
     const entry = parseIssue(body)
@@ -106,7 +113,7 @@ if (cmd === 'validate') {
     }
     lines.push(
       '',
-      "Pour l'intégrer, un mainteneur ajoute le label `correction-acceptée` : une pull request est alors ouverte. / To apply it, a maintainer adds the `correction-acceptée` label: a pull request is opened.",
+      "Pour l'intégrer, un mainteneur ajoute le label `correction-acceptée` : elle rejoint alors la base et l'issue est fermée. / To apply it, a maintainer adds the `correction-acceptée` label: it then joins the database and the issue is closed.",
     )
   } catch (e) {
     lines.push(
