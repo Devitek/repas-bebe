@@ -1,0 +1,570 @@
+import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { listProducts, lookupBarcode } from '../server/products'
+import { applyInventory, previewInventory } from '../server/inventory'
+import { BackLink } from '../components/Nav'
+import { BarcodeField, BottomSheet, Banner, Button, LoadingLine, Stepper, Thumb, useToast } from '../components/ui'
+import { ConfirmSheet } from '../components/ConfirmSheet'
+import { CameraView } from '../components/scan/CameraView'
+import { useCamera } from '../components/scan/useCamera'
+import { NewCodeForm } from '../components/scan/NewCodeForm'
+import type { UnknownResult } from '../components/scan/types'
+import { packLabel } from '../components/scan/types'
+import { potTotal, useInventorySession } from '../lib/inventorySession'
+import type { InventoryLine } from '../lib/inventorySession'
+import { digitsOnly, eanStatus, formatBarcode } from '../lib/ean'
+import { dayName, isoLocal, joinFr } from '../lib/dates'
+import { isNetworkError } from '../lib/errors'
+import { normalize } from '../lib/suggest'
+
+export const Route = createFileRoute('/stock_/inventaire')({
+  loader: async () => ({ products: await listProducts() }),
+  component: InventoryPage,
+})
+
+const VIEW_ID = 'inventory-view'
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`
+
+type Scan =
+  | { kind: 'loading'; code: string }
+  | { kind: 'known'; productId: number; added: number }
+  | { kind: 'new'; data: UnknownResult }
+  | null
+
+function InventoryPage() {
+  const { products } = Route.useLoaderData()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const inv = useInventorySession()
+  const [phase, setPhase] = useState<'count' | 'recap'>('count')
+  const [scan, setScan] = useState<Scan>(null)
+  const [manual, setManual] = useState('')
+  const [pickOpen, setPickOpen] = useState(false)
+  const [confirmAbandon, setConfirmAbandon] = useState(false)
+
+  // Ouvrir la page démarre une session (ou reprend celle en cours)
+  useEffect(() => {
+    if (inv.ready && !inv.session) inv.start()
+  }, [inv.ready])
+
+  const lines = inv.session?.lines ?? []
+  const total = potTotal(inv.session)
+
+  const lookup = async (code: string) => {
+    setScan({ kind: 'loading', code })
+    try {
+      const res = await lookupBarcode({ data: { code } })
+      if (res.status === 'known') {
+        const p = res.product
+        inv.add({ productId: p.id, name: p.name, brand: p.brand, imageUrl: p.imageUrl }, res.added)
+        setScan({ kind: 'known', productId: p.id, added: res.added })
+      } else {
+        setScan({ kind: 'new', data: res })
+      }
+    } catch (e) {
+      setScan(null)
+      camera.resume()
+      toast({
+        kind: 'erreur',
+        message: isNetworkError(e) ? 'Pas de connexion' : "Ce code n'a pas pu être lu",
+        action: { label: 'Réessayer', onClick: () => void lookup(code) },
+      })
+    }
+  }
+
+  const camera = useCamera(VIEW_ID, (code) => void lookup(code))
+  const cam = camera.state
+  const camOn = cam === 'live' || cam === 'paused' || cam === 'starting'
+
+  const next = () => {
+    setScan(null)
+    if (cam === 'paused') camera.resume()
+    else document.querySelector<HTMLInputElement>('.inv .manual input')?.focus()
+  }
+
+  const submitManual = () => {
+    const code = digitsOnly(manual)
+    if (code.length < 8 || eanStatus(code) === 'invalid') return
+    setManual('')
+    void lookup(code)
+  }
+
+  const finish = async () => {
+    await camera.stop()
+    setScan(null)
+    setPhase('recap')
+    window.scrollTo(0, 0)
+  }
+
+  if (phase === 'recap') {
+    return (
+      <Recap
+        lines={lines}
+        onBack={() => setPhase('count')}
+        onDone={async (corrected) => {
+          inv.clear()
+          toast({
+            kind: 'succes',
+            message: corrected ? `✓ Inventaire terminé · ${plural(corrected, 'stock corrigé', 'stocks corrigés')}` : '✓ Inventaire terminé · stock juste',
+          })
+          await navigate({ to: '/stock' })
+        }}
+      />
+    )
+  }
+
+  const known = scan?.kind === 'known' ? lines.find((l) => l.productId === scan.productId) : undefined
+
+  return (
+    <div className="inv">
+      <div className="product__top">
+        <BackLink label="Stock" onClick={() => void navigate({ to: '/stock' })} />
+        <button type="button" className="inv__abandon" onClick={() => setConfirmAbandon(true)}>
+          Abandonner
+        </button>
+      </div>
+
+      <header className="inv__head">
+        <h1 className="page__title">Inventaire</h1>
+        <p className="inv__sub">
+          Scanne chaque pot du placard, y compris ceux prévus au menu.{' '}
+          <b>
+            {plural(total, 'pot compté', 'pots comptés')} · {plural(lines.length, 'produit')}
+          </b>
+        </p>
+      </header>
+
+      <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!scan} pausedLabel="pot compté · image figée" />
+
+      <div className="scan__results">
+        {scan?.kind === 'loading' && (
+          <div className="result-card">
+            <div className="newcode__titles">
+              <span className="newcode__eyebrow">Code-barres lu</span>
+              <span className="newcode__code">{formatBarcode(scan.code)}</span>
+            </div>
+            <LoadingLine>Recherche du pot…</LoadingLine>
+          </div>
+        )}
+        {scan?.kind === 'known' && known && (
+          <div className="result-card">
+            <div className="result-card__head">
+              <span className="result-card__plus" aria-hidden="true">
+                +{scan.added}
+              </span>
+              <div className="result-card__titles">
+                <span className="result-card__lead">Compté</span>
+                <span className="result-card__name">{known.name}</span>
+                <span className="result-card__meta">
+                  {[known.brand, packLabel(scan.added)].filter(Boolean).join(' · ')}
+                </span>
+              </div>
+            </div>
+            <div className="inv__count">
+              <span className="result-card__label">Pots de ce produit comptés</span>
+              <Stepper
+                value={known.count}
+                onChange={(v) => inv.setCount(known.productId, v)}
+                min={0}
+                max={999}
+                label={`Pots comptés de ${known.name}`}
+              />
+            </div>
+            <p className="result-card__help">Plusieurs pots identiques ? Ajuste le nombre au lieu de tous les scanner.</p>
+          </div>
+        )}
+        {scan?.kind === 'new' && (
+          <NewCodeForm
+            key={scan.data.barcode}
+            result={scan.data}
+            products={products}
+            onSkip={next}
+            onSaved={(saved) => {
+              inv.add({ productId: saved.productId, name: saved.name, brand: saved.brand, imageUrl: null }, saved.added)
+              setScan({ kind: 'known', productId: saved.productId, added: saved.added })
+              toast({ kind: 'succes', message: '✓ Code enregistré et pot compté' })
+            }}
+          />
+        )}
+      </div>
+
+      {scan?.kind !== 'new' && (
+        <form
+          className="manual"
+          onSubmit={(e) => {
+            e.preventDefault()
+            submitManual()
+          }}
+        >
+          <span className="scan-label">…ou taper le code-barres</span>
+          <div className="manual__row">
+            <BarcodeField value={manual} onChange={setManual} label="Code-barres" hideLabel highlight={cam === 'denied'} />
+            <Button
+              type="submit"
+              variant="dark"
+              className="manual__ok"
+              disabled={digitsOnly(manual).length < 8 || eanStatus(manual) === 'invalid'}
+            >
+              OK
+            </Button>
+          </div>
+          <Button variant="link" size="sm" className="inv__nocode" onClick={() => setPickOpen(true)}>
+            Compter un pot sans code-barres
+          </Button>
+        </form>
+      )}
+
+      {lines.length > 0 && scan?.kind !== 'new' && (
+        <section className="inv__list" aria-label="Pots comptés">
+          <h2 className="ssection__title">Déjà comptés</h2>
+          <div className="ssection__list">
+            {lines.map((l) => (
+              <div className="srow" key={l.productId}>
+                <Thumb src={l.imageUrl} alt={l.name} size={44} />
+                <span className="srow__link">
+                  <span className="srow__name">{l.name}</span>
+                  {l.brand && <span className="srow__brand">{l.brand}</span>}
+                </span>
+                <div className="srow__stepper">
+                  <Stepper value={l.count} onChange={(v) => inv.setCount(l.productId, v)} min={0} label={`Pots comptés de ${l.name}`} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {scan?.kind !== 'new' && scan?.kind !== 'loading' && (
+        <div className="inv-actions">
+          {cam === 'paused' ? (
+            <>
+              <Button variant="secondary" size="xl" className="inv-actions__finish" onClick={() => void finish()}>
+                Terminer
+              </Button>
+              <Button size="xl" className="inv-actions__next" onClick={next}>
+                Scanner le pot suivant
+              </Button>
+            </>
+          ) : (
+            <Button size="xl" block onClick={() => void finish()} disabled={!inv.ready}>
+              {camOn ? 'Terminer · voir le récapitulatif' : `Voir le récapitulatif · ${plural(total, 'pot')}`}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <ProductPicker
+        open={pickOpen}
+        products={products}
+        onClose={() => setPickOpen(false)}
+        onPick={(p) => {
+          inv.add({ productId: p.id, name: p.name, brand: p.brand, imageUrl: p.imageUrl }, 1)
+          setPickOpen(false)
+          setScan({ kind: 'known', productId: p.id, added: 1 })
+        }}
+      />
+
+      <ConfirmSheet
+        open={confirmAbandon}
+        title="Abandonner l'inventaire ?"
+        confirmLabel="Abandonner"
+        confirmVariant="danger-solid"
+        onClose={() => setConfirmAbandon(false)}
+        onConfirm={async () => {
+          await camera.stop()
+          inv.clear()
+          setConfirmAbandon(false)
+          await navigate({ to: '/stock' })
+        }}
+      >
+        <p className="sheet__text">
+          Les {plural(total, 'pot compté', 'pots comptés')} seront oubliés. Le stock ne change pas.
+        </p>
+      </ConfirmSheet>
+    </div>
+  )
+}
+
+// Ajout manuel d'un pot sans code-barres : recherche parmi les produits.
+function ProductPicker({
+  open,
+  products,
+  onClose,
+  onPick,
+}: {
+  open: boolean
+  products: Awaited<ReturnType<typeof listProducts>>
+  onClose: () => void
+  onPick: (p: Awaited<ReturnType<typeof listProducts>>[number]) => void
+}) {
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const n = normalize(q.trim())
+    return products.filter((p) => !n || normalize(`${p.name} ${p.brand ?? ''}`).includes(n))
+  }, [q, products])
+  return (
+    <BottomSheet open={open} onClose={onClose} title="Compter un pot sans code-barres">
+      <label className="search">
+        <span className="search__icon" aria-hidden="true" />
+        <span className="sr-only">Chercher un pot</span>
+        <input type="search" placeholder="Chercher un pot, une marque…" value={q} onChange={(e) => setQ(e.target.value)} />
+      </label>
+      <div className="pick">
+        {list.map((p) => (
+          <button type="button" key={p.id} className="pick__row" onClick={() => onPick(p)}>
+            <Thumb src={p.imageUrl} alt={p.name} size={44} />
+            <span className="pick__text">
+              <span className="pick__name">{p.name}</span>
+              <span className="pick__meta">{[p.brand, p.codes.length ? null : 'sans code-barres'].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span className="pick__check" aria-hidden="true">
+              +
+            </span>
+          </button>
+        ))}
+        {list.length === 0 && <p className="stock__none">Aucun pot ne correspond.</p>}
+      </div>
+    </BottomSheet>
+  )
+}
+
+// ---------- Récapitulatif ----------
+
+function Recap({
+  lines,
+  onBack,
+  onDone,
+}: {
+  lines: InventoryLine[]
+  onBack: () => void
+  onDone: (corrected: number) => void
+}) {
+  const router = useRouter()
+  const toast = useToast()
+  const now = new Date()
+  const minutes = now.getHours() * 60 + now.getMinutes()
+  const today = isoLocal(now)
+  // Repas d'aujourd'hui considérés servis après 13 h / 19 h 30 (modifiable)
+  const [served, setServed] = useState({ midi: minutes >= 13 * 60, soir: minutes >= 19 * 60 + 30 })
+  const [keepIds, setKeepIds] = useState<number[]>([])
+  const [data, setData] = useState<Awaited<ReturnType<typeof previewInventory>> | null>(null)
+  const [error, setError] = useState(false)
+  const [confirm, setConfirm] = useState(false)
+  const [applying, setApplying] = useState(false)
+
+  const input = useMemo(
+    () => ({
+      counts: lines.map((l) => ({ productId: l.productId, count: l.count })),
+      keepIds,
+      today,
+      served,
+    }),
+    [lines, keepIds, today, served],
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    setError(false)
+    previewInventory({ data: input })
+      .then((d) => !cancelled && setData(d))
+      .catch(() => !cancelled && setError(true))
+    return () => {
+      cancelled = true
+    }
+  }, [input])
+
+  const diffs = data?.rows.filter((r) => r.counted !== null && r.delta !== 0) ?? []
+  const notFound = data?.rows.filter((r) => r.counted === null) ?? []
+  const right = data?.rows.filter((r) => r.counted !== null && r.delta === 0) ?? []
+  const corrections = data?.rows.filter((r) => r.delta !== 0).length ?? 0
+
+  const apply = async () => {
+    setApplying(true)
+    try {
+      const res = await applyInventory({ data: input })
+      await router.invalidate()
+      setConfirm(false)
+      onDone(res.corrected)
+    } catch (e) {
+      toast({
+        kind: 'erreur',
+        message: isNetworkError(e) ? 'Pas de connexion' : "L'inventaire n'a pas pu être appliqué",
+        action: { label: 'Réessayer', onClick: () => void apply() },
+      })
+    } finally {
+      setApplying(false)
+    }
+  }
+
+  return (
+    <div className="inv inv--recap">
+      <div className="product__top">
+        <BackLink label="Reprendre le comptage" onClick={onBack} />
+      </div>
+      <header className="inv__head">
+        <h1 className="page__title">Récapitulatif</h1>
+        <p className="inv__sub">
+          {plural(potTotal({ startedAt: '', lines }), 'pot compté', 'pots comptés')}. Vérifie avant d'appliquer : rien
+          n'est modifié tant que tu n'as pas validé.
+        </p>
+      </header>
+
+      {error && (
+        <Banner kind="erreur" lead="Pas de connexion.">
+          Le récapitulatif n'a pas pu être calculé, réessaie dans un instant.
+        </Banner>
+      )}
+      {!data && !error && <LoadingLine>Calcul des écarts…</LoadingLine>}
+
+      {data && (
+        <>
+          {data.todaySlots.length > 0 && (
+            <section className="pcard">
+              <h2 className="pcard__title">Repas d'aujourd'hui déjà servis ?</h2>
+              <p className="pcard__help">
+                Un repas déjà servi n'est plus dans le placard ; un repas à venir y est encore et sera déduit du compte.
+              </p>
+              <div className="inv__served">
+                {data.todaySlots.map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    role="switch"
+                    aria-checked={served[slot]}
+                    className={`inv__chip${served[slot] ? ' is-on' : ''}`}
+                    onClick={() => setServed({ ...served, [slot]: !served[slot] })}
+                  >
+                    {served[slot] ? '✓ ' : ''}
+                    {slot === 'midi' ? 'Midi servi' : 'Soir servi'}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {data.shortages.length > 0 && (
+            <Banner
+              kind="alerte"
+              lead={`${plural(data.shortages.length, 'repas prévu', 'repas prévus')} sans pot :`}
+              action={
+                <Link to="/" className="banner__link">
+                  Ouvrir le menu pour les remplacer
+                </Link>
+              }
+            >
+              {joinFr(data.shortages.map((s) => `${dayName(s.day)} ${s.slot} (${s.name})`))}.{' '}
+              {data.shortages.length > 1 ? 'Ces pots ne sont plus dans le placard.' : "Ce pot n'est plus dans le placard."}
+            </Banner>
+          )}
+
+          <section className="ssection">
+            <div className="ssection__head">
+              <h2 className="ssection__title">Écarts</h2>
+              <span className="ssection__sub">{plural(diffs.length, 'produit')}</span>
+            </div>
+            {diffs.length === 0 ? (
+              <p className="pcard__muted inv__none">Aucun écart sur les pots comptés.</p>
+            ) : (
+              <div className="ssection__list">
+                {diffs.map((r) => (
+                  <RecapRow key={r.productId} row={r} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {notFound.length > 0 && (
+            <section className="ssection">
+              <div className="ssection__head">
+                <h2 className="ssection__title">Pas trouvés</h2>
+                <span className="ssection__sub">en stock dans l'app mais pas scannés</span>
+              </div>
+              <div className="ssection__list">
+                {notFound.map((r) => {
+                  const keep = keepIds.includes(r.productId)
+                  return (
+                    <label className={`srow inv__nf${keep ? ' is-kept' : ''}`} key={r.productId}>
+                      <input
+                        type="checkbox"
+                        className="inv__check"
+                        checked={!keep}
+                        onChange={() =>
+                          setKeepIds(keep ? keepIds.filter((id) => id !== r.productId) : [...keepIds, r.productId])
+                        }
+                      />
+                      <Thumb src={r.imageUrl} alt={r.name} size={44} />
+                      <span className="srow__link">
+                        <span className="srow__name">{r.name}</span>
+                        <span className="srow__brand">
+                          {keep ? `gardé à ${r.stock}` : `${r.stock} → 0`}
+                          {r.planned > 0 ? ` · ${plural(r.planned, 'pot prévu', 'pots prévus')} au menu` : ''}
+                        </span>
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+              <p className="pcard__help inv__help">Coché : plus aucun pot en stock. Décoche ceux que tu as oublié de scanner.</p>
+            </section>
+          )}
+
+          {right.length > 0 && (
+            <p className="inv__right">✓ {plural(right.length, 'produit juste', 'produits justes')}</p>
+          )}
+
+          <div className="inv-actions">
+            <Button variant="secondary" size="xl" className="inv-actions__finish" onClick={onBack}>
+              Reprendre
+            </Button>
+            {corrections > 0 ? (
+              <Button size="xl" className="inv-actions__next" onClick={() => setConfirm(true)}>
+                Appliquer {plural(corrections, 'correction')}
+              </Button>
+            ) : (
+              <Button size="xl" className="inv-actions__next" onClick={() => onDone(0)}>
+                Stock juste · terminer
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+
+      <ConfirmSheet
+        open={confirm}
+        title="Appliquer l'inventaire ?"
+        confirmLabel={`Corriger ${plural(corrections, 'stock')}`}
+        loading={applying}
+        onClose={() => setConfirm(false)}
+        onConfirm={() => void apply()}
+      >
+        <p className="sheet__text">
+          Le stock de {plural(corrections, 'produit')} sera remplacé par ce que tu as compté
+          {data && data.rows.some((r) => r.planned > 0) ? ', moins les pots des repas validés à venir' : ''}.
+        </p>
+      </ConfirmSheet>
+    </div>
+  )
+}
+
+function RecapRow({ row: r }: { row: Awaited<ReturnType<typeof previewInventory>>['rows'][number] }) {
+  return (
+    <div className="srow">
+      <Thumb src={r.imageUrl} alt={r.name} size={44} />
+      <span className="srow__link">
+        <span className="srow__name">{r.name}</span>
+        <span className="srow__brand">
+          compté {r.counted}
+          {r.planned > 0 ? ` · dont ${r.planned} prévu${r.planned > 1 ? 's' : ''} au menu` : ''}
+        </span>
+      </span>
+      <span className="inv__delta">
+        <span className="inv__stock">
+          {r.stock} → <b>{r.newStock}</b>
+        </span>
+        <span className={`inv__diff ${r.delta > 0 ? 'is-plus' : 'is-minus'}`}>
+          {r.delta > 0 ? `+${r.delta}` : `−${-r.delta}`}
+        </span>
+      </span>
+    </div>
+  )
+}

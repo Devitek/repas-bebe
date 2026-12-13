@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { scanBarcode, listProducts } from '../server/products'
 import { BarcodeField, Button, LoadingLine, useToast } from '../components/ui'
 import { useCamera } from '../components/scan/useCamera'
+import { CameraView } from '../components/scan/CameraView'
 import { KnownCard, SavedCard } from '../components/scan/ResultCards'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
 import type { KnownResult, SavedResult, UnknownResult } from '../components/scan/types'
@@ -74,48 +75,7 @@ function ScanPage() {
         </header>
       )}
 
-      {cam === 'denied' ? (
-        <div className="cam-denied" role="alert">
-          <h2 className="cam-denied__title">La caméra n'est pas accessible</h2>
-          <p className="cam-denied__text">
-            Le navigateur l'a refusée, ou la page n'est pas ouverte en <b>https://</b>. Tu peux autoriser la caméra
-            dans les réglages du navigateur, ou taper le code-barres juste en dessous.
-          </p>
-          <div>
-            <Button variant="secondary" size="sm" onClick={() => void camera.start()}>
-              Réessayer
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className={`cam cam--${cam}${cam === 'idle' && result ? ' is-compact' : ''}`}>
-          <div id={VIEW_ID} className="cam__video" />
-          {cam === 'idle' && (
-            <div className="cam__idle">
-              <span className="cam__frame cam__frame--idle" aria-hidden="true" />
-              <Button size="xl" onClick={() => void camera.start()} icon={<span className="cam__btn-icon" />}>
-                Démarrer la caméra
-              </Button>
-            </div>
-          )}
-          {(cam === 'live' || cam === 'starting') && (
-            <>
-              <span className="cam__frame cam__frame--live" aria-hidden="true">
-                <span className="cam__laser" />
-              </span>
-              <span className="cam__hint" role="status">
-                {cam === 'starting' ? 'Démarrage de la caméra…' : 'Place le code-barres dans le cadre'}
-              </span>
-            </>
-          )}
-          {cam === 'paused' && (
-            <>
-              <span className="cam__frame cam__frame--paused" aria-hidden="true" />
-              <span className="cam__tag">en pause · image figée</span>
-            </>
-          )}
-        </div>
-      )}
+      <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!result} />
 
       <div className="scan__results">
         {result?.kind === 'loading' && (

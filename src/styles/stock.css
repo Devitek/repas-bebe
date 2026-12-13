@@ -3,7 +3,7 @@
 .stock { gap: var(--e-3); padding-bottom: var(--e-6); }
 .stock__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-3); }
 .stock__head .page__title { font: var(--t-ecran); }
-.stock__count { font-size: var(--fs-13); font-weight: 600; color: var(--texte-2); }
+.stock__count { font-size: var(--fs-13); font-weight: 600; color: var(--texte-2); margin-right: auto; }
 
 /* Recherche */
 .search {
@@ -108,7 +108,10 @@
 @media (min-width: 900px) {
   .stock__head { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 14px; }
   .stock__head .page__title { font-size: var(--fs-26); }
-  .stock__count { font-size: var(--fs-14); }
+  .stock__count { font-size: var(--fs-14); margin-right: 0; }
+  .stock__inv { order: 3; }
+  .stock__head .search { order: 2; }
+  .stock__head .pills { order: 4; }
   .search { flex: none; width: 320px; height: 48px; margin-left: auto; }
   .pills { flex: none; }
   .pill--all, .pill--midi, .pill--soir { display: none; }
