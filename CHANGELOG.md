@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0](https://github.com/Devitek/repas-bebe/compare/v1.8.0...v1.9.0) (2026-12-13)
+
+
+### Features
+
+* âge recommandé des pots et âge de l'enfant ([#45](https://github.com/Devitek/repas-bebe/issues/45)) ([1ebf32d](https://github.com/Devitek/repas-bebe/commit/1ebf32d519be2fab989e761401f2b68e15b722b6)), closes [#34](https://github.com/Devitek/repas-bebe/issues/34)
+* **i18n:** interface multilingue avec Lingui (français, anglais) ([#42](https://github.com/Devitek/repas-bebe/issues/42)) ([f483aac](https://github.com/Devitek/repas-bebe/commit/f483aaca95b8f21851e5fa79635098a6fcd4e8a5)), closes [#32](https://github.com/Devitek/repas-bebe/issues/32)
+* **menu:** indiquer qu'un pot n'a pas été servi ([#47](https://github.com/Devitek/repas-bebe/issues/47)) ([89302c2](https://github.com/Devitek/repas-bebe/commit/89302c27e6b9619cc795125a5e4b68d1ae76eb34)), closes [#36](https://github.com/Devitek/repas-bebe/issues/36)
+* **menu:** plannings nommés (repas pris hors de la maison) ([#46](https://github.com/Devitek/repas-bebe/issues/46)) ([cf6c60b](https://github.com/Devitek/repas-bebe/commit/cf6c60bcbf792cfac04aa9a66d4316faa9137b75)), closes [#35](https://github.com/Devitek/repas-bebe/issues/35)
+* profils multi-enfants avec mire de sélection ([#44](https://github.com/Devitek/repas-bebe/issues/44)) ([99c6d23](https://github.com/Devitek/repas-bebe/commit/99c6d2394cb1251e4ca92cc16e31572bb33b80b6)), closes [#33](https://github.com/Devitek/repas-bebe/issues/33)
+* **scan:** base partagée des corrections Open Food Facts (opt-in) ([#23](https://github.com/Devitek/repas-bebe/issues/23)) ([d331cc1](https://github.com/Devitek/repas-bebe/commit/d331cc1ef15f1d7e6cdca6aafeb0da2fd1685453))
+
 ## [1.8.0](https://github.com/CaporalDead/repas-bebe/compare/v1.7.0...v1.8.0) (2026-12-13)
 
 
