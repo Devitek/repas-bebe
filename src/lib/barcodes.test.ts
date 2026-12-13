@@ -40,6 +40,17 @@ describe('détection automatique', () => {
     expect(unitSizeFrom('2 x 200 g')).toBe('200 g')
     expect(unitSizeFrom('pot')).toBeNull()
   })
+
+  it("lit les packs écrits « total (N x Q) » (#38)", () => {
+    expect(suggestUnits('400 g (2 x 200 g)')).toBe(2)
+    expect(unitSizeFrom('400 g (2 x 200 g)')).toBe('200 g')
+    expect(suggestUnits('380 g (2 x 190 g)')).toBe(2)
+    expect(unitSizeFrom('380 g (2 x 190 g)')).toBe('190 g')
+    expect(suggestUnits('3 x 200 g')).toBe(3)
+    expect(suggestUnits('230g')).toBe(1)
+    expect(unitSizeFrom('230g')).toBe('230 g')
+    expect(unitSizeFrom('200 g x 2')).toBe('200 g')
+  })
 })
 
 describe('rapprochements pot unitaire ⇄ pack', () => {

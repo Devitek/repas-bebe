@@ -27,11 +27,17 @@ export function normalize(s: string): string {
     .replace(/œ/g, 'oe')
 }
 
+// « N x Q unité » n'importe où dans la quantité OFF, y compris entre
+// parenthèses : « 400 g (2 x 200 g) », « 380 g (2 x 190 g) », « 2x200g ».
+const PACK = /(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)\b/
+
 // Devine le nombre de pots dans le pack depuis la quantité OFF
-// (ex. « 2 x 200 g », « 2x200g », « 200 g x 2 »).
+// (ex. « 2 x 200 g », « 2x200g », « 200 g x 2 », « 400 g (2 x 200 g) »).
 export function suggestUnits(quantity: string | null | undefined): number {
   if (!quantity) return 1
   const q = quantity.toLowerCase()
+  const pack = q.match(PACK)
+  if (pack) return clampUnits(Number(pack[1]))
   const leading = q.match(/^\s*(\d{1,2})\s*[x×*]/)
   if (leading) return clampUnits(Number(leading[1]))
   const trailing = q.match(/[x×*]\s*(\d{1,2})\s*$/)
@@ -43,7 +49,10 @@ export function suggestUnits(quantity: string | null | undefined): number {
 // « 200g » → « 200 g ». Inconnue si la quantité ne décrit pas un pot.
 export function unitSizeFrom(quantity: string | null | undefined): string | null {
   if (!quantity) return null
-  const m = quantity.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)\b/)
+  const q = quantity.toLowerCase()
+  // Pack : la contenance d'un pot est celle de « N x Q », pas le total
+  const pack = q.match(PACK)
+  const m = pack ? [pack[0], pack[2], pack[3]] : q.match(/(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)\b/)
   if (!m) return null
   const value = Number(m[1].replace(',', '.'))
   if (!Number.isFinite(value) || value <= 0) return null
