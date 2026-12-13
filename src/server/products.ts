@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
 import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes, menus, menuEntries, dismissedDuplicates } from '../db/schema'
+import { products, barcodes, menus, menuEntries, dismissedDuplicates, children } from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
 import type { Candidate, CodeRef } from '../lib/match'
@@ -10,6 +10,7 @@ import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
 import { serverI18n } from './i18n-server'
+import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './children-store'
 
 // Open Food Facts demande un User-Agent identifiant l'application
 // (https://openfoodfacts.github.io/openfoodfacts-server/api/).
@@ -288,14 +289,19 @@ export const registerBarcode = createServerFn({ method: 'POST' })
     return { product: { id: updated.id, name: updated.name, stock: updated.stock }, added: data.unitsPerPack }
   })
 
+// Produits avec la note de l'enfant courant (aucune s'il n'est pas choisi).
 export const listProducts = createServerFn().handler(async () => {
-  const [rows, codes] = await Promise.all([
+  const { current } = await resolveChild()
+  const [plain, codes] = await Promise.all([
     db.select().from(products).orderBy(asc(products.slot), asc(products.name)),
     db
       .select({ productId: barcodes.productId, code: barcodes.code, unitsPerPack: barcodes.unitsPerPack })
       .from(barcodes)
       .orderBy(asc(barcodes.unitsPerPack), asc(barcodes.code)),
   ])
+  const rows = current
+    ? await withChildPrefs(current.id, plain)
+    : plain.map((p) => ({ ...p, rating: null, inMenus: true }))
   return rows.map((p) => ({
     ...p,
     codes: codes.filter((c) => c.productId === p.id).map(({ code, unitsPerPack }) => ({ code, unitsPerPack })),
@@ -358,6 +364,14 @@ export const mergeProducts = createServerFn({ method: 'POST' })
       const [drop] = await tx.select().from(products).where(eq(products.id, data.dropId))
       if (!drop) throw new Error(t(i18n)`Produit à fusionner introuvable`)
       await tx.update(barcodes).set({ productId: data.keepId }).where(eq(barcodes.productId, data.dropId))
+      // Notes et choix des enfants : ceux du produit conservé priment, ceux du
+      // produit absorbé complètent (la suppression en cascade les perdrait).
+      await tx.execute(sql`
+        INSERT INTO child_products (child_id, product_id, rating, in_menus)
+        SELECT child_id, ${data.keepId}::int, rating, in_menus FROM child_products WHERE product_id = ${data.dropId}
+        ON CONFLICT (child_id, product_id) DO UPDATE SET
+          rating = COALESCE(child_products.rating, EXCLUDED.rating),
+          in_menus = child_products.in_menus AND EXCLUDED.in_menus`)
       await tx
         .update(menuEntries)
         .set({ productId: data.keepId })
@@ -401,8 +415,11 @@ export const deleteProduct = createServerFn({ method: 'POST' })
 export const getProductDetail = createServerFn()
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
-    const [product] = await db.select().from(products).where(eq(products.id, data.id))
-    if (!product) return null
+    const [plain] = await db.select().from(products).where(eq(products.id, data.id))
+    if (!plain) return null
+    // Note et « Proposer dans les menus » : ceux de l'enfant courant
+    const { current } = await resolveChild()
+    const [product] = current ? await withChildPrefs(current.id, [plain]) : [{ ...plain, rating: null, inMenus: true }]
 
     const codes = await db
       .select({ code: barcodes.code, unitsPerPack: barcodes.unitsPerPack })
@@ -432,21 +449,17 @@ export const getProductDetail = createServerFn()
       ]
     })
 
-    // Menu de la semaine en cours (le plus récent pour cette semaine)
+    // Menus de la semaine en cours, de tous les enfants (le stock est commun)
     const weekStart = mondayOf(new Date())
-    const menu = await db.query.menus.findFirst({
-      where: eq(menus.weekStart, weekStart),
-      orderBy: (m, { desc }) => [desc(m.createdAt)],
-    })
-    const menuSlots = menu
-      ? await db
-          .select({ day: menuEntries.day, slot: menuEntries.slot })
-          .from(menuEntries)
-          .where(and(eq(menuEntries.menuId, menu.id), eq(menuEntries.productId, data.id)))
-          .orderBy(asc(menuEntries.day), asc(menuEntries.slot))
-      : []
+    const menuSlots = await db
+      .select({ day: menuEntries.day, slot: menuEntries.slot, childId: menus.childId, childName: children.name })
+      .from(menuEntries)
+      .innerJoin(menus, eq(menuEntries.menuId, menus.id))
+      .innerJoin(children, eq(menus.childId, children.id))
+      .where(and(eq(menus.weekStart, weekStart), eq(menuEntries.productId, data.id)))
+      .orderBy(asc(children.createdAt), asc(menuEntries.day), asc(menuEntries.slot))
 
-    return { product, codes, duplicates, menuSlots }
+    return { product, codes, duplicates, menuSlots, childId: current?.id ?? null }
   })
 
 // Enregistre le brouillon de la fiche : nom, marque, créneau, catégorie,
@@ -468,6 +481,8 @@ export const saveProduct = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const name = data.name.trim()
     if (!name) throw new Error(t(serverI18n())`Le nom est obligatoire`)
+    const perChild = data.rating !== undefined || data.inMenus !== undefined
+    const child = perChild ? await requireChild() : null
     await db.transaction(async (tx) => {
       await tx
         .update(products)
@@ -478,10 +493,9 @@ export const saveProduct = createServerFn({ method: 'POST' })
           // Les pots du soir sont toujours végé
           category: data.slot === 'soir' ? 'vege' : data.category,
           stock: Math.max(0, Math.round(data.stock)),
-          ...(data.rating !== undefined ? { rating: data.rating } : {}),
-          ...(data.inMenus !== undefined ? { inMenus: data.inMenus } : {}),
         })
         .where(eq(products.id, data.productId))
+      if (child) await setChildPrefs(child.id, data.productId, { rating: data.rating, inMenus: data.inMenus }, tx)
       for (const c of data.codes) {
         await tx
           .update(barcodes)
@@ -572,15 +586,17 @@ export const moveBarcode = createServerFn({ method: 'POST' })
 
 const RATINGS: Rating[] = ['adore', 'bof', 'pas_aime']
 
-// Note immédiate (depuis le menu) : une note par produit, valable partout.
-// Renvoie la note précédente pour « Annuler ».
+// Note immédiate (depuis le menu) : la note de l'enfant courant pour ce pot,
+// valable partout. Renvoie la note précédente pour « Annuler ».
 export const rateProduct = createServerFn({ method: 'POST' })
   .validator((data: { productId: number; rating: Rating | null }) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     if (data.rating !== null && !RATINGS.includes(data.rating)) throw new Error(t(i18n)`Note inconnue`)
-    const [before] = await db.select({ rating: products.rating }).from(products).where(eq(products.id, data.productId))
-    if (!before) throw new Error(t(i18n)`Produit introuvable`)
-    await db.update(products).set({ rating: data.rating }).where(eq(products.id, data.productId))
+    const child = await requireChild()
+    const [plain] = await db.select().from(products).where(eq(products.id, data.productId))
+    if (!plain) throw new Error(t(i18n)`Produit introuvable`)
+    const [before] = await withChildPrefs(child.id, [plain])
+    await setChildPrefs(child.id, data.productId, { rating: data.rating })
     return { previous: before.rating, rating: data.rating }
   })

@@ -37,8 +37,12 @@ function validate(i18n: I18n, data: InventoryInput): InventoryInput {
 
 type UpcomingMeal = { productId: number; day: string; slot: 'midi' | 'soir' }
 
-// Repas des menus validés pas encore servis.
-async function upcomingMeals(today: string, served: InventoryInput['served']): Promise<UpcomingMeal[]> {
+// Repas des menus validés pas encore servis (de tous les enfants, ou d'un seul).
+export async function upcomingMeals(
+  today: string,
+  served: InventoryInput['served'],
+  childId?: number,
+): Promise<UpcomingMeal[]> {
   const notServedToday = [
     ...(served.midi ? [] : ['midi' as const]),
     ...(served.soir ? [] : ['soir' as const]),
@@ -51,6 +55,7 @@ async function upcomingMeals(today: string, served: InventoryInput['served']): P
       and(
         eq(menus.status, 'validated'),
         isNotNull(menuEntries.productId),
+        childId === undefined ? undefined : eq(menus.childId, childId),
         or(
           gt(menuEntries.day, today),
           notServedToday.length

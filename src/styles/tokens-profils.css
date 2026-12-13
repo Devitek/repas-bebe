@@ -1,0 +1,16 @@
+/* Compléments des briefs n° 2 et n° 3 (docs/design/brief-2/maquettes-html/tokens-profils.css).
+   Uniquement des tailles : aucune nouvelle couleur. Les zones sûres viennent de
+   env(safe-area-inset-*) (les --sb-h / --safe-b des maquettes simulaient le téléphone). */
+:root {
+  --tile: 120px; /* vignette de la mire (mobile) */
+  --r-tile: 28px; /* rayon de la vignette de la mire */
+  --r-avatar: 24%; /* rayon des avatars carrés (grille de choix) */
+  --avatar-entete: 32px; /* avatar dans l'en-tête */
+  --pg-day: 58px; /* colonne des jours de la grille de planning */
+}
+@media (min-width: 900px) {
+  :root {
+    --tile: 160px;
+    --r-tile: 36px;
+  }
+}

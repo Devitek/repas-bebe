@@ -13,9 +13,9 @@ import {
 } from './menu-logic'
 import { product } from '../test/fixtures'
 import { createI18n } from '../lib/i18n'
-import type { Product } from '../db/schema'
+import type { ChildProduct } from '../db/schema'
 
-const varied = (): Product[] => [
+const varied = (): ChildProduct[] => [
   product({ id: 1, name: 'Poulet et carottes', category: 'poulet', stock: 5 }),
   product({ id: 2, name: 'Bœuf et panais', category: 'boeuf', stock: 5 }),
   product({ id: 3, name: 'Veau et courgettes', category: 'veau', stock: 5 }),
@@ -24,7 +24,7 @@ const varied = (): Product[] => [
   product({ id: 6, name: 'Ratatouille et quinoa', category: 'vege', stock: 5 }),
   product({ id: 7, name: 'Lentilles et potiron', category: 'vege', stock: 5 }),
 ]
-const evening = (): Product[] =>
+const evening = (): ChildProduct[] =>
   [1, 2, 3, 4].map((i) => product({ id: 100 + i, name: `Douceur du soir ${i}`, category: 'vege', slot: 'soir', stock: 3 }))
 
 describe('dates', () => {
@@ -106,7 +106,7 @@ describe('note du pot', () => {
 
 describe('rankAlternatives', () => {
   const i18n = createI18n('fr')
-  const plan = { midi: Array<Product | null>(7).fill(null), soir: Array<Product | null>(7).fill(null) }
+  const plan = { midi: Array<ChildProduct | null>(7).fill(null), soir: Array<ChildProduct | null>(7).fill(null) }
 
   it('classe « Adoré » devant et « Pas aimé » derrière', () => {
     const candidates = [
@@ -140,7 +140,7 @@ describe('rankAlternatives', () => {
 
   it('signale un pot déjà prévu dans la semaine', () => {
     const veau = product({ id: 2, name: 'Veau', category: 'veau' })
-    const used = { midi: [veau, ...Array<Product | null>(6).fill(null)], soir: Array<Product | null>(7).fill(null) }
+    const used = { midi: [veau, ...Array<ChildProduct | null>(6).fill(null)], soir: Array<ChildProduct | null>(7).fill(null) }
     const ranked = rankAlternatives({ slot: 'midi', dayIndex: 4, plan: used, candidates: [{ product: veau, available: 2 }], currentId: null })
     expect(ranked[0].notes.map((n) => i18n._(n))).toContain('déjà 1× cette semaine')
   })

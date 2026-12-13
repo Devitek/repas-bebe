@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Chat"><rect width="120" height="120" fill="#f8ead0"/>
+      <path d="M24 60 L28 20 L56 40 Z" fill="#7a4f06" stroke="#7a4f06" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M96 60 L92 20 L64 40 Z" fill="#7a4f06" stroke="#7a4f06" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="60" cy="68" r="38" fill="#7a4f06"/>
+      <circle cx="46" cy="63" r="7" fill="#ffffff"/><circle cx="46" cy="63.5" r="4" fill="#3a302c"/><circle cx="74" cy="63" r="7" fill="#ffffff"/><circle cx="74" cy="63.5" r="4" fill="#3a302c"/>
+      <ellipse cx="60" cy="82" rx="14" ry="10" fill="#fdf0d8"/>
+      <path d="M56 78 L64 78 L60 83 Z" fill="#3a302c" stroke="#3a302c" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M14 76 L34 79 M14 87 L34 84 M106 76 L86 79 M106 87 L86 84" stroke="#fdf0d8" stroke-width="3" stroke-linecap="round"/></svg>

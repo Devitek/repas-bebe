@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
-import type { Product, Category } from '../db/schema'
+import type { ChildProduct, Category } from '../db/schema'
 import { nameSimilarity } from '../lib/match'
 
 export type Group = 'vege' | 'viande' | 'poisson' | 'autre'
@@ -52,19 +52,19 @@ export const SIMILAR = 0.5
 
 // Effet de la note sur le tirage : « Adoré » légèrement favorisé, « Pas
 // aimé » passe derrière. Aucun pot n'est retiré automatiquement.
-export function ratingBonus(p: Product | null | undefined): number {
+export function ratingBonus(p: ChildProduct | null | undefined): number {
   if (p?.rating === 'adore') return 0.8
   if (p?.rating === 'pas_aime') return -3
   return 0
 }
 
-export function similarity(a: Product | null | undefined, b: Product | null | undefined): number {
+export function similarity(a: ChildProduct | null | undefined, b: ChildProduct | null | undefined): number {
   if (!a || !b) return 0
   if (a.id === b.id) return 1
   return nameSimilarity(a.name, b.name)
 }
 
-function groupClash(p: Product, q: Product | null | undefined): boolean {
+function groupClash(p: ChildProduct, q: ChildProduct | null | undefined): boolean {
   if (!q) return false
   const g = groupOf(p.category)
   const h = groupOf(q.category)
@@ -75,12 +75,12 @@ function groupClash(p: Product, q: Product | null | undefined): boolean {
 
 // Choisit le meilleur candidat en relâchant progressivement les contraintes.
 function pickBest(
-  pool: Product[],
-  passes: ((p: Product) => boolean)[],
-  score: (p: Product) => number,
-): Product | null {
+  pool: ChildProduct[],
+  passes: ((p: ChildProduct) => boolean)[],
+  score: (p: ChildProduct) => number,
+): ChildProduct | null {
   for (const allowed of passes) {
-    let best: Product | null = null
+    let best: ChildProduct | null = null
     let bestScore = -Infinity
     for (const p of pool) {
       if (!allowed(p)) continue
@@ -101,21 +101,21 @@ function pickBest(
 //  - de répéter le même pot dans la semaine.
 // Une part d'aléatoire fait que « Régénérer » propose un autre menu.
 export function generateLunchPlan(
-  available: Product[],
+  available: ChildProduct[],
   sharedStock?: Map<number, number>,
   rng: Rng = Math.random,
-): (Product | null)[] {
+): (ChildProduct | null)[] {
   const stock = sharedStock ?? new Map<number, number>(available.map((p) => [p.id, p.stock]))
   const quotas: Record<Group, number> = { viande: 3, poisson: 2, vege: 2, autre: 0 }
   const used = new Map<number, number>()
   const maxStock = Math.max(1, ...available.map((p) => p.stock))
-  const plan: (Product | null)[] = []
+  const plan: (ChildProduct | null)[] = []
 
   for (let day = 0; day < 7; day++) {
     const prev = plan[day - 1] ?? null
     const pool = available.filter((p) => (stock.get(p.id) ?? 0) > 0)
-    const notSimilar = (p: Product) => similarity(p, prev) < SIMILAR
-    const varied = (p: Product) => !groupClash(p, prev)
+    const notSimilar = (p: ChildProduct) => similarity(p, prev) < SIMILAR
+    const varied = (p: ChildProduct) => !groupClash(p, prev)
 
     const picked = pickBest(
       pool,
@@ -140,17 +140,17 @@ export function generateLunchPlan(
   return plan
 }
 
-export type DinnerPick = { product: Product | null; fallback: boolean }
+export type DinnerPick = { product: ChildProduct | null; fallback: boolean }
 
 // Soir : pots « spécial soir » en évitant le même pot / un plat proche la
 // veille au soir ou le midi du même jour. S'il n'y en a plus, pot végé du
 // midi (avec avertissement).
 export function generateDinnerPlan(
-  available: Product[],
+  available: ChildProduct[],
   sharedStock?: Map<number, number>,
-  fallbackVege: Product[] = [],
+  fallbackVege: ChildProduct[] = [],
   rng: Rng = Math.random,
-  lunch: (Product | null)[] = [],
+  lunch: (ChildProduct | null)[] = [],
 ): DinnerPick[] {
   const stock =
     sharedStock ??
@@ -163,7 +163,7 @@ export function generateDinnerPlan(
   for (let day = 0; day < 7; day++) {
     const prev = plan[day - 1]?.product ?? null
     const lunchToday = lunch[day] ?? null
-    const pick = (pool: Product[]) =>
+    const pick = (pool: ChildProduct[]) =>
       pickBest(
         pool.filter((p) => (stock.get(p.id) ?? 0) > 0),
         [
@@ -197,7 +197,7 @@ export function generateDinnerPlan(
 
 // Un essai : plan glouton (jour par jour) avec stock partagé midi/soir —
 // le fallback végé du soir ne pioche pas dans les pots déjà prévus le midi.
-function greedyWeekPlan(midi: Product[], soir: Product[], baseRng: Rng) {
+function greedyWeekPlan(midi: ChildProduct[], soir: ChildProduct[], baseRng: Rng) {
   // Intensité de l'aléatoire variable d'un essai à l'autre : certains essais
   // suivent les préférences (quotas, stock), d'autres explorent davantage.
   const temperature = 1 + baseRng() * 4
@@ -215,7 +215,7 @@ function greedyWeekPlan(midi: Product[], soir: Product[], baseRng: Rng) {
 }
 
 // Coût global d'une semaine (plus bas = mieux).
-export function planCost(lunch: (Product | null)[], dinner: DinnerPick[]): number {
+export function planCost(lunch: (ChildProduct | null)[], dinner: DinnerPick[]): number {
   let cost = 0
   const counts = new Map<number, number>()
   const groups: Record<Group, number> = { viande: 0, poisson: 0, vege: 0, autre: 0 }
@@ -250,8 +250,8 @@ export function planCost(lunch: (Product | null)[], dinner: DinnerPick[]): numbe
 // épuisé en début de semaine, il ne reste que des bolognaises à enchaîner)
 // tout en gardant de la variété d'une régénération à l'autre.
 export function generateWeekPlan(
-  midi: Product[],
-  soir: Product[],
+  midi: ChildProduct[],
+  soir: ChildProduct[],
   rng: Rng = Math.random,
   attempts = 300,
 ) {
@@ -267,7 +267,7 @@ export function generateWeekPlan(
 // ---------- Remplacement d'un pot dans un menu existant ----------
 
 export type Alternative = {
-  product: Product
+  product: ChildProduct
   available: number
   fallback: boolean
   // Raisons affichées dans « Remplacer » : traduites côté client (i18n._).
@@ -280,8 +280,8 @@ export type Alternative = {
 export function rankAlternatives(opts: {
   slot: 'midi' | 'soir'
   dayIndex: number
-  plan: { midi: (Product | null)[]; soir: (Product | null)[] }
-  candidates: { product: Product; available: number }[]
+  plan: { midi: (ChildProduct | null)[]; soir: (ChildProduct | null)[] }
+  candidates: { product: ChildProduct; available: number }[]
   currentId: number | null
 }): Alternative[] {
   const { slot, dayIndex, plan, currentId } = opts

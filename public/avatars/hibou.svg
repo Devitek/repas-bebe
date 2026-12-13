@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Hibou"><rect width="120" height="120" fill="#e4e6f6"/>
+      <path d="M30 40 L28 18 L48 30 Z M90 40 L92 18 L72 30 Z" fill="#33407f" stroke="#33407f" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="24" y="24" width="72" height="84" rx="36" fill="#33407f"/>
+      <ellipse cx="60" cy="88" rx="22" ry="16" fill="#e4e6f6"/>
+      <path d="M50 84 l5 5 l5 -5 l5 5 l5 -5" stroke="#33407f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="45" cy="56" r="15" fill="#ffffff"/><circle cx="75" cy="56" r="15" fill="#ffffff"/>
+      <circle cx="46" cy="57" r="7" fill="#3a302c"/><circle cx="74" cy="57" r="7" fill="#3a302c"/>
+      <path d="M55 68 L65 68 L60 77 Z" fill="#c1523a" stroke="#c1523a" stroke-width="3" stroke-linejoin="round"/></svg>

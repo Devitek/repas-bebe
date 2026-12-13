@@ -11,10 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ManifestDotjsonRouteImport } from './routes/manifest[.]json'
+import { Route as ReglagesRouteImport } from './routes/reglages'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as StockRouteImport } from './routes/stock'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiReadyRouteImport } from './routes/api/ready'
+import { Route as EnfantsIndexRouteImport } from './routes/enfants.index'
+import { Route as EnfantsIdRouteImport } from './routes/enfants.$id'
+import { Route as EnfantsNouveauRouteImport } from './routes/enfants.nouveau'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
 import { Route as StockInventaireRouteImport } from './routes/stock_.inventaire'
 
@@ -26,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const ManifestDotjsonRoute = ManifestDotjsonRouteImport.update({
   id: '/manifest.json',
   path: '/manifest.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReglagesRoute = ReglagesRouteImport.update({
+  id: '/reglages',
+  path: '/reglages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScanRoute = ScanRouteImport.update({
@@ -48,6 +57,21 @@ const ApiReadyRoute = ApiReadyRouteImport.update({
   path: '/api/ready',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnfantsIndexRoute = EnfantsIndexRouteImport.update({
+  id: '/enfants/',
+  path: '/enfants/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnfantsIdRoute = EnfantsIdRouteImport.update({
+  id: '/enfants/$id',
+  path: '/enfants/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnfantsNouveauRoute = EnfantsNouveauRouteImport.update({
+  id: '/enfants/nouveau',
+  path: '/enfants/nouveau',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProduitIdRoute = ProduitIdRouteImport.update({
   id: '/produit/$id',
   path: '/produit/$id',
@@ -62,76 +86,104 @@ const StockInventaireRoute = StockInventaireRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/manifest.json': typeof ManifestDotjsonRoute
+  '/reglages': typeof ReglagesRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/enfants/$id': typeof EnfantsIdRoute
+  '/enfants/nouveau': typeof EnfantsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock/inventaire': typeof StockInventaireRoute
+  '/enfants/': typeof EnfantsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/manifest.json': typeof ManifestDotjsonRoute
+  '/reglages': typeof ReglagesRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/enfants/$id': typeof EnfantsIdRoute
+  '/enfants/nouveau': typeof EnfantsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock/inventaire': typeof StockInventaireRoute
+  '/enfants': typeof EnfantsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/manifest.json': typeof ManifestDotjsonRoute
+  '/reglages': typeof ReglagesRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/enfants/$id': typeof EnfantsIdRoute
+  '/enfants/nouveau': typeof EnfantsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock_/inventaire': typeof StockInventaireRoute
+  '/enfants/': typeof EnfantsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/manifest.json'
+    | '/reglages'
     | '/scan'
     | '/stock'
     | '/api/health'
     | '/api/ready'
+    | '/enfants/$id'
+    | '/enfants/nouveau'
     | '/produit/$id'
     | '/stock/inventaire'
+    | '/enfants/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/manifest.json'
+    | '/reglages'
     | '/scan'
     | '/stock'
     | '/api/health'
     | '/api/ready'
+    | '/enfants/$id'
+    | '/enfants/nouveau'
     | '/produit/$id'
     | '/stock/inventaire'
+    | '/enfants'
   id:
     | '__root__'
     | '/'
     | '/manifest.json'
+    | '/reglages'
     | '/scan'
     | '/stock'
     | '/api/health'
     | '/api/ready'
+    | '/enfants/$id'
+    | '/enfants/nouveau'
     | '/produit/$id'
     | '/stock_/inventaire'
+    | '/enfants/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ManifestDotjsonRoute: typeof ManifestDotjsonRoute
+  ReglagesRoute: typeof ReglagesRoute
   ScanRoute: typeof ScanRoute
   StockRoute: typeof StockRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
+  EnfantsIdRoute: typeof EnfantsIdRoute
+  EnfantsNouveauRoute: typeof EnfantsNouveauRoute
   ProduitIdRoute: typeof ProduitIdRoute
   StockInventaireRoute: typeof StockInventaireRoute
+  EnfantsIndexRoute: typeof EnfantsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -148,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/manifest.json'
       fullPath: '/manifest.json'
       preLoaderRoute: typeof ManifestDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reglages': {
+      id: '/reglages'
+      path: '/reglages'
+      fullPath: '/reglages'
+      preLoaderRoute: typeof ReglagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scan': {
@@ -178,6 +237,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReadyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/enfants/': {
+      id: '/enfants/'
+      path: '/enfants'
+      fullPath: '/enfants/'
+      preLoaderRoute: typeof EnfantsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enfants/$id': {
+      id: '/enfants/$id'
+      path: '/enfants/$id'
+      fullPath: '/enfants/$id'
+      preLoaderRoute: typeof EnfantsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enfants/nouveau': {
+      id: '/enfants/nouveau'
+      path: '/enfants/nouveau'
+      fullPath: '/enfants/nouveau'
+      preLoaderRoute: typeof EnfantsNouveauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produit/$id': {
       id: '/produit/$id'
       path: '/produit/$id'
@@ -198,12 +278,16 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ManifestDotjsonRoute: ManifestDotjsonRoute,
+  ReglagesRoute: ReglagesRoute,
   ScanRoute: ScanRoute,
   StockRoute: StockRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
+  EnfantsIdRoute: EnfantsIdRoute,
+  EnfantsNouveauRoute: EnfantsNouveauRoute,
   ProduitIdRoute: ProduitIdRoute,
   StockInventaireRoute: StockInventaireRoute,
+  EnfantsIndexRoute: EnfantsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

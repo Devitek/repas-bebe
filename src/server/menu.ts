@@ -1,11 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { I18n } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
-import { eq, gt, gte, ne, and, sql, asc, count, isNotNull } from 'drizzle-orm'
+import { eq, gte, ne, and, or, sql, asc, count, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
-import { products, menus, menuEntries } from '../db/schema'
-import type { Product } from '../db/schema'
+import { products, menus, menuEntries, children, childProducts } from '../db/schema'
+import type { ChildProduct } from '../db/schema'
 import { serverI18n } from './i18n-server'
+import { productsForChild, requireChild } from './children-store'
 import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf } from './menu-logic'
 
 // ---------- Semaines ----------
@@ -29,33 +30,47 @@ function isPastWeek(weekStart: string): boolean {
   return weekStart < currentWeek()
 }
 
-// Pots déjà prévus dans les menus non validés des autres semaines (en cours
-// ou à venir) : ils ne sont pas encore retirés du stock, on les déduit pour
-// ne pas les proposer deux fois. Les brouillons des semaines passées ne
-// réservent rien.
-async function reservedElsewhere(weekStart: string) {
+// Pots déjà prévus dans les autres menus non validés (en cours ou à venir) :
+// ceux des autres semaines de cet enfant, et ceux des autres enfants (le stock
+// est commun). Ils ne sont pas encore retirés du stock : on les déduit pour ne
+// pas les proposer deux fois. Les brouillons des semaines passées ne réservent
+// rien.
+async function reservedElsewhere(childId: number, weekStart: string) {
   const rows = await db
-    .select({ weekStart: menus.weekStart, productId: menuEntries.productId, n: count() })
+    .select({
+      weekStart: menus.weekStart,
+      childId: menus.childId,
+      childName: children.name,
+      productId: menuEntries.productId,
+      n: count(),
+    })
     .from(menuEntries)
     .innerJoin(menus, eq(menuEntries.menuId, menus.id))
+    .innerJoin(children, eq(menus.childId, children.id))
     .where(
       and(
         eq(menus.status, 'draft'),
         gte(menus.weekStart, currentWeek()),
-        ne(menus.weekStart, weekStart),
+        or(ne(menus.childId, childId), ne(menus.weekStart, weekStart)),
         isNotNull(menuEntries.productId),
       ),
     )
-    .groupBy(menus.weekStart, menuEntries.productId)
+    .groupBy(menus.weekStart, menus.childId, children.name, menuEntries.productId)
   const byProduct = new Map<number, number>()
-  const byWeek = new Map<string, number>()
+  const byMenu = new Map<string, { weekStart: string; childId: number; childName: string; count: number }>()
   for (const r of rows) {
     byProduct.set(r.productId!, (byProduct.get(r.productId!) ?? 0) + r.n)
-    byWeek.set(r.weekStart, (byWeek.get(r.weekStart) ?? 0) + r.n)
+    const key = `${r.childId}:${r.weekStart}`
+    const m = byMenu.get(key) ?? { weekStart: r.weekStart, childId: r.childId, childName: r.childName, count: 0 }
+    m.count += r.n
+    byMenu.set(key, m)
   }
   return {
     byProduct,
-    weeks: [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([w, n]) => ({ weekStart: w, count: n })),
+    // Menus qui réservent des pots : semaine, enfant (sameChild : cet enfant)
+    weeks: [...byMenu.values()]
+      .sort((a, b) => a.weekStart.localeCompare(b.weekStart) || a.childName.localeCompare(b.childName))
+      .map((m) => ({ ...m, sameChild: m.childId === childId })),
   }
 }
 
@@ -67,13 +82,14 @@ export const generateMenu = createServerFn({ method: 'POST' })
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
+    const child = await requireChild()
     const weekStart = normalizeWeek(data.weekStart)
     if (isPastWeek(weekStart)) throw new Error(i18n._(PAST_WEEK))
 
     // Un menu validé a déjà décompté le stock : le régénérer créerait un
     // second menu et un double décompte. On remplace alors pot par pot.
     const validated = await db.query.menus.findFirst({
-      where: and(eq(menus.weekStart, weekStart), eq(menus.status, 'validated')),
+      where: and(eq(menus.childId, child.id), eq(menus.weekStart, weekStart), eq(menus.status, 'validated')),
     })
     if (validated) {
       throw new Error(t(i18n)`Le menu de cette semaine est déjà validé : remplace les pots un par un.`)
@@ -81,13 +97,9 @@ export const generateMenu = createServerFn({ method: 'POST' })
 
     // Pots « retirés des menus » : jamais tirés au sort (restent dans Remplacer)
     // Les pots prévus dans un autre menu non validé sont déduits du stock
-    const { byProduct: reserved } = await reservedElsewhere(weekStart)
-    const inStock = (
-      await db
-        .select()
-        .from(products)
-        .where(and(gt(products.stock, 0), eq(products.inMenus, true)))
-    )
+    const { byProduct: reserved } = await reservedElsewhere(child.id, weekStart)
+    const inStock = (await productsForChild(child.id))
+      .filter((p) => p.stock > 0 && p.inMenus)
       .map((p) => ({ ...p, stock: p.stock - (reserved.get(p.id) ?? 0) }))
       .filter((p) => p.stock > 0)
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
@@ -97,11 +109,11 @@ export const generateMenu = createServerFn({ method: 'POST' })
 
     // Remplace le menu brouillon existant pour cette semaine
     const existing = await db.query.menus.findFirst({
-      where: and(eq(menus.weekStart, weekStart), eq(menus.status, 'draft')),
+      where: and(eq(menus.childId, child.id), eq(menus.weekStart, weekStart), eq(menus.status, 'draft')),
     })
     if (existing) await db.delete(menus).where(eq(menus.id, existing.id))
 
-    const [menu] = await db.insert(menus).values({ weekStart }).returning()
+    const [menu] = await db.insert(menus).values({ childId: child.id, weekStart }).returning()
 
     const entries = []
     for (let day = 0; day < 7; day++) {
@@ -130,27 +142,29 @@ async function getMenuPayload(menuId: number) {
       productBrand: products.brand,
       productStock: products.stock,
       productUnitSize: products.unitSize,
-      productRating: products.rating,
-      productInMenus: products.inMenus,
+      productRating: childProducts.rating,
+      productInMenus: sql<boolean | null>`coalesce(${childProducts.inMenus}, true)`,
     })
     .from(menuEntries)
     .leftJoin(products, eq(menuEntries.productId, products.id))
+    .leftJoin(
+      childProducts,
+      and(eq(childProducts.productId, menuEntries.productId), eq(childProducts.childId, menu.childId)),
+    )
     .where(eq(menuEntries.menuId, menuId))
     .orderBy(asc(menuEntries.day), asc(menuEntries.slot))
 
   // Variété limitée : types de pots du midi absents du stock
   let missingLunchGroups: string[] = []
   if (menu.status === 'draft') {
-    const midi = await db
-      .select({ category: products.category })
-      .from(products)
-      .where(and(eq(products.slot, 'midi'), gt(products.stock, 0), eq(products.inMenus, true)))
+    const midi = (await productsForChild(menu.childId)).filter((p) => p.slot === 'midi' && p.stock > 0 && p.inMenus)
     const present = new Set(midi.map((p) => groupOf(p.category)))
     missingLunchGroups = (['viande', 'poisson', 'vege'] as const).filter((g) => !present.has(g))
   }
   const past = isPastWeek(menu.weekStart)
   // Pots réservés par les menus non validés des autres semaines (bandeau)
-  const reservedWeeks = menu.status === 'draft' && !past ? (await reservedElsewhere(menu.weekStart)).weeks : []
+  const reservedWeeks =
+    menu.status === 'draft' && !past ? (await reservedElsewhere(menu.childId, menu.weekStart)).weeks : []
   return { menu, entries, missingLunchGroups: past ? [] : missingLunchGroups, isPast: past, reservedWeeks }
 }
 
@@ -158,11 +172,12 @@ async function getMenuPayload(menuId: number) {
 export const getWeekInfo = createServerFn()
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
+    const child = await requireChild()
     const weekStart = normalizeWeek(data.weekStart)
     const [{ total }] = await db
       .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
       .from(products)
-    const { weeks } = await reservedElsewhere(weekStart)
+    const { weeks } = await reservedElsewhere(child.id, weekStart)
     return {
       weekStart,
       currentWeekStart: currentWeek(),
@@ -175,9 +190,10 @@ export const getWeekInfo = createServerFn()
 export const getMenuForWeek = createServerFn()
   .validator((data: { weekStart?: string }) => data)
   .handler(async ({ data }) => {
+    const child = await requireChild()
     const weekStart = normalizeWeek(data.weekStart)
     const menu = await db.query.menus.findFirst({
-      where: eq(menus.weekStart, weekStart),
+      where: and(eq(menus.childId, child.id), eq(menus.weekStart, weekStart)),
       orderBy: (m, { desc }) => [desc(m.createdAt)],
     })
     if (!menu) return null
@@ -194,11 +210,12 @@ async function loadEntryContext(i18n: I18n, entryId: number) {
     .from(menuEntries)
     .where(eq(menuEntries.menuId, entry.menuId))
     .orderBy(asc(menuEntries.day))
-  const all = await db.select().from(products)
+  // Produits vus par l'enfant du menu (sa note, « Proposer dans les menus »)
+  const all = await productsForChild(menu.childId)
   const byId = new Map(all.map((p) => [p.id, p]))
 
   const days = [...new Set(entries.map((e) => e.day))].sort()
-  const plan = { midi: [] as (Product | null)[], soir: [] as (Product | null)[] }
+  const plan = { midi: [] as (ChildProduct | null)[], soir: [] as (ChildProduct | null)[] }
   for (const d of days) {
     for (const slot of ['midi', 'soir'] as const) {
       const e = entries.find((x) => x.day === d && x.slot === slot)
@@ -210,7 +227,7 @@ async function loadEntryContext(i18n: I18n, entryId: number) {
   // validé (un menu validé a déjà décompté ses pots), moins les pots prévus
   // dans les menus non validés des autres semaines.
   const usesElsewhere = new Map<number, number>()
-  for (const [id, n] of (await reservedElsewhere(menu.weekStart)).byProduct) usesElsewhere.set(id, n)
+  for (const [id, n] of (await reservedElsewhere(menu.childId, menu.weekStart)).byProduct) usesElsewhere.set(id, n)
   if (menu.status === 'draft') {
     for (const e of entries) {
       if (e.id !== entry.id && e.productId) {

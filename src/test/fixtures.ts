@@ -1,9 +1,9 @@
-import type { Product } from '../db/schema'
+import type { ChildProduct } from '../db/schema'
 
 // Produits fictifs pour les tests (aucune donnée réelle).
 let nextId = 1
 
-export function product(over: Partial<Product> & Pick<Product, 'name' | 'category'>): Product {
+export function product(over: Partial<ChildProduct> & Pick<ChildProduct, 'name' | 'category'>): ChildProduct {
   return {
     id: over.id ?? nextId++,
     brand: null,
