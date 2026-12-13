@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Thumb } from '../ui'
-import { RatingChoices } from './Rating'
+import { RatingChoices, useRatingChild } from './Rating'
 import type { MenuEntry } from '../menu/types'
 import type { Rating } from '../../db/schema'
 import { isoLocal } from '../../lib/dates'
@@ -40,19 +40,22 @@ export function RatePrompt({
 }) {
   const { t } = useLingui()
   const productName = entry.productName
+  // plusieurs enfants : la note est celle de l'enfant courant, on le nomme
+  const kid = useRatingChild()
+  const kidName = kid?.name ?? ''
   return (
-    <section className="rprompt" aria-label={t`Il a aimé ?`}>
+    <section className="rprompt" aria-label={kid ? t`${kidName} a aimé ?` : t`Il a aimé ?`}>
       <div className="rprompt__head">
         <Thumb src={entry.productImage} alt={entry.productName!} size={52} />
         <div className="rprompt__titles">
           <span className="rprompt__eyebrow">
-            <Trans>Nouveau pot · il a aimé ?</Trans>
+            {kid ? <Trans>Nouveau pot · {kidName} a aimé ?</Trans> : <Trans>Nouveau pot · il a aimé ?</Trans>}
           </span>
           <span className="rprompt__name">{entry.productName}</span>
           {entry.productBrand && <span className="rprompt__brand">{entry.productBrand}</span>}
         </div>
       </div>
-      <RatingChoices value={null} onChange={onRate} disabled={busy} label={t`Note de ${productName}`} />
+      <RatingChoices value={null} onChange={onRate} disabled={busy} label={kid ? t`Note de ${kidName} pour ${productName}` : t`Note de ${productName}`} />
       <p className="rprompt__note">
         {entry.slot === 'midi' ? (
           <Trans>Servi ce midi, pas encore noté. Tu pourras changer d'avis.</Trans>

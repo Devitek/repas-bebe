@@ -1,6 +1,30 @@
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { Rating } from '../../db/schema'
 import { RATING, RATING_ORDER } from '../../lib/ratings'
+import { ChildAvatar } from '../ChildAvatar'
+import { useProfile } from '../../lib/useProfile'
+import type { ChildInfo } from '../../lib/child'
+
+/**
+ * Enfant dont on lit ou enregistre les notes, seulement s'il y en a plusieurs
+ * (sinon null : les textes restent ceux d'un seul enfant).
+ */
+export function useRatingChild() {
+  const { current, several } = useProfile()
+  return several && current ? current : null
+}
+
+// Puce avatar + prénom (« pour qui est cette note ») : maquette `.for-kid`.
+export function ForKid({ child }: { child: ChildInfo }) {
+  return (
+    <span className="for-kid">
+      <span className="for-kid__av" aria-hidden="true">
+        <ChildAvatar child={child} size={22} />
+      </span>
+      <span className="for-kid__name">{child.name}</span>
+    </span>
+  )
+}
 
 // Pastille d'avis d'une case du menu (44 px) : « ♥ Adoré », « ~ Bof »,
 // « ✕ Pas aimé » ou « Noter » (contour pointillé). Ouvre la feuille de note.

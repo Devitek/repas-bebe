@@ -7,6 +7,10 @@ description: Generate, adjust and validate the menu of the week.
 
 ## Generate the menu
 
+Each child has their own menu: the child's name at the top of the screen shows whose menu it is
+(see [Children and settings](/repas-bebe/guides/profiles/)).
+
+
 On the **Menu** tab, **Generate the menu** creates a draft for the week: one jar for **Lunch**
 and one for **Dinner**, Monday to Sunday, from the jars in stock.
 
@@ -42,4 +46,4 @@ taken out.
 
 The arrows ‹ › move between weeks; the address keeps the week (`/?semaine=2026-11-23`), so you can
 bookmark it. Next week can be prepared before the current one is validated: jars already planned in an
-unvalidated menu are not offered twice. Past weeks are read-only, but you can still rate their jars.
+unconfirmed menu (another week, or another child) are not offered twice. Past weeks are read-only, but you can still rate their jars.

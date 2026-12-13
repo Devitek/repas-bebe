@@ -5,7 +5,7 @@ description: Rate the jars the baby loved, found so-so or disliked.
 
 ![Rating a jar](../../../assets/shots/en/rating.png)
 
-Each jar has **one rating**, valid everywhere (menu, stock, product page): **Loved**, **So-so** or
+Each child gives each jar **one rating**, valid everywhere (menu, stock, product page): **Loved**, **So-so** or
 **Disliked**.
 
 ## Rate a jar
@@ -20,3 +20,7 @@ Each jar has **one rating**, valid everywhere (menu, stock, product page): **Lov
 Loved jars come back a little more often; disliked jars step aside but can still be served when there
 is nothing else. Rating a jar **Disliked** on its product page offers to **Stop offering it**: it stays in stock and can still be picked by hand in **Replace**. The
 **Offer in menus** switch changes that at any time. A jar is never removed without asking.
+
+With several children, ratings and **Offer in menus** belong to the child chosen at the top of the
+menu; the product page and the rating sheet show whose rating it is. See
+[Children and settings](/repas-bebe/guides/profiles/).

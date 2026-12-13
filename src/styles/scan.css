@@ -225,17 +225,5 @@
 }
 
 /* ---------- Base partagée (opt-in) ---------- */
-.shared-card {
-  margin: var(--e-6) var(--e-4) 0;
-  background: var(--carte);
-  border-radius: var(--r-carte);
-}
-.shared-card .switchrow__help b { color: var(--texte); }
-.shared-card__links {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2);
-  padding: 0 var(--e-2) var(--e-2) 14px;
-  border-top: 1px solid var(--bord-doux);
-  font-size: var(--fs-14);
-}
-.shared-card__links a { min-height: var(--cible); display: inline-flex; align-items: center; }
+
 .shared-card__links .btn--link { padding: 0; }

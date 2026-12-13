@@ -5,7 +5,7 @@ description: Noter les pots que le bébé a adorés, trouvés bof ou pas aimés.
 
 ![Noter un pot](../../../../assets/shots/rating.png)
 
-Chaque pot a **une note**, valable partout (menu, stock, fiche) : « Adoré », « Bof » ou « Pas aimé ».
+Chaque enfant donne à chaque pot **une note**, valable partout (menu, stock, fiche) : « Adoré », « Bof » ou « Pas aimé ».
 
 ## Noter un pot
 
@@ -22,3 +22,7 @@ encore être servis s'il n'y a rien d'autre. Noter un pot « Pas aimé » dans s
 plus le proposer » : il reste en stock et peut toujours être choisi à la main dans « Remplacer ».
 L'interrupteur « Proposer dans les menus » change ce choix à tout moment. Un pot n'est jamais retiré
 sans te le demander.
+
+Avec plusieurs enfants, les notes et **Proposer dans les menus** sont celles de l'enfant choisi en
+haut du menu ; la fiche produit et la feuille de note indiquent de qui est la note. Voir
+[Enfants et réglages](/repas-bebe/fr/guides/profiles/).

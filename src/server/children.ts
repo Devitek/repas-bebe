@@ -6,7 +6,7 @@ import { AVATARS, children, products } from '../db/schema'
 import type { Avatar } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { childById, resolveChild } from './children-store'
-import { upcomingMeals } from './inventory'
+import { upcomingMeals } from './meals-store'
 
 // ---------- Profils enfants ----------
 

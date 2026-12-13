@@ -1,1 +1,188 @@
 /* En-tête (enfant courant, sélecteur) et réglages (briefs n° 2 et n° 3) */
+
+.set-ico { flex: none; }
+
+/* ---------- Pilule de l'enfant (22a) ---------- */
+.child-switch { position: relative; display: inline-flex; align-items: center; }
+.child-pill {
+  height: var(--cible);
+  display: inline-flex; align-items: center; gap: var(--e-2);
+  padding: 0 10px 0 6px;
+  border: none; border-radius: var(--r-pill);
+  background: var(--carte); box-shadow: var(--ombre-1);
+  color: var(--texte); text-decoration: none;
+  font: 800 var(--fs-15)/1 var(--font);
+  white-space: nowrap;
+}
+.child-pill__name { overflow: hidden; text-overflow: ellipsis; max-width: 12em; }
+.child-pill__age { font: 600 var(--fs-12-5)/1 var(--font); color: var(--texte-3); }
+.child-pill__chev { display: flex; color: var(--texte-2); }
+.child-pill--solo { background: transparent; box-shadow: none; padding-left: 0; }
+.child-gear {
+  width: var(--cible); height: var(--cible); flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--texte-2);
+}
+.child-gear:hover { color: var(--texte); background: var(--ligne-survol); }
+
+/* Rangée du haut du Menu (mobile) ; avec un seul enfant, la roue à droite */
+.menu-head__child { display: flex; min-height: var(--cible); padding-top: var(--e-2); }
+.child-switch--menu.is-solo { width: 100%; justify-content: space-between; }
+
+/* Barre du haut (ordinateur) : pilule bordée à gauche du Scanner */
+.child-switch--topbar { gap: var(--e-1); }
+.child-switch--topbar .child-pill {
+  box-shadow: none;
+  border: 1.5px solid var(--bord);
+  padding-right: 12px;
+}
+.child-switch--topbar .child-pill:hover { background: var(--ligne-survol); }
+.child-switch--topbar .child-pill--solo { padding-left: 6px; padding-right: 16px; background: var(--carte); }
+
+/* ---------- Lignes de liste (sélecteur, réglages) ---------- */
+.set-list {
+  display: flex; flex-direction: column;
+  background: var(--carte);
+  border-radius: var(--r-carte);
+  box-shadow: var(--ombre-1);
+  overflow: hidden;
+}
+.lrow {
+  width: 100%; min-height: 60px;
+  display: flex; align-items: center; gap: var(--e-3);
+  padding: 10px 14px;
+  border: none; border-top: 1px solid var(--bord-doux);
+  background: transparent; color: var(--texte);
+  text-align: left; text-decoration: none;
+  font: inherit;
+}
+.lrow:first-child { border-top: 0; }
+.lrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lrow__title { font: 700 var(--fs-15)/1.25 var(--font); overflow-wrap: anywhere; }
+.lrow > .lrow__title { flex: 1; }
+.lrow__sub { font: 500 var(--fs-12-5)/1.35 var(--font); color: var(--texte-3); }
+.lrow__check { display: flex; color: var(--accent-texte); }
+.lrow__box {
+  width: 40px; height: 40px; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r-s);
+  background: var(--sable); color: var(--texte-2);
+}
+.lrow__box--add { background: var(--accent-doux); color: var(--accent-texte); }
+.lrow--add { min-height: 56px; }
+.lrow--add .lrow__title { color: var(--accent-texte); font-weight: 800; }
+
+/* Menu déroulant « Pour qui ? » (ordinateur, 22b) */
+.child-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40;
+  width: 300px; padding: 6px;
+  display: flex; flex-direction: column;
+  background: var(--carte);
+  border: 1px solid var(--bord-doux);
+  border-radius: var(--r-carte);
+  box-shadow: var(--ombre-2);
+}
+.child-menu .lrow { min-height: 52px; padding: 6px 10px; border-top: 0; border-radius: var(--r-s); }
+.child-menu__sep { height: 1px; margin: 4px 6px; background: var(--bord-doux); }
+
+@media (hover: hover) {
+  .lrow:hover, a.set-row:hover, .set-row--opt:hover { background: var(--ligne-survol); }
+}
+
+/* ---------- Réglages (23a mobile) ---------- */
+.settings { display: flex; flex-direction: column; padding: 0 var(--e-4) var(--e-6); }
+.settings__top { height: 48px; display: flex; align-items: center; }
+.settings__title { font: var(--t-ecran); margin: 4px 0; }
+.settings__toc { display: none; }
+.settings__section { scroll-margin-top: var(--e-4); }
+.sect-title {
+  margin: 22px 4px 8px;
+  font: 800 var(--fs-13)/1.2 var(--font);
+  text-transform: uppercase; letter-spacing: .05em;
+  color: var(--texte-3);
+}
+.settings__help { margin: 8px 4px 0; font: var(--t-aide); color: var(--texte-3); }
+
+.set-row {
+  position: relative;
+  min-height: 64px;
+  display: flex; align-items: center; gap: var(--e-3);
+  padding: 12px 14px;
+  border-top: 1px solid var(--bord-doux);
+  color: var(--texte); text-decoration: none;
+}
+.set-row:first-child { border-top: 0; }
+.set-row--short, .set-row--opt { min-height: 56px; }
+.set-row--opt { cursor: pointer; }
+.set-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.set-row__title { font: 700 var(--fs-15)/1.25 var(--font); overflow-wrap: anywhere; }
+.set-row > .set-row__title { flex: 1; }
+.set-row__sub { font: 400 var(--fs-13)/1.45 var(--font); color: var(--texte-2); }
+.set-row__sub b { color: var(--texte); }
+.set-row__value { font: 500 var(--fs-14)/1 var(--font-code); color: var(--texte-3); }
+.set-row__end { display: flex; margin-left: auto; color: var(--texte-3); }
+.set-row__icon { width: 24px; display: flex; justify-content: center; color: var(--texte); }
+
+/* Choix radio (langue) : vrai bouton radio, masqué, et sa pastille dessinée */
+.set-radio__input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.set-radio {
+  width: 22px; height: 22px; flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--brouillon-bord);
+  background: var(--carte);
+}
+.set-radio__input:checked + .set-radio { border: 6px solid var(--accent); }
+.set-radio__input:focus-visible + .set-radio { box-shadow: var(--focus); }
+
+/* Base partagée */
+.set-shared__switch { align-items: flex-start; padding: 14px 14px 2px; }
+.set-shared__switch .switch { margin-top: 2px; }
+.set-shared__switch:disabled { cursor: default; }
+.set-shared__links {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2);
+  padding: 0 14px 6px;
+}
+.set-shared__links a {
+  min-height: var(--cible);
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 800 var(--fs-14)/1 var(--font);
+  color: var(--accent-texte);
+}
+.set-shared__links .btn--link { padding: 0; }
+
+@media (min-width: 900px) {
+  /* Barre du haut : pilule à droite, collée au Scanner */
+  .topbar__child { margin-left: auto; margin-right: calc(var(--e-3) - 28px); }
+  .topbar__child + .topbar__scan { margin-left: 0; }
+  /* Scanner secondaire sur les pages qui ont leur propre bouton principal */
+  .topbar__scan.topbar__scan--secondary {
+    background: var(--carte); color: var(--texte);
+    border: 1.5px solid var(--bord);
+  }
+  .topbar__scan.topbar__scan--secondary:hover { background: var(--ligne-survol); color: var(--texte); }
+
+  .menu-head__child { display: none; }
+
+  /* Réglages (23b) : sommaire collant à gauche, colonne de 680 px */
+  .settings { max-width: 1040px; margin: 0 auto; padding: var(--e-5) 28px var(--e-6); }
+  .settings__title { font-size: var(--fs-26); margin-bottom: 8px; }
+  .settings__layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .settings__toc {
+    position: sticky; top: calc(var(--nav-h) + 28px);
+    margin-top: 22px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .settings__toc a {
+    height: var(--cible);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px;
+    border-radius: var(--r-s);
+    font: 700 var(--fs-15)/1 var(--font);
+    color: var(--texte-2); text-decoration: none;
+  }
+  .settings__toc a:hover { background: var(--ligne-survol); color: var(--texte); }
+  .settings__toc a.is-on { background: var(--accent-doux); color: var(--accent-texte); font-weight: 800; }
+  .settings__col { max-width: 680px; }
+  .settings__section { scroll-margin-top: calc(var(--nav-h) + var(--e-4)); }
+}

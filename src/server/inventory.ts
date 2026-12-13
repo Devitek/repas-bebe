@@ -1,10 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { I18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
-import { and, asc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
 import { menuEntries, menus, products } from '../db/schema'
 import { serverI18n } from './i18n-server'
+import { upcomingMeals } from './meals-store'
+import type { UpcomingMeal } from './meals-store'
 
 // Inventaire : on compte les pots réellement présents dans le placard.
 //
@@ -33,39 +35,6 @@ function validate(i18n: I18n, data: InventoryInput): InventoryInput {
     if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new Error(t(i18n)`Nombre de pots invalide`)
   }
   return data
-}
-
-type UpcomingMeal = { productId: number; day: string; slot: 'midi' | 'soir' }
-
-// Repas des menus validés pas encore servis (de tous les enfants, ou d'un seul).
-export async function upcomingMeals(
-  today: string,
-  served: InventoryInput['served'],
-  childId?: number,
-): Promise<UpcomingMeal[]> {
-  const notServedToday = [
-    ...(served.midi ? [] : ['midi' as const]),
-    ...(served.soir ? [] : ['soir' as const]),
-  ]
-  const rows = await db
-    .select({ productId: menuEntries.productId, day: menuEntries.day, slot: menuEntries.slot })
-    .from(menuEntries)
-    .innerJoin(menus, eq(menuEntries.menuId, menus.id))
-    .where(
-      and(
-        eq(menus.status, 'validated'),
-        isNotNull(menuEntries.productId),
-        childId === undefined ? undefined : eq(menus.childId, childId),
-        or(
-          gt(menuEntries.day, today),
-          notServedToday.length
-            ? and(eq(menuEntries.day, today), inArray(menuEntries.slot, notServedToday))
-            : sql`false`,
-        ),
-      ),
-    )
-    .orderBy(asc(menuEntries.day), asc(menuEntries.slot))
-  return rows.map((r) => ({ productId: r.productId!, day: r.day, slot: r.slot }))
 }
 
 async function compute(data: InventoryInput) {

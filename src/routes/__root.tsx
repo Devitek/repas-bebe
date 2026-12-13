@@ -21,7 +21,7 @@ import { Banner, Button, EmptyState, ToastProvider } from '../components/ui'
 import { buttonClass } from '../components/ui/Button'
 import { registerServiceWorker, useCachePageForOffline, useOnline } from '../lib/pwa'
 import { isNetworkError } from '../lib/errors'
-import { DEFAULT_LOCALE, createI18n, isLocale, readLocaleCookie } from '../lib/i18n'
+import { createI18n, pickLocale, readLocaleCookie } from '../lib/i18n'
 import type { Locale } from '../lib/i18n'
 import { requestLocale } from '../server/i18n-server'
 import { isChildFreePath, loadProfile } from '../lib/profile'
@@ -31,8 +31,8 @@ import { isChildFreePath, loadProfile } from '../lib/profile'
 const getLocale = createIsomorphicFn()
   .server((): Locale => requestLocale())
   .client((): Locale => {
-    const lang = document.documentElement.lang
-    return readLocaleCookie(document.cookie) ?? (isLocale(lang) ? lang : DEFAULT_LOCALE)
+    // Sans choix manuel : la langue du navigateur (comme Accept-Language côté serveur)
+    return readLocaleCookie(document.cookie) ?? pickLocale(null, navigator.languages.join(','))
   })
 
 export const Route = createRootRoute({
@@ -110,7 +110,8 @@ function AppFrame({ children }: { children: ReactNode }) {
   useCachePageForOffline(href)
   return (
     <div className={`app${isDetailPath(pathname) ? ' is-detail' : ''}`}>
-      <TopBar />
+      {/* La mire a son propre en-tête (logo) : pas de barre du haut */}
+      {!/^\/enfants\/?$/.test(pathname) && <TopBar />}
       {!online && (
         <div className="offline-bar">
           <Banner kind="info" lead={t`Hors connexion.`}>

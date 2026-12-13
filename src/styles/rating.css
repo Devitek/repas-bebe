@@ -132,3 +132,25 @@
   .rprompt { margin: 0; }
   .week-grid .cell { padding-right: 6px; }
 }
+
+/* ---------- Plusieurs enfants : pour qui est la note ---------- */
+/* Puce avatar + prénom (maquette .for-kid, brief n° 3 écran 34a) */
+.for-kid {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 28px; padding: 0 10px 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--sable-2);
+  font: 700 var(--fs-12-5)/1 var(--font);
+  color: var(--texte-2);
+  white-space: nowrap;
+}
+.for-kid__av { display: flex; }
+
+/* Ligne d'aide discrète du Stock : « Notes de Lou » */
+.rfor-note {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: calc(-1 * var(--e-1));
+  font-size: var(--fs-12-5); font-weight: 600;
+  color: var(--texte-3);
+}
+.rfor-note__av { display: flex; }

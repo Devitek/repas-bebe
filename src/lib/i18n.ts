@@ -55,3 +55,8 @@ export function readLocaleCookie(cookies: string): Locale | null {
 export function writeLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`
 }
+
+/** Oublie le choix de langue : la langue du navigateur reprend la main. */
+export function clearLocaleCookie() {
+  document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0; samesite=lax`
+}

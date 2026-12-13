@@ -13,11 +13,13 @@ description: Variables d'environnement et réglages.
 
 ## Réglages dans l'app
 
-**Scanner → Utiliser la base partagée**, désactivé par défaut. Tant qu'il l'est, le serveur ne contacte
+Les **Réglages** s'ouvrent depuis le prénom de l'enfant en haut du menu (ou la roue s'il n'y a qu'un enfant).
+
+**Réglages → Utiliser la base partagée**, désactivé par défaut. Tant qu'il l'est, le serveur ne contacte
 jamais le site qui publie la base. Une fois activé, la base est téléchargée puis gardée en mémoire
 24 heures.
 
-**Scanner → Langue** : français ou anglais. Par défaut, l'app suit la langue du navigateur ; un choix
+**Réglages → Langue** : français ou anglais. Par défaut, l'app suit la langue du navigateur ; un choix
 manuel est mémorisé sur l'appareil (cookie `repas-lang`). Le nom et les raccourcis de l'app installée
 suivent la même langue.
 

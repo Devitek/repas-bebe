@@ -12,7 +12,7 @@ let everyone benefit from a fix made once.
 
 ## Use it
 
-In the app, **Scanner → Use the shared database**. It is **off by
+In the app, **Settings → Use the shared database**. It is **off by
 default**: while it is off, your server never contacts the site that publishes the database.
 
 Once enabled, the server downloads

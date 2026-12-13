@@ -30,7 +30,7 @@ import { PhotoZoom } from '../components/PhotoZoom'
 import { CodeSheet } from '../components/product/CodeSheet'
 import type { CodeSheetMode } from '../components/product/CodeSheet'
 import type { Category, Rating } from '../db/schema'
-import { RatingChoices } from '../components/rating/Rating'
+import { ForKid, RatingChoices, useRatingChild } from '../components/rating/Rating'
 import { RATING } from '../lib/ratings'
 import { correctionIssueUrl } from '../lib/project'
 import { buttonClass } from '../components/ui/Button'
@@ -122,6 +122,9 @@ function ProductPage() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [merge, setMerge] = useState<MergeSide | null>(null)
   const [busy, setBusy] = useState(false)
+  // Plusieurs enfants : note et « Proposer dans les menus » de l'enfant courant
+  const kid = useRatingChild()
+  const kidName = kid?.name ?? ''
   // Passage en « Pas aimé » : proposer de le retirer des prochains menus
   const [askRemove, setAskRemove] = useState(false)
 
@@ -237,11 +240,19 @@ function ProductPage() {
   }
 
   const p = detail.product
-  const menuLabels = detail.menuSlots.map((m) => {
+  // Menus de la semaine de tous les enfants ; s'il y en a plusieurs, chaque
+  // case porte le prénom (« Lou · dimanche midi »), l'enfant courant d'abord.
+  const menuSlots = kid
+    ? [...detail.menuSlots].sort((a, b) => Number(b.childId === detail.childId) - Number(a.childId === detail.childId))
+    : detail.menuSlots
+  const menuItems = menuSlots.map((m) => {
     const day = dayName(i18n, m.day)
-    const label = m.slot === 'soir' ? t`${day} soir` : t`${day} midi`
-    return label.replace(/^./, (c) => c.toLocaleUpperCase(i18n.locale))
+    const slotLabel = m.slot === 'soir' ? t`${day} soir` : t`${day} midi`
+    const childName = m.childName
+    const label = kid ? t`${childName} · ${slotLabel}` : slotLabel.replace(/^./, (c) => c.toLocaleUpperCase(i18n.locale))
+    return { key: `${m.childId}-${m.day}-${m.slot}`, label }
   })
+  const menuLabels = menuItems.map((m) => m.label)
   const changedWords = joinList(
     i18n,
     (['name', 'brand', 'slot', 'category', 'stock', 'units', 'rating', 'inMenus'] as const)
@@ -365,7 +376,7 @@ function ProductPage() {
 
           {/* Il a aimé ? (brouillon) */}
           <section className="pcard">
-            <div className="pcard__head">
+            <div className={`pcard__head${kid ? ' pcard__head--kid' : ''}`}>
               <h2 className="pcard__title">
                 <Trans>Il a aimé ?</Trans>
               </h2>
@@ -374,19 +385,45 @@ function ProductPage() {
                   <Trans>● modifié</Trans>
                 </span>
               )}
+              {kid && <ForKid child={kid} />}
             </div>
-            <RatingChoices value={draft.rating} onChange={pickRating} muted label={t`Note du pot`} />
+            <RatingChoices
+              value={draft.rating}
+              onChange={pickRating}
+              muted
+              label={kid ? t`Note de ${kidName} pour ce pot` : t`Note du pot`}
+            />
             <p className="pcard__help">
               {ratingPrefix && `${ratingPrefix} `}
-              {draft.rating ? <Trans>Touche la note choisie pour l’enlever.</Trans> : <Trans>La note vaut pour ce pot partout.</Trans>}
+              {kid ? (
+                <>
+                  {draft.rating && (
+                    <>
+                      <Trans>Touche la note choisie pour l’enlever.</Trans>{' '}
+                    </>
+                  )}
+                  <Trans>Note de {kidName}. Change d'enfant en haut du menu pour noter pour un autre.</Trans>
+                </>
+              ) : draft.rating ? (
+                <Trans>Touche la note choisie pour l’enlever.</Trans>
+              ) : (
+                <Trans>La note vaut pour ce pot partout.</Trans>
+              )}
             </p>
             {askRemove && draft.rating === 'pas_aime' && draft.inMenus && (
               <div className="rremove" role="status">
                 <span>
-                  <Trans>
-                    <b>Il n'aime pas ce pot.</b> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le
-                    choisir à la main.
-                  </Trans>
+                  {kid ? (
+                    <Trans>
+                      <b>{kidName} n'aime pas ce pot.</b> Le retirer de ses prochains menus ? Il reste en stock, tu pourras
+                      toujours le choisir à la main.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      <b>Il n'aime pas ce pot.</b> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le
+                      choisir à la main.
+                    </Trans>
+                  )}
                 </span>
                 <div className="rremove__actions">
                   <Button
@@ -418,7 +455,7 @@ function ProductPage() {
             >
               <span className="switchrow__text">
                 <span className="switchrow__title">
-                  <Trans>Proposer dans les menus</Trans>
+                  {kid ? <Trans>Proposer dans les menus de {kidName}</Trans> : <Trans>Proposer dans les menus</Trans>}
                   {dirty.inMenus && (
                     <span className="field__modified">
                       {' '}
@@ -427,7 +464,11 @@ function ProductPage() {
                   )}
                 </span>
                 <span className="switchrow__help">
-                  <Trans>Désactivé : jamais tiré au sort, mais toujours disponible en remplacement.</Trans>
+                  {kid ? (
+                    <Trans>Désactivé : jamais tiré au sort pour {kidName}, mais toujours disponible en remplacement.</Trans>
+                  ) : (
+                    <Trans>Désactivé : jamais tiré au sort, mais toujours disponible en remplacement.</Trans>
+                  )}
                 </span>
               </span>
               <span className="switch" aria-hidden="true">
@@ -470,12 +511,12 @@ function ProductPage() {
               {menuLabels.length > 0 && (
                 <section className="pcard">
                   <h2 className="pcard__title">
-                    <Trans>Dans le menu de la semaine</Trans>
+                    {kid ? <Trans>Dans les menus de la semaine</Trans> : <Trans>Dans le menu de la semaine</Trans>}
                   </h2>
                   <div className="chips">
-                    {menuLabels.map((l) => (
-                      <span className="chip" key={l}>
-                        {l}
+                    {menuItems.map((m) => (
+                      <span className="chip" key={m.key}>
+                        {m.label}
                       </span>
                     ))}
                   </div>

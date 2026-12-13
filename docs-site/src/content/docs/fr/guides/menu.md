@@ -7,6 +7,10 @@ description: Générer, ajuster et valider le menu de la semaine.
 
 ## Générer le menu
 
+Chaque enfant a son menu : le prénom en haut de l'écran indique de qui c'est le menu (voir
+[Enfants et réglages](/repas-bebe/fr/guides/profiles/)).
+
+
 Dans l'onglet **Menu**, « Générer le menu » crée un brouillon pour la semaine : un pot le midi et un
 pot le soir, du lundi au dimanche, à partir des pots en stock.
 
@@ -41,5 +45,5 @@ régénéré, mais tu peux encore remplacer un pot : l'ancien revient dans le st
 
 Les flèches ‹ › passent d'une semaine à l'autre ; l'adresse garde la semaine (`/?semaine=2026-11-23`),
 tu peux la mettre en favori. La semaine suivante peut se préparer avant de valider la semaine en
-cours : les pots déjà prévus dans un menu non validé ne sont pas proposés deux fois. Les semaines
+cours : les pots déjà prévus dans un menu non validé (une autre semaine, ou un autre enfant) ne sont pas proposés deux fois. Les semaines
 passées sont en lecture seule, mais tu peux toujours y noter les pots.

@@ -12,7 +12,7 @@ enregistrés comme deux produits sans lien. Chaque instance de Repas Bébé corr
 
 ## L'utiliser
 
-Dans l'app, **Scanner → « Utiliser la base partagée »**. Elle est **désactivée par défaut** : tant
+Dans l'app, **Réglages → Utiliser la base partagée**. Elle est **désactivée par défaut** : tant
 qu'elle l'est, ton serveur ne contacte jamais le site qui la publie.
 
 Une fois activée, le serveur télécharge
