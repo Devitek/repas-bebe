@@ -3,7 +3,7 @@ import { msg, plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, CategorySelect, PotIcon, Segmented, Stepper, TextField, Thumb, useToast } from '../ui'
 import { registerBarcode } from '../../server/products'
-import { suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
+import { normalizeUnitSize, suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
 import { CATEGORY } from '../../lib/categories'
 import { formatBarcode } from '../../lib/ean'
 import { isNetworkError } from '../../lib/errors'
@@ -59,6 +59,10 @@ export function NewCodeForm({
   const [query, setQuery] = useState('')
   const [name, setName] = useState(sharedName ?? off?.name ?? '')
   const [brand, setBrand] = useState(shared?.brand ?? off?.brand ?? '')
+  // Contenance d'un pot : préremplie (base partagée, puis Open Food Facts), modifiable
+  const [unitSizeText, setUnitSizeText] = useState(shared?.unitSize ?? unitSizeFrom(off?.quantity) ?? '')
+  const unitSizeValue = normalizeUnitSize(unitSizeText)
+  const unitSizeInvalid = choice === 'new' && unitSizeValue === undefined
   const [slot, setSlot] = useState<Slot>(shared?.slot ?? guess.slot)
   const [category, setCategory] = useState<Category>(
     (shared?.slot ?? guess.slot) === 'soir' ? 'vege' : (shared?.category ?? guess.category),
@@ -90,21 +94,25 @@ export function NewCodeForm({
 
   const chosen = products.find((p) => p.id === existingId)
   const chosenName = chosen?.name
-  const missing = choice === 'new' ? !name.trim() : existingId === null
+  const missing = choice === 'new' ? !name.trim() || unitSizeInvalid : existingId === null
   const sub =
     choice === 'existing'
       ? chosen
         ? t`rattaché à « ${chosenName} »`
         : t`choisis le produit`
-      : name.trim()
-        ? t`nouveau produit`
-        : t`il manque le nom`
+      : !name.trim()
+        ? t`il manque le nom`
+        : unitSizeInvalid
+          ? t`contenance illisible`
+          : t`nouveau produit`
 
   const save = async () => {
     if (missing) return
     setSaving(true)
     try {
-      const unitSize = shared?.unitSize ?? unitSizeFrom(off?.quantity) ?? undefined
+      // Produit existant : complète sa contenance s'il n'en a pas ; nouveau produit : celle saisie
+      const unitSize =
+        choice === 'existing' ? (shared?.unitSize ?? unitSizeFrom(off?.quantity) ?? undefined) : (unitSizeValue ?? undefined)
       const res = await registerBarcode({
         data:
           choice === 'existing'
@@ -349,6 +357,15 @@ export function NewCodeForm({
               onChange={(e) => setName(e.target.value)}
             />
             <TextField label={t`Marque`} value={brand} placeholder={t`Marque`} onChange={(e) => setBrand(e.target.value)} />
+            <TextField
+              label={t`Contenance d'un pot`}
+              value={unitSizeText}
+              placeholder={t`Ex. 200 g`}
+              inputMode="decimal"
+              error={unitSizeInvalid ? t`Écris par exemple « 200 g » ou « 190 ml ».` : undefined}
+              onChange={(e) => setUnitSizeText(e.target.value)}
+              onBlur={() => unitSizeValue && setUnitSizeText(unitSizeValue)}
+            />
             <div className="field">
               <span className="field__label">
                 <Trans>Créneau</Trans>

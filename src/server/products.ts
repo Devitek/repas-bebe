@@ -259,10 +259,11 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           .set({ imageUrl: data.imageUrl })
           .where(and(eq(products.id, productId), isNull(products.imageUrl)))
       }
-      if (data.unitSize) {
+      const unitSize = normalizeUnitSize(data.unitSize)
+      if (unitSize) {
         await db
           .update(products)
-          .set({ unitSize: data.unitSize })
+          .set({ unitSize })
           .where(and(eq(products.id, productId), isNull(products.unitSize)))
       }
     } else if (data.newProduct) {
@@ -272,7 +273,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           name: data.newProduct.name,
           brand: data.newProduct.brand ?? null,
           imageUrl: data.newProduct.imageUrl ?? null,
-          unitSize: data.newProduct.unitSize ?? null,
+          unitSize: normalizeUnitSize(data.newProduct.unitSize) ?? null,
           // Les pots du soir sont toujours végé
           category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
           slot: data.newProduct.slot,
