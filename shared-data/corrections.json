@@ -304,7 +304,8 @@
           "code": "4062300056497",
           "units": 2
         }
-      ]
+      ],
+      "unitSize": "190 g"
     },
     {
       "codes": [
@@ -347,6 +348,8 @@
           "units": 1
         }
       ],
+      "name": "Blanquette de volaille",
+      "brand": "U Tout Petits Bio",
       "category": "dinde"
     },
     {
