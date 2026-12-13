@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Repas Bébé · maquettes HTML</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="tokens-extra.css"><link rel="stylesheet" href="tokens-profils.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="site.css">
+<script src="avatars.js"></script><script src="lib.js"></script><script src="screens-b2.js"></script><script src="screens-b3.js"></script><script src="screens-b4.js"></script><script src="screens-b4bis.js"></script>
+<style>body{padding:24px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.bar button{height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--bord);background:var(--carte);font-weight:700}.bar button.on{background:var(--texte);color:#fff;border-color:var(--texte)}
+.grid{display:flex;flex-wrap:wrap;gap:24px}.it{display:flex;flex-direction:column;gap:6px}.it span{font:700 13px/1.3 var(--font)}iframe{border:0;border-radius:18px;box-shadow:var(--ombre-2);background:var(--fond)}</style></head>
+<body><h1 style="font:var(--t-ecran);margin-bottom:12px">Repas Bébé · maquettes HTML (briefs n° 2 et n° 3)</h1>
+<div class="bar" id="b"></div><div class="bar" id="w"></div><div class="grid" id="g"></div>
+<script>
+let brief=2,w=390;const W={1280:[1280,800],390:[390,844],360:[360,740]};
+function draw(){b.innerHTML=[2,3,4,41].map(x=>`<button class="${x==brief?'on':''}" onclick="brief=${x};draw()">Brief n° ${x==41?"4 bis":x}</button>`).join('');
+w.innerHTML=[390,360,1280].map(x=>`<button class="${x==w?'on':''}" onclick="w=${x};draw()">${x} px</button>`).join('');
+const sc=w==1280?.5:.8;
+g.innerHTML=Object.values(SCREENS).filter(s=>s.brief==brief&&(s.widths||[1280,390,360]).includes(w)).map(s=>`<div class="it"><span>${s.fileId||s.id} · ${s.slug}</span><div style="width:${W[w][0]*sc}px;height:${W[w][1]*sc}px;overflow:hidden"><iframe src="render.html?id=${s.id}" width="${W[w][0]}" height="${W[w][1]}" style="transform:scale(${sc});transform-origin:0 0"></iframe></div></div>`).join('')}
+draw();
+</script></body></html>
