@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Repas Bébé">
+  <rect width="512" height="512" rx="112" fill="#c1523a"/>
+  <rect x="150" y="107" width="212" height="56" rx="20" fill="#faf6f0"/>
+  <rect x="152" y="150" width="208" height="248" rx="56" fill="none" stroke="#faf6f0" stroke-width="31"/>
+  <rect x="194" y="277" width="124" height="26" rx="13" fill="#faf6f0"/>
+</svg>
