@@ -38,6 +38,7 @@ import { buttonClass } from '../components/ui/Button'
 import { formatBarcode } from '../lib/ean'
 import { dayName, joinList } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
+import { normalizeUnitSize } from '../lib/suggest'
 
 export type ProductFrom = 'menu' | 'stock' | 'scan'
 
@@ -66,6 +67,8 @@ type Detail = Awaited<ReturnType<typeof getProductDetail>> & {}
 type Draft = {
   name: string
   brand: string
+  /** Contenance d'un pot, telle que saisie (« 200 g ») */
+  unitSize: string
   slot: 'midi' | 'soir'
   category: Category
   stock: number
@@ -87,6 +90,7 @@ const BACK: Record<ProductFrom, { label: MessageDescriptor; to: '/' | '/stock' |
 const FIELD_WORDS: Record<string, MessageDescriptor> = {
   name: msg`le nom`,
   brand: msg`la marque`,
+  unitSize: msg`la contenance`,
   slot: msg`le créneau`,
   category: msg`la catégorie`,
   stock: msg`le stock`,
@@ -101,6 +105,7 @@ function toDraft(d: NonNullable<Detail>): Draft {
   return {
     name: d.product.name,
     brand: d.product.brand ?? '',
+    unitSize: d.product.unitSize ?? '',
     slot: d.product.slot,
     category: d.product.category,
     stock: d.product.stock,
@@ -151,9 +156,13 @@ function ProductPage() {
   // Autorisations malgré l'âge modifiées, enfant par enfant
   const allowIds = new Set([...Object.keys(draft.allowed), ...Object.keys(original.allowed)].map(Number))
   const dirtyAllowed = [...allowIds].filter((id) => !!draft.allowed[id] !== !!original.allowed[id])
+  // Contenance : forme canonique (« 200 g ») ; undefined = illisible
+  const unitSizeValue = normalizeUnitSize(draft.unitSize)
+  const unitSizeInvalid = unitSizeValue === undefined
   const dirty = {
     name: draft.name.trim() !== original.name,
     brand: draft.brand.trim() !== original.brand,
+    unitSize: (unitSizeValue ?? '') !== original.unitSize,
     slot: draft.slot !== original.slot,
     category: effectiveCategory !== original.category && !(draft.slot !== original.slot && draft.slot === 'soir'),
     stock: draft.stock !== original.stock,
@@ -165,11 +174,13 @@ function ProductPage() {
   }
   const dirtyCodes = new Set(detail.codes.filter((c) => draft.units[c.code] !== c.unitsPerPack).map((c) => c.code))
   const changeCount =
-    (['name', 'brand', 'slot', 'category', 'stock', 'rating', 'inMenus', 'minAge'] as const).filter((k) => dirty[k]).length +
+    (['name', 'brand', 'unitSize', 'slot', 'category', 'stock', 'rating', 'inMenus', 'minAge'] as const).filter((k) => dirty[k]).length +
     dirtyCodes.size +
     dirtyAllowed.length
   const isDirty = changeCount > 0
   const nameMissing = !draft.name.trim()
+  // Enregistrement impossible : nom vide ou contenance illisible
+  const blocked = nameMissing || unitSizeInvalid
 
   // Garde de sortie (navigation interne + fermeture de l'onglet) ; refs pour
   // lire l'état à jour, et laisser passer après une suppression.
@@ -186,7 +197,7 @@ function ProductPage() {
   const refresh = () => router.invalidate()
 
   const save = async () => {
-    if (nameMissing) return false
+    if (blocked) return false
     setSaving(true)
     try {
       await saveProduct({
@@ -194,6 +205,7 @@ function ProductPage() {
           productId: detail.product.id,
           name: draft.name,
           brand: draft.brand || null,
+          ...(dirty.unitSize ? { unitSize: unitSizeValue ?? null } : {}),
           slot: draft.slot,
           category: effectiveCategory,
           stock: draft.stock,
@@ -275,13 +287,15 @@ function ProductPage() {
   const menuLabels = menuItems.map((m) => m.label)
   const changedWords = joinList(
     i18n,
-    (['name', 'brand', 'slot', 'category', 'stock', 'units', 'minAge', 'allowed', 'rating', 'inMenus'] as const)
+    (['name', 'brand', 'unitSize', 'slot', 'category', 'stock', 'units', 'minAge', 'allowed', 'rating', 'inMenus'] as const)
       .filter((k) => dirty[k])
       .map((k) => i18n._(FIELD_WORDS[k])),
   )
   const saveLabel = nameMissing
     ? t`Le nom est obligatoire`
-    : i18n._(
+    : unitSizeInvalid
+      ? t`Contenance illisible`
+      : i18n._(
         msg({
           message: plural(changeCount, {
             one: '# modification non enregistrée',
@@ -293,7 +307,8 @@ function ProductPage() {
   const codeCount = detail.codes.length
   const removedCode = removeCode ? formatBarcode(removeCode) : ''
   const productStock = p.stock
-  const unitSize = p.unitSize
+  // Contenance affichée : celle du brouillon si elle est lisible
+  const unitSize = unitSizeValue ?? null
   const originalStock = original.stock
   const ratingBefore = original.rating ? i18n._(RATING[original.rating].label) : t`pas de note`
   const ratingPrefix = dirty.rating ? t`Avant : ${ratingBefore}.` : draft.rating ? '' : t`Pas encore noté.`
@@ -318,7 +333,7 @@ function ProductPage() {
           <Button variant="secondary" className="savebar__cancel" onClick={cancel} disabled={saving}>
             <Trans>Annuler</Trans>
           </Button>
-          <Button className="savebar__save" onClick={() => void save()} disabled={nameMissing} loading={saving} loadingLabel={t`Enregistrement…`}>
+          <Button className="savebar__save" onClick={() => void save()} disabled={blocked} loading={saving} loadingLabel={t`Enregistrement…`}>
             <Trans>Enregistrer</Trans>
           </Button>
         </div>
@@ -358,6 +373,16 @@ function ProductPage() {
                 placeholder={t`Marque`}
                 modified={dirty.brand}
                 onChange={(e) => setDraft({ ...draft, brand: e.target.value })}
+              />
+              <TextField
+                label={t`Contenance d'un pot`}
+                value={draft.unitSize}
+                placeholder={t`Ex. 200 g`}
+                inputMode="decimal"
+                modified={dirty.unitSize}
+                error={unitSizeInvalid ? t`Écris par exemple « 200 g » ou « 190 ml ».` : undefined}
+                onChange={(e) => setDraft({ ...draft, unitSize: e.target.value })}
+                onBlur={() => unitSizeValue && setDraft((d) => ({ ...d, unitSize: unitSizeValue }))}
               />
             </div>
           </section>

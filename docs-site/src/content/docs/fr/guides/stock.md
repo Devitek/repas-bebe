@@ -22,7 +22,8 @@ Touche un produit pour ouvrir sa fiche. Les changements sont des brouillons : le
 marqués « ● modifié » et une barre propose « Annuler » ou « Enregistrer ». Quitter avec des changements
 demande confirmation.
 
-- **Nom, marque, créneau et catégorie** (les pots du soir sont toujours végétariens).
+- **Nom, marque, contenance d'un pot** (« 200 g », « 190 ml » ; lue sur Open Food Facts quand elle y
+  figure), **créneau et catégorie** (les pots du soir sont toujours végétariens).
 - **Âge recommandé** : « dès N mois », ou inconnu. Pour chaque enfant, la fiche indique si le pot convient
   à son âge ; pour un enfant trop jeune, **Autoriser dans les menus de {prénom}** permet de le proposer
   quand même.

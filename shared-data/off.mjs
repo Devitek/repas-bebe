@@ -122,3 +122,18 @@ export async function fetchOff(code, { timeoutMs = 8000 } = {}) {
   const json = await res.json()
   return json.status === 1 && json.product ? json.product : null
 }
+
+/**
+ * Contenance saisie à la main → forme canonique (« 200 g ») : « 200 », « 200g »,
+ * « 0,2 kg », « 190 ml »… Unité par défaut : g. Vide → null ; illisible → undefined.
+ */
+export function normalizeUnitSize(input) {
+  const s = String(input ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+  if (!s) return null
+  const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|kg|ml|cl|l)?$/)
+  if (!m) return undefined
+  const value = Number(m[1].replace(',', '.'))
+  if (!Number.isFinite(value) || value <= 0 || value > 5000) return undefined
+  const unit = m[2] === 'gr' || !m[2] ? 'g' : m[2]
+  return `${m[1].replace('.', ',')} ${unit}`
+}
