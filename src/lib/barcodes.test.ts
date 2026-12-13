@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { eanStatus, formatBarcode, formatTyping } from './ean'
-import { suggestFromName, suggestMinAge, suggestUnits, unitSizeFrom } from './suggest'
+import { normalizeUnitSize, suggestFromName, suggestMinAge, suggestUnits, unitSizeFrom } from './suggest'
 import { findCandidates, findDuplicatePairs, isEanSibling, nameSimilarity } from './match'
 import type { CodeRef } from './match'
 
@@ -125,5 +125,18 @@ describe('suggestMinAge', () => {
   it('renvoie null sans âge', () => {
     expect(suggestMinAge('Jardinière de légumes', ['en:baby-foods'])).toBeNull()
     expect(suggestMinAge('Pot de 200 g')).toBeNull()
+  })
+})
+
+describe('normalizeUnitSize', () => {
+  it('met la contenance saisie en forme', () => {
+    expect(normalizeUnitSize('200')).toBe('200 g')
+    expect(normalizeUnitSize(' 200g ')).toBe('200 g')
+    expect(normalizeUnitSize('190 ML')).toBe('190 ml')
+    expect(normalizeUnitSize('0,2 kg')).toBe('0,2 kg')
+    expect(normalizeUnitSize('250 gr')).toBe('250 g')
+    expect(normalizeUnitSize('')).toBeNull()
+    expect(normalizeUnitSize('deux pots')).toBeUndefined()
+    expect(normalizeUnitSize('0 g')).toBeUndefined()
   })
 })

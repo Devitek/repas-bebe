@@ -1175,6 +1175,18 @@ msgid "Contenance"
 msgstr "Jar size"
 
 #: src/routes/produit.$id.tsx
+msgid "Contenance d'un pot"
+msgstr "Jar size"
+
+#: src/routes/produit.$id.tsx
+msgid "Contenance illisible"
+msgstr "Unreadable jar size"
+
+#: src/server/products.ts
+msgid "Contenance illisible : écris par exemple « 200 g »."
+msgstr "Unreadable jar size: write for example “200 g”."
+
+#: src/routes/produit.$id.tsx
 msgid "Contenance inconnue."
 msgstr "Unknown size."
 
@@ -1370,6 +1382,10 @@ msgstr "Likely duplicates"
 msgid "Écarts"
 msgstr "Differences"
 
+#: src/routes/produit.$id.tsx
+msgid "Écris par exemple « 200 g » ou « 190 ml »."
+msgstr "Write for example “200 g” or “190 ml”."
+
 #: src/components/rating/RatingSheet.tsx
 msgid "Effacer la note"
 msgstr "Clear the rating"
@@ -1434,6 +1450,10 @@ msgstr "Save the code"
 #: src/routes/reglages.tsx
 msgid "Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi."
 msgstr "Send the project what you corrected on your jars. You choose what."
+
+#: src/routes/produit.$id.tsx
+msgid "Ex. 200 g"
+msgstr "E.g. 200 g"
 
 #: src/components/profile/ProfileForm.tsx
 msgid "Ex. Noé"
@@ -1716,6 +1736,10 @@ msgstr "the category"
 #: src/routes/reglages_.partage.tsx
 msgid "La comparaison continue sur ton serveur, et ta liste t'attendra ici, sur ce téléphone comme sur les autres."
 msgstr "The comparison goes on on your server, and your list will wait for you here, on this phone and the others."
+
+#: src/routes/produit.$id.tsx
+msgid "la contenance"
+msgstr "the jar size"
 
 #: src/routes/enfants.$id.tsx
 msgid "la date de naissance"

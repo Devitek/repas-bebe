@@ -6,7 +6,7 @@ import { msg } from '@lingui/core/macro'
 import type { Category } from '../db/schema'
 import { guessFromName } from '../../shared-data/off.mjs'
 
-export { normalize, suggestMinAge, suggestUnits, unitSizeFrom } from '../../shared-data/off.mjs'
+export { normalize, normalizeUnitSize, suggestMinAge, suggestUnits, unitSizeFrom } from '../../shared-data/off.mjs'
 
 /** `matched` : ce qui a été reconnu dans le nom, à afficher avec `i18n._(…)`. */
 export type Suggestion = { category: Category; slot: 'midi' | 'soir'; matched: MessageDescriptor | null }

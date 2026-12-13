@@ -33,3 +33,4 @@ export function unitSizeFrom(quantity: string | null | undefined): string | null
 export function suggestMinAge(name: string | null | undefined, tags?: readonly string[]): number | null
 export function offValues(product: OffProduct | null | undefined): OffValues
 export function fetchOff(code: string, opts?: { timeoutMs?: number }): Promise<OffProduct | null>
+export function normalizeUnitSize(input: string | null | undefined): string | null | undefined

@@ -5,7 +5,7 @@ import { db } from '../db'
 import { products, barcodes, menus, menuEntries, dismissedDuplicates, children, childProducts } from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
-import { fetchOff, offValues } from '../../shared-data/off.mjs'
+import { fetchOff, normalizeUnitSize, offValues } from '../../shared-data/off.mjs'
 import { saveOffSnapshot } from './share-store'
 import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
@@ -496,6 +496,8 @@ export const saveProduct = createServerFn({ method: 'POST' })
       codes: { code: string; unitsPerPack: number }[]
       rating?: Rating | null
       inMenus?: boolean
+      // Contenance d'un pot (« 200 g » ; null : inconnue)
+      unitSize?: string | null
       // Âge recommandé (mois, null = inconnu) et autorisations de chaque enfant
       minAgeMonths?: number | null
       ageAllowed?: { childId: number; allowed: boolean }[]
@@ -504,6 +506,10 @@ export const saveProduct = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const name = data.name.trim()
     if (!name) throw new Error(t(serverI18n())`Le nom est obligatoire`)
+    const unitSize = data.unitSize === undefined ? undefined : normalizeUnitSize(data.unitSize)
+    if (data.unitSize !== undefined && unitSize === undefined) {
+      throw new Error(t(serverI18n())`Contenance illisible : écris par exemple « 200 g ».`)
+    }
     const perChild = data.rating !== undefined || data.inMenus !== undefined
     const child = perChild ? await requireChild() : null
     await db.transaction(async (tx) => {
@@ -517,6 +523,7 @@ export const saveProduct = createServerFn({ method: 'POST' })
           category: data.slot === 'soir' ? 'vege' : data.category,
           stock: Math.max(0, Math.round(data.stock)),
           ...(data.minAgeMonths !== undefined ? { minAgeMonths: cleanAge(data.minAgeMonths) } : {}),
+          ...(unitSize !== undefined ? { unitSize } : {}),
         })
         .where(eq(products.id, data.productId))
       for (const a of data.ageAllowed ?? []) {
