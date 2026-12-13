@@ -2,7 +2,20 @@
   "name": "repas-bebe",
   "version": "1.7.0",
   "private": true,
+  "description": "Self-hosted baby food planner: scan jars, track stock, plan varied weekly menus.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Devitek/repas-bebe.git"
+  },
+  "homepage": "https://devitek.github.io/repas-bebe/",
+  "bugs": {
+    "url": "https://github.com/Devitek/repas-bebe/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",

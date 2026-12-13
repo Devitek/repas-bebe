@@ -33,7 +33,10 @@ export const Route = createRootRoute({
       { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
     ],
     links: [
-      { rel: 'manifest', href: '/manifest.json' },
+      // use-credentials : derrière un proxy d'authentification par cookie, le
+      // navigateur chargerait sinon le manifeste sans cookie (redirection
+      // vers la page de connexion) et l'app ne serait plus installable.
+      { rel: 'manifest', href: '/manifest.json', crossOrigin: 'use-credentials' },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

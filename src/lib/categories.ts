@@ -32,9 +32,3 @@ export const CATEGORY_ORDER: Category[] = [
   'canard',
   'autre',
 ]
-
-export function categoryLabel(code: string | null | undefined): string {
-  return code && code in CATEGORY ? CATEGORY[code as Category].label : 'Autre'
-}
-
-export const SLOT_LABEL = { midi: 'Midi', soir: 'Soir' } as const
