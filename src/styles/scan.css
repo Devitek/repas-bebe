@@ -195,6 +195,20 @@
   font-size: var(--fs-12-5); line-height: 1.4;
 }
 
+/* Âge recommandé d'un nouveau pot (35a) : source, sélecteur, effet par enfant */
+.agefield__label { display: flex; align-items: center; gap: var(--e-2); }
+.agefield__src {
+  margin-left: auto;
+  padding: 3px 8px; border-radius: var(--r-pill);
+  background: var(--info-doux); color: var(--info-texte);
+  font-size: var(--fs-11-5); font-weight: 700;
+}
+.agefield__help { font-size: var(--fs-12-5); color: var(--texte-2); line-height: 1.4; }
+.agefield__kid { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.agefield__kid .child-avatar { flex: none; }
+.agefield__kidtext { font: 500 var(--fs-12-5)/1.35 var(--font); color: var(--texte-3); }
+.agefield__kidtext b { color: var(--texte); font-weight: 700; }
+
 .count { display: flex; flex-direction: column; gap: var(--e-2); }
 .count__hint { font-size: var(--fs-12-5); color: var(--info-texte); text-align: center; }
 

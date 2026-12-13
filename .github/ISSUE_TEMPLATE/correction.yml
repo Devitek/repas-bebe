@@ -71,6 +71,12 @@ body:
     attributes:
       label: Contenance d’un pot / Jar size
       placeholder: 200 g
+  - type: input
+    id: min_age
+    attributes:
+      label: Âge recommandé (mois) / Recommended age (months)
+      description: Tel qu'écrit sur le pot (« dès 8 mois » : 8). / As written on the jar (“from 8 months”: 8).
+      placeholder: '8'
   - type: textarea
     id: notes
     attributes:

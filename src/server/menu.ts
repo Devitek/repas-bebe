@@ -7,7 +7,7 @@ import { products, menus, menuEntries, children, childProducts } from '../db/sch
 import type { ChildProduct } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { productsForChild, requireChild } from './children-store'
-import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf } from './menu-logic'
+import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf, suitsAge } from './menu-logic'
 
 // ---------- Semaines ----------
 
@@ -76,10 +76,18 @@ async function reservedElsewhere(childId: number, weekStart: string) {
 
 const PAST_WEEK = msg`Cette semaine est passée : son menu ne peut plus être modifié.`
 
+// Âge de l'enfant en mois, calculé sur le téléphone (la date de naissance n'en
+// sort jamais) et envoyé seulement pour ce calcul. Absent : pas de filtre d'âge.
+type AgeInput = { ageMonths?: number | null }
+function ageOf(data: AgeInput): number | null {
+  const a = data.ageMonths
+  return typeof a === 'number' && Number.isInteger(a) && a >= 0 && a < 240 ? a : null
+}
+
 // ---------- Server functions ----------
 
 export const generateMenu = createServerFn({ method: 'POST' })
-  .validator((data: { weekStart?: string }) => data)
+  .validator((data: { weekStart?: string } & AgeInput) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
@@ -99,7 +107,7 @@ export const generateMenu = createServerFn({ method: 'POST' })
     // Les pots prévus dans un autre menu non validé sont déduits du stock
     const { byProduct: reserved } = await reservedElsewhere(child.id, weekStart)
     const inStock = (await productsForChild(child.id))
-      .filter((p) => p.stock > 0 && p.inMenus)
+      .filter((p) => p.stock > 0 && p.inMenus && suitsAge(p, ageOf(data)))
       .map((p) => ({ ...p, stock: p.stock - (reserved.get(p.id) ?? 0) }))
       .filter((p) => p.stock > 0)
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
@@ -144,6 +152,8 @@ async function getMenuPayload(menuId: number) {
       productUnitSize: products.unitSize,
       productRating: childProducts.rating,
       productInMenus: sql<boolean | null>`coalesce(${childProducts.inMenus}, true)`,
+      productMinAge: products.minAgeMonths,
+      productAgeAllowed: sql<boolean | null>`coalesce(${childProducts.ageAllowed}, false)`,
     })
     .from(menuEntries)
     .leftJoin(products, eq(menuEntries.productId, products.id))
@@ -178,7 +188,13 @@ export const getWeekInfo = createServerFn()
       .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
       .from(products)
     const { weeks } = await reservedElsewhere(child.id, weekStart)
+    // Pots en stock dont l'âge est connu : sans eux, le filtre d'âge ne change rien
+    const [{ aged }] = await db
+      .select({ aged: sql<number>`count(*)::int` })
+      .from(products)
+      .where(and(sql`${products.stock} > 0`, isNotNull(products.minAgeMonths)))
     return {
+      agedProducts: aged,
       weekStart,
       currentWeekStart: currentWeek(),
       isPast: isPastWeek(weekStart),
@@ -241,7 +257,7 @@ async function loadEntryContext(i18n: I18n, entryId: number) {
 }
 
 export const getAlternatives = createServerFn()
-  .validator((data: { entryId: number }) => data)
+  .validator((data: { entryId: number } & AgeInput) => data)
   .handler(async ({ data }) => {
     const ctx = await loadEntryContext(serverI18n(), data.entryId)
     return rankAlternatives({
@@ -250,6 +266,7 @@ export const getAlternatives = createServerFn()
       plan: ctx.plan,
       candidates: ctx.candidates,
       currentId: ctx.entry.productId,
+      ageMonths: ageOf(data),
     }).map((a) => ({
       productId: a.product.id,
       name: a.product.name,
@@ -260,6 +277,9 @@ export const getAlternatives = createServerFn()
       inMenus: a.product.inMenus,
       available: a.available,
       fallback: a.fallback,
+      tooYoung: a.tooYoung,
+      minAgeMonths: a.product.minAgeMonths,
+      ageAllowed: a.product.ageAllowed,
       // Descripteurs Lingui, réduits à des champs sérialisables (valeurs : nombres
       // et chaînes) : traduits côté client avec i18n._()
       notes: a.notes.map((n) => ({
@@ -273,7 +293,7 @@ export const getAlternatives = createServerFn()
 // Remplace le pot d'un créneau. Sur un menu déjà validé, le stock est
 // corrigé (ancien pot remis en stock, nouveau pot décompté).
 export const replaceEntry = createServerFn({ method: 'POST' })
-  .validator((data: { entryId: number; productId: number }) => data)
+  .validator((data: { entryId: number; productId: number } & AgeInput) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const ctx = await loadEntryContext(i18n, data.entryId)
@@ -284,6 +304,7 @@ export const replaceEntry = createServerFn({ method: 'POST' })
       plan: ctx.plan,
       candidates: ctx.candidates,
       currentId: ctx.entry.productId,
+      ageMonths: ageOf(data),
     }).some((a) => a.product.id === data.productId)
     if (!allowed) throw new Error(t(i18n)`Ce pot ne peut pas être servi à ce créneau (ou plus en stock)`)
 

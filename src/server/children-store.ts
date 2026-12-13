@@ -56,7 +56,12 @@ export async function withChildPrefs(childId: number, rows: Product[]): Promise<
       ),
     )
   const mine = new Map(prefs.filter((p) => p.childId === childId).map((p) => [p.productId, p]))
-  return rows.map((p) => ({ ...p, rating: mine.get(p.id)?.rating ?? null, inMenus: mine.get(p.id)?.inMenus ?? true }))
+  return rows.map((p) => ({
+    ...p,
+    rating: mine.get(p.id)?.rating ?? null,
+    inMenus: mine.get(p.id)?.inMenus ?? true,
+    ageAllowed: mine.get(p.id)?.ageAllowed ?? false,
+  }))
 }
 
 /** Tous les produits, vus par un enfant. */
@@ -64,16 +69,17 @@ export async function productsForChild(childId: number): Promise<ChildProduct[]>
   return withChildPrefs(childId, await db.select().from(products))
 }
 
-/** Enregistre la note et / ou le choix « Proposer dans les menus » d'un enfant. */
+/** Enregistre la note, « Proposer dans les menus » et / ou l'autorisation d'âge d'un enfant. */
 export async function setChildPrefs(
   childId: number,
   productId: number,
-  prefs: { rating?: ChildProduct['rating']; inMenus?: boolean },
+  prefs: { rating?: ChildProduct['rating']; inMenus?: boolean; ageAllowed?: boolean },
   tx: Pick<typeof db, 'insert'> = db,
 ) {
   const set = {
     ...(prefs.rating !== undefined ? { rating: prefs.rating } : {}),
     ...(prefs.inMenus !== undefined ? { inMenus: prefs.inMenus } : {}),
+    ...(prefs.ageAllowed !== undefined ? { ageAllowed: prefs.ageAllowed } : {}),
   }
   if (Object.keys(set).length === 0) return
   await tx

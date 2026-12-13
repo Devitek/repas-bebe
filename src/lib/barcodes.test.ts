@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { eanStatus, formatBarcode, formatTyping } from './ean'
-import { suggestFromName, suggestUnits, unitSizeFrom } from './suggest'
+import { suggestFromName, suggestMinAge, suggestUnits, unitSizeFrom } from './suggest'
 import { findCandidates, findDuplicatePairs, isEanSibling, nameSimilarity } from './match'
 import type { CodeRef } from './match'
 
@@ -98,5 +98,21 @@ describe('rapprochements pot unitaire ⇄ pack', () => {
     ])
     expect(pairs).toHaveLength(1)
     expect([pairs[0].keepId, pairs[0].dropId]).toEqual([1, 2])
+  })
+})
+
+describe('suggestMinAge', () => {
+  it("lit l'âge dans les catégories Open Food Facts", () => {
+    expect(suggestMinAge('Purée', ['en:baby-foods', 'en:from-8-months'])).toBe(8)
+    expect(suggestMinAge(null, ['en:from-18-months'])).toBe(18)
+  })
+  it("lit l'âge dans le nom", () => {
+    expect(suggestMinAge('Carottes et pois dès 6 mois')).toBe(6)
+    expect(suggestMinAge('Légumes à partir de 12 mois')).toBe(12)
+    expect(suggestMinAge('Purée 8 m+')).toBe(8)
+  })
+  it('renvoie null sans âge', () => {
+    expect(suggestMinAge('Jardinière de légumes', ['en:baby-foods'])).toBeNull()
+    expect(suggestMinAge('Pot de 200 g')).toBeNull()
   })
 })

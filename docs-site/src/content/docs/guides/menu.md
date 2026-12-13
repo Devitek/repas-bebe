@@ -21,6 +21,9 @@ and one for **Dinner**, Monday to Sunday, from the jars in stock.
   vegetarian lunch jar takes their place, with a warning.
 - Jars rated **Loved** come back a little more often; jars rated **Disliked** step
   aside. Jars removed from menus are never picked.
+- Jars that are **too old for the child** (« from 12 months » for a 9-month-old) are never picked,
+  unless they are allowed on their product page for that child. Jars with no known age are picked as
+  usual. Without a date of birth on this phone, there is no age filter, and a banner says so.
 - The menu never plans more jars than the stock.
 
 **Regenerate** draws another menu among the best ones.
@@ -33,6 +36,9 @@ planned twice this week, lunch jar served at dinner… Tap one to swap it; **Can
 undoes it.
 
 ![Replace a jar](../../../assets/shots/en/replace.png)
+
+Jars too old for the child come last, under **Not suitable for {name}**: you can still pick them by
+hand.
 
 Tap the jar's picture to see it full size, with a link to its product page.
 

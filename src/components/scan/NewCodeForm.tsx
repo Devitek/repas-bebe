@@ -7,6 +7,9 @@ import { suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
 import { CATEGORY } from '../../lib/categories'
 import { formatBarcode } from '../../lib/ean'
 import { isNetworkError } from '../../lib/errors'
+import { ageLabel } from '../../lib/child'
+import { ChildAvatar } from '../ChildAvatar'
+import { AgeBox, AgeSheet, ageFit, useFromAgeLabel, useKidAges } from '../product/AgeSheet'
 import type { Category, ProductRow, SavedResult, Slot, UnknownResult } from './types'
 
 // B — code inconnu : aperçu Open Food Facts, rapprochement, choix
@@ -47,6 +50,7 @@ export function NewCodeForm({
         shared.slot && t`créneau`,
         t`nombre de pots`,
         shared.unitSize && t`contenance`,
+        shared.minAgeMonths && t`âge`,
       ].filter(Boolean)
     : []
 
@@ -60,6 +64,13 @@ export function NewCodeForm({
     (shared?.slot ?? guess.slot) === 'soir' ? 'vege' : (shared?.category ?? guess.category),
   )
   const [units, setUnits] = useState(initialUnits)
+  // Âge recommandé : base partagée, sinon Open Food Facts (catégorie ou nom)
+  const initialAge = shared?.minAgeMonths ?? off?.minAgeMonths ?? null
+  const ageSource = shared?.minAgeMonths ? 'shared' : off?.minAgeMonths ? 'off' : null
+  const [minAge, setMinAge] = useState<number | null>(initialAge)
+  const [ageSheet, setAgeSheet] = useState(false)
+  const kids = useKidAges()
+  const fromAge = useFromAgeLabel()
   const [saving, setSaving] = useState(false)
 
   const candidateIds = new Set(result.candidates.map((c) => c.productId))
@@ -114,6 +125,7 @@ export function NewCodeForm({
                   unitSize,
                   category,
                   slot,
+                  minAgeMonths: minAge,
                 },
                 // Rapprochement proposé mais refusé : ne plus le reproposer
                 rejectedCandidateIds: result.candidates.map((c) => c.productId),
@@ -161,6 +173,9 @@ export function NewCodeForm({
   const guessSlot = guess.slot === 'soir' ? t`soir` : t`midi`
   const guessCategory = i18n._(CATEGORY[guess.category].label)
   const productCount = products.length
+  // Âge deviné par Open Food Facts (pas par la base partagée), pour la note
+  const offAge = ageSource === 'off' && initialAge != null ? fromAge(initialAge).toLocaleLowerCase(i18n.locale) : null
+  const showGuess = !!guess.matched && !shared?.category && !shared?.slot
 
   return (
     <div className="result-card result-card--form">
@@ -354,7 +369,17 @@ export function NewCodeForm({
               </span>
               <CategorySelect value={category} onChange={setCategory} locked={slot === 'soir'} />
             </div>
-            {guess.matched && !shared?.category && !shared?.slot && (
+            {showGuess && offAge ? (
+              <div className="detect">
+                <Trans>
+                  Devinés d'après le nom ({matched}) et Open Food Facts :{' '}
+                  <b>
+                    {guessSlot} · {guessCategory} · {offAge}
+                  </b>
+                  . Vérifie avant d'enregistrer.
+                </Trans>
+              </div>
+            ) : showGuess ? (
               <div className="detect">
                 <Trans>
                   Devinés d'après le nom ({matched}) :{' '}
@@ -364,7 +389,61 @@ export function NewCodeForm({
                   . Vérifie avant d'enregistrer.
                 </Trans>
               </div>
-            )}
+            ) : offAge ? (
+              <div className="detect">
+                <Trans>
+                  Deviné d'après Open Food Facts : <b>{offAge}</b>. Vérifie avant d'enregistrer.
+                </Trans>
+              </div>
+            ) : null}
+            <div className="field agefield">
+              <span className="field__label agefield__label">
+                <Trans>Âge recommandé</Trans>
+                {ageSource && minAge === initialAge && (
+                  <span className="agefield__src">
+                    {ageSource === 'shared' ? <Trans>base partagée</Trans> : <Trans>lu sur Open Food Facts</Trans>}
+                  </span>
+                )}
+              </span>
+              <AgeBox value={minAge} onClick={() => setAgeSheet(true)} />
+              {minAge == null ? (
+                <span className="agefield__help">
+                  <Trans>Inconnu : ce pot sera proposé à tous les enfants. Recopie l'âge de l'étiquette s'il y est.</Trans>
+                </span>
+              ) : (
+                kids.map((k) => {
+                  const fit = ageFit(minAge, k.months)
+                  const kidName = k.child.name
+                  const kidAge = k.months != null ? ageLabel(i18n, k.months) : ''
+                  return (
+                    <div className="agefield__kid" key={k.child.id}>
+                      <ChildAvatar child={k.child} size={28} />
+                      <span className="agefield__kidtext">
+                        {fit === 'young' ? (
+                          <Trans>
+                            <b>
+                              {kidName}, {kidAge} :
+                            </b>{' '}
+                            trop jeune, il ne sera pas proposé dans ses menus (autorisable sur la fiche).
+                          </Trans>
+                        ) : fit === 'ok' ? (
+                          <Trans>
+                            <b>
+                              {kidName}, {kidAge} :
+                            </b>{' '}
+                            adapté.
+                          </Trans>
+                        ) : (
+                          <Trans>
+                            <b>{kidName} :</b> âge inconnu sur ce téléphone, il lui sera proposé.
+                          </Trans>
+                        )}
+                      </span>
+                    </div>
+                  )
+                })
+              )}
+            </div>
           </div>
         )}
       </fieldset>
@@ -385,6 +464,14 @@ export function NewCodeForm({
         />
         {countHint && <span className="count__hint">{countHint}</span>}
       </div>
+
+      <AgeSheet
+        open={ageSheet}
+        productName={name.trim() || undefined}
+        value={minAge}
+        onClose={() => setAgeSheet(false)}
+        onValidate={setMinAge}
+      />
 
       <div className="scan-actions scan-actions--form">
         <Button

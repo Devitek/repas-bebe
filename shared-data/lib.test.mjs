@@ -70,6 +70,12 @@ describe('parseIssue', () => {
     )
     expect(entry).toEqual({ codes: [{ code: '3288131500553', units: 1 }], slot: 'soir', category: 'vege' })
   })
+  it("lit l'âge recommandé (« 8 » ou « dès 8 mois »)", () => {
+    const base = { 'Codes-barres / Barcodes': '3288131500553' }
+    expect(parseIssue(issue({ ...base, 'Âge recommandé (mois) / Recommended age (months)': '8' })).minAgeMonths).toBe(8)
+    expect(parseIssue(issue({ ...base, 'Âge recommandé (mois) / Recommended age (months)': 'dès 12 mois' })).minAgeMonths).toBe(12)
+    expect(() => parseIssue(issue({ ...base, 'Âge recommandé (mois) / Recommended age (months)': 'bébé' }))).toThrow(/âge illisible/)
+  })
   it('explique une ligne illisible', () => {
     expect(() => parseIssue(issue({ 'Codes-barres / Barcodes': 'pas un code' }))).toThrow(/illisible/)
   })

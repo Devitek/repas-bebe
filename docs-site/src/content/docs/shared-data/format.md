@@ -36,6 +36,7 @@ It is published at <https://devitek.github.io/repas-bebe/data/corrections.json>.
 | `category` | no | Main protein: `vege`, `poisson`, `boeuf`, `veau`, `agneau`, `poulet`, `dinde`, `porc`, `canard`, `autre`. |
 | `slot` | no | `midi` (lunch) or `soir` (dinner). |
 | `unitSize` | no | Size of one jar, for example `200 g`. |
+| `minAgeMonths` | no | Recommended age in months (« dès 8 mois »: `8`), 1 to 48. |
 
 An entry only contains **what Open Food Facts gets wrong or misses**; absent fields leave the Open Food
 Facts data untouched. Text fields are 1 to 120 characters.

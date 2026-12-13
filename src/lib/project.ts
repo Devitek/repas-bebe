@@ -7,6 +7,7 @@ type CorrectionDraft = {
   name?: string | null
   brand?: string | null
   unitSize?: string | null
+  minAgeMonths?: number | null
 }
 
 // Formulaire d'issue « Correction de produit » prérempli (les champs texte
@@ -21,5 +22,6 @@ export function correctionIssueUrl(p: CorrectionDraft): string {
   if (p.name) params.set('name', p.name)
   if (p.brand) params.set('brand', p.brand)
   if (p.unitSize) params.set('unit_size', p.unitSize)
+  if (p.minAgeMonths) params.set('min_age', String(p.minAgeMonths))
   return `${REPO_URL}/issues/new?${params}`
 }

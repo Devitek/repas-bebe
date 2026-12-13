@@ -30,12 +30,14 @@ manage the profiles or open the **Settings**. With a single child, a gear icon o
 - an **avatar** among ten illustrations, chosen at random and changeable; an avatar is required
   even with a photo, because it is what your other devices show;
 - a **photo** (optional), taken or picked on the phone;
-- a **date of birth** (optional), to show the age.
+- a **date of birth** (optional), to show the age and keep jars meant for older babies out of the
+  menu.
 
 :::note[Private by design]
 The photo and the date of birth **stay on the phone** where you entered them: they are never sent
 to the server. On another phone or computer, the child appears with their avatar, and the date of
-birth can be entered again there.
+birth can be entered again there. To filter the jars by age, the phone sends only the age in months,
+for that calculation, and the server does not keep it.
 :::
 
 ## Menus and stock with several children

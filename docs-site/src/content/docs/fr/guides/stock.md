@@ -23,6 +23,9 @@ marqués « ● modifié » et une barre propose « Annuler » ou « Enregistrer
 demande confirmation.
 
 - **Nom, marque, créneau et catégorie** (les pots du soir sont toujours végétariens).
+- **Âge recommandé** : « dès N mois », ou inconnu. Pour chaque enfant, la fiche indique si le pot convient
+  à son âge ; pour un enfant trop jeune, **Autoriser dans les menus de {prénom}** permet de le proposer
+  quand même.
 - **Stock** : − et +, ou touche le nombre pour le taper après un comptage.
 - **« Il a aimé ? »** et « Proposer dans les menus » : voir [Notes](/repas-bebe/fr/guides/ratings/).
 - **Codes-barres** : chaque code avec son nombre de pots. Modifie un code, rescanne-le, retire-le ou

@@ -4,22 +4,30 @@ import { BottomSheet, Banner, CategoryBadge, RemarkTag, SkeletonRows, StatusBadg
 import { getAlternatives } from '../../server/menu'
 import { RatingTag } from '../rating/Rating'
 import { dayName } from '../../lib/dates'
+import { ageLabel } from '../../lib/child'
 import type { Alternative, MenuEntry } from './types'
 
 const VISIBLE = 5
 
 // Feuille « Remplacer » : suggestion en tête, « N dispo », remarques en
-// étiquettes, 5 lignes puis « Voir les N pots disponibles ».
+// étiquettes, 5 lignes puis « Voir les N pots disponibles ». Si l'âge de
+// l'enfant est connu, les pots trop grands viennent après une séparation
+// « Pas adaptés à … » (33a du brief n° 3).
 export function ReplaceSheet({
   entry,
   validated,
   busy,
+  ageMonths,
+  childName,
   onPick,
   onClose,
 }: {
   entry: MenuEntry | null
   validated: boolean
   busy: boolean
+  /** Âge de l'enfant en mois, calculé sur le téléphone (null : inconnu, pas de filtre). */
+  ageMonths: number | null
+  childName: string
   onPick: (alt: Alternative) => void
   onClose: () => void
 }) {
@@ -37,13 +45,13 @@ export function ReplaceSheet({
     setError(false)
     setShowAll(false)
     let cancelled = false
-    getAlternatives({ data: { entryId: entry.id } })
+    getAlternatives({ data: { entryId: entry.id, ageMonths: ageMonths ?? undefined } })
       .then((a) => !cancelled && setAlts(a))
       .catch(() => !cancelled && setError(true))
     return () => {
       cancelled = true
     }
-  }, [entry?.id])
+  }, [entry?.id, ageMonths])
 
   const e = entry ?? shown
   if (!e) return null
@@ -54,8 +62,51 @@ export function ReplaceSheet({
     : slot === 'midi'
       ? t`Remplacer le midi`
       : t`Remplacer le soir`
-  const list = alts ? (showAll ? alts : alts.slice(0, VISIBLE)) : []
-  const total = alts?.length ?? 0
+  // Pots adaptés à l'âge d'abord (suggestion en tête), puis les pots trop
+  // grands non autorisés (le serveur les met en fin de liste), choisissables.
+  const suited = alts?.filter((a) => !a.tooYoung) ?? []
+  const tooBig = alts?.filter((a) => a.tooYoung) ?? []
+  const list = showAll ? suited : suited.slice(0, VISIBLE)
+  const total = suited.length
+  const age = ageMonths != null ? ageLabel(i18n, ageMonths) : ''
+  const sepTitle = t`Pas adaptés à ${childName} · ${age}`
+
+  const row = ({ available, ...a }: Alternative, suggested: boolean) => (
+    <button
+      type="button"
+      role="listitem"
+      key={a.productId}
+      className={`alt${suggested ? ' alt--suggested' : ''}${a.tooYoung ? ' alt--too-big' : ''}`}
+      disabled={busy}
+      onClick={() => onPick({ ...a, available })}
+    >
+      <Thumb src={a.imageUrl} alt={a.name} size={44} />
+      <span className="alt__body">
+        <span className="alt__top">
+          <span className="alt__name">{a.name}</span>
+          <span className="alt__dispo">
+            <Trans>{available} dispo</Trans>
+          </span>
+        </span>
+        <span className="alt__tags">
+          {suggested && <StatusBadge kind="suggestion" />}
+          <CategoryBadge category={a.category} />
+          <RatingTag rating={a.rating} inMenus={a.inMenus} />
+          {a.notes.map((n, j) => {
+            const note = i18n._(n)
+            // Pot trop grand : la première remarque est « dès N mois »
+            return a.tooYoung && j === 0 ? (
+              <span key={note} className="remark remark--age">
+                {note}
+              </span>
+            ) : (
+              <RemarkTag key={note}>{note}</RemarkTag>
+            )
+          })}
+        </span>
+      </span>
+    </button>
+  )
 
   return (
     <BottomSheet
@@ -92,39 +143,26 @@ export function ReplaceSheet({
       )}
       {alts && alts.length > 0 && (
         <div className="alt-list" role="list">
-          {list.map(({ available, ...a }, i) => (
-            <button
-              type="button"
-              role="listitem"
-              key={a.productId}
-              className={`alt${i === 0 ? ' alt--suggested' : ''}`}
-              disabled={busy}
-              onClick={() => onPick({ ...a, available })}
-            >
-              <Thumb src={a.imageUrl} alt={a.name} size={44} />
-              <span className="alt__body">
-                <span className="alt__top">
-                  <span className="alt__name">{a.name}</span>
-                  <span className="alt__dispo">
-                    <Trans>{available} dispo</Trans>
-                  </span>
-                </span>
-                <span className="alt__tags">
-                  {i === 0 && <StatusBadge kind="suggestion" />}
-                  <CategoryBadge category={a.category} />
-                  <RatingTag rating={a.rating} inMenus={a.inMenus} />
-                  {a.notes.map((n) => {
-                    const note = i18n._(n)
-                    return <RemarkTag key={note}>{note}</RemarkTag>
-                  })}
-                </span>
-              </span>
-            </button>
-          ))}
-          {alts.length > VISIBLE && !showAll && (
+          {list.map((a, i) => row(a, i === 0))}
+          {suited.length > VISIBLE && !showAll && (
             <button type="button" className="alt-more" onClick={() => setShowAll(true)}>
-              <Plural value={total} one="Voir le # pot disponible" other="Voir les # pots disponibles" />
+              {tooBig.length > 0 ? (
+                <Plural value={total} one="Voir le # pot adapté" other="Voir les # pots adaptés" />
+              ) : (
+                <Plural value={total} one="Voir le # pot disponible" other="Voir les # pots disponibles" />
+              )}
             </button>
+          )}
+          {tooBig.length > 0 && (
+            <>
+              <div className="alt-sep" role="presentation">
+                <span className="alt-sep__title">{sepTitle}</span>
+                <span className="alt-sep__help">
+                  <Trans>Jamais tirés au sort. Tu peux quand même les choisir ici, ou les autoriser sur leur fiche.</Trans>
+                </span>
+              </div>
+              {tooBig.map((a) => row(a, false))}
+            </>
           )}
         </div>
       )}

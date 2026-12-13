@@ -21,6 +21,9 @@ pot le soir, du lundi au dimanche, à partir des pots en stock.
   midi les remplace, avec un avertissement.
 - Les pots « Adoré » reviennent un peu plus souvent, les pots « Pas aimé » passent derrière. Un pot
   retiré des menus n'est jamais tiré au sort.
+- Les pots **trop grands pour l'enfant** (« dès 12 mois » pour un bébé de 9 mois) ne sont jamais tirés
+  au sort, sauf s'ils sont autorisés pour lui sur leur fiche. Les pots sans âge connu sont proposés
+  normalement. Sans date de naissance sur ce téléphone, pas de filtre d'âge, et un bandeau le signale.
 - Le menu ne prévoit jamais plus de pots que le stock.
 
 « Régénérer » tire un autre menu parmi les meilleurs.
@@ -33,6 +36,9 @@ voisin, déjà prévu deux fois cette semaine, pot du midi servi le soir… Touc
 « Annuler » dans le toast revient en arrière.
 
 ![Remplacer un pot](../../../../assets/shots/replace.png)
+
+Les pots trop grands pour l'enfant viennent en dernier, sous **Pas adaptés à {prénom}** : tu peux
+quand même les choisir à la main.
 
 Touche la photo du pot pour l'agrandir, avec un lien vers sa fiche.
 

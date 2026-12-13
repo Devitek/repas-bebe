@@ -14,9 +14,11 @@ import { RatePrompt, useRatePrompt } from '../components/rating/RatePrompt'
 import { useRate } from '../components/rating/useRate'
 import { isFallback } from '../components/menu/types'
 import type { Alternative, MenuEntry } from '../components/menu/types'
-import { addDaysIso, dayLabel, dayName, joinList, weekRangeLabel } from '../lib/dates'
+import { addDaysIso, dayLabel, dayName, isoLocal, joinList, weekRangeLabel } from '../lib/dates'
 import { errorText, isNetworkError } from '../lib/errors'
 import { useToday } from '../lib/useToday'
+import { useProfile } from '../lib/useProfile'
+import { ageInMonths, useChildrenLocal } from '../lib/child'
 
 // Semaine affichée dans l'URL (« ?semaine=2026-11-16 », un lundi) ;
 // absente : la semaine en cours.
@@ -51,6 +53,18 @@ function MenuPage() {
   const [photoId, setPhotoId] = useState<number | null>(null)
   const [rateId, setRateId] = useState<number | null>(null)
   const { rate, busy: rating } = useRate()
+  // Âge de l'enfant courant, calculé sur le téléphone (la date de naissance
+  // n'en sort pas) et envoyé seulement pour le tirage et « Remplacer ».
+  // Les données locales ne sont lues qu'après le montage : `mounted` évite
+  // de conclure trop tôt à une date absente (bandeau qui clignote).
+  const { current } = useProfile()
+  const local = useChildrenLocal()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const birthDate = current ? local[current.id]?.birthDate : undefined
+  const ageMonths = mounted && birthDate ? ageInMonths(birthDate, isoLocal(new Date())) : null
+  const childName = current?.name ?? ''
+  const showAgeBanner = mounted && !!current && !birthDate && week.agedProducts > 0 && !week.isPast
 
   const status = menuData ? menuData.menu.status : 'none'
   const entries = menuData?.entries ?? []
@@ -135,7 +149,7 @@ function MenuPage() {
   const generate = () =>
     run(
       'generate',
-      () => generateMenu({ data: { weekStart } }),
+      () => generateMenu({ data: { weekStart, ageMonths: ageMonths ?? undefined } }),
       t`Le menu n'a pas pu être régénéré, réessaie dans un instant.`,
     )
   const validate = async () => {
@@ -164,7 +178,8 @@ function MenuPage() {
     const previous = entry.productId
     const ok = await run(
       'replace',
-      () => replaceEntry({ data: { entryId: entry.id, productId: alt.productId } }),
+      () =>
+        replaceEntry({ data: { entryId: entry.id, productId: alt.productId, ageMonths: ageMonths ?? undefined } }),
       t`Le pot n'a pas pu être remplacé, réessaie dans un instant.`,
     )
     if (!ok) {
@@ -186,7 +201,7 @@ function MenuPage() {
             onClick: () =>
               void run(
                 'replace',
-                () => replaceEntry({ data: { entryId: entry.id, productId: previous } }),
+                () => replaceEntry({ data: { entryId: entry.id, productId: previous, ageMonths: ageMonths ?? undefined } }),
                 t`Le remplacement n'a pas pu être annulé, réessaie dans un instant.`,
               ),
           }
@@ -315,6 +330,16 @@ function MenuPage() {
               {error.text}
             </Banner>
           )}
+          {showAgeBanner && current && (
+            <Banner kind="info" lead={t`Âge de ${childName} inconnu sur cet appareil.`}>
+              <Trans>
+                Les pots ne sont pas filtrés selon son âge.{' '}
+                <Link to="/enfants/$id" params={{ id: String(current.id) }} className="menu-banners__link">
+                  Ajouter sa date de naissance
+                </Link>
+              </Trans>
+            </Banner>
+          )}
           {(menuData?.missingLunchGroups.length ?? 0) > 0 && (
             <Banner kind="alerte" lead={t`Variété limitée :`}>
               <MissingGroups groups={menuData!.missingLunchGroups} />
@@ -421,6 +446,7 @@ function MenuPage() {
                             key={e.id}
                             entry={e}
                             selected={sheetId === e.id}
+                            childAgeMonths={ageMonths}
                             onReplace={readOnly ? undefined : () => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
                             onRate={() => setRateId(e.id)}
@@ -458,6 +484,7 @@ function MenuPage() {
                             entry={e}
                             selected={sheetId === e.id}
                             showSlotLabel={false}
+                            childAgeMonths={ageMonths}
                             onReplace={readOnly ? undefined : () => setSheetId(e.id)}
                             onZoom={() => setPhotoId(e.id)}
                             onRate={() => setRateId(e.id)}
@@ -479,6 +506,8 @@ function MenuPage() {
         entry={sheetEntry}
         validated={status === 'validated'}
         busy={busy === 'replace'}
+        ageMonths={ageMonths}
+        childName={childName}
         onPick={(alt) => sheetEntry && void replace(sheetEntry, alt)}
         onClose={() => setSheetId(null)}
       />

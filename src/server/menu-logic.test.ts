@@ -10,6 +10,7 @@ import {
   ratingBonus,
   seededRng,
   similarity,
+  suitsAge,
 } from './menu-logic'
 import { product } from '../test/fixtures'
 import { createI18n } from '../lib/i18n'
@@ -143,5 +144,32 @@ describe('rankAlternatives', () => {
     const used = { midi: [veau, ...Array<ChildProduct | null>(6).fill(null)], soir: Array<ChildProduct | null>(7).fill(null) }
     const ranked = rankAlternatives({ slot: 'midi', dayIndex: 4, plan: used, candidates: [{ product: veau, available: 2 }], currentId: null })
     expect(ranked[0].notes.map((n) => i18n._(n))).toContain('déjà 1× cette semaine')
+  })
+})
+
+describe('âge des pots', () => {
+  const lunch = (over: Partial<ChildProduct> & Pick<ChildProduct, 'name' | 'category'>) => product({ slot: 'midi', ...over })
+  it('suitsAge : âge inconnu, adapté ou autorisé', () => {
+    expect(suitsAge(lunch({ name: 'A', category: 'vege', minAgeMonths: null }), 6)).toBe(true)
+    expect(suitsAge(lunch({ name: 'A', category: 'vege', minAgeMonths: 12 }), null)).toBe(true)
+    expect(suitsAge(lunch({ name: 'A', category: 'vege', minAgeMonths: 8 }), 9)).toBe(true)
+    expect(suitsAge(lunch({ name: 'A', category: 'vege', minAgeMonths: 12 }), 9)).toBe(false)
+    expect(suitsAge(lunch({ name: 'A', category: 'vege', minAgeMonths: 12, ageAllowed: true }), 9)).toBe(true)
+  })
+
+  it('Remplacer : les pots trop grands viennent à la fin, avec leur âge', () => {
+    const big = lunch({ id: 901, name: 'Lasagnes bolognaise', category: 'boeuf', minAgeMonths: 15, stock: 9 })
+    const ok = lunch({ id: 902, name: 'Lentilles corail et potiron', category: 'vege', minAgeMonths: 6 })
+    const alts = rankAlternatives({
+      slot: 'midi',
+      dayIndex: 3,
+      plan: { midi: Array(7).fill(null), soir: Array(7).fill(null) },
+      candidates: [big, ok].map((p) => ({ product: p, available: p.stock })),
+      currentId: null,
+      ageMonths: 9,
+    })
+    expect(alts.map((a) => a.product.id)).toEqual([902, 901])
+    expect(alts[1].tooYoung).toBe(true)
+    expect(createI18n('fr')._(alts[1].notes[0])).toBe('dès 15 mois')
   })
 })

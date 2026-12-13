@@ -264,12 +264,27 @@ export function generateWeekPlan(
   return top[Math.floor(rng() * top.length)].plan
 }
 
+// ---------- Âge ----------
+
+/**
+ * Le pot convient-il à un enfant de `ageMonths` mois ? Âge du pot inconnu,
+ * âge de l'enfant inconnu (date de naissance absente de ce téléphone) ou pot
+ * autorisé malgré l'âge : oui.
+ */
+export function suitsAge(p: ChildProduct, ageMonths: number | null | undefined): boolean {
+  if (p.minAgeMonths == null || ageMonths == null) return true
+  return p.minAgeMonths <= ageMonths || p.ageAllowed
+}
+
 // ---------- Remplacement d'un pot dans un menu existant ----------
 
 export type Alternative = {
   product: ChildProduct
   available: number
   fallback: boolean
+  // Trop grand pour l'enfant (et pas autorisé) : jamais tiré au sort, mais
+  // choisissable à la main, en bas de la liste.
+  tooYoung: boolean
   // Raisons affichées dans « Remplacer » : traduites côté client (i18n._).
   notes: MessageDescriptor[]
   score: number
@@ -277,12 +292,14 @@ export type Alternative = {
 
 // Classe les pots qui peuvent remplacer celui d'un créneau donné, en tenant
 // compte des jours voisins et du reste du menu. Le premier est la suggestion.
+// Les pots trop grands pour l'enfant viennent à la fin (tooYoung).
 export function rankAlternatives(opts: {
   slot: 'midi' | 'soir'
   dayIndex: number
   plan: { midi: (ChildProduct | null)[]; soir: (ChildProduct | null)[] }
   candidates: { product: ChildProduct; available: number }[]
   currentId: number | null
+  ageMonths?: number | null
 }): Alternative[] {
   const { slot, dayIndex, plan, currentId } = opts
   const line = plan[slot]
@@ -325,7 +342,12 @@ export function rankAlternatives(opts: {
         notes.push(msg`pot du midi`)
         score -= 3
       }
-      return { product: p, available, fallback, notes, score }
+      const tooYoung = !suitsAge(p, opts.ageMonths)
+      if (tooYoung) {
+        const minAge = p.minAgeMonths ?? 0
+        notes.unshift(msg`dès ${minAge} mois`)
+      }
+      return { product: p, available, fallback, tooYoung, notes, score }
     })
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => Number(a.tooYoung) - Number(b.tooYoung) || b.score - a.score)
 }

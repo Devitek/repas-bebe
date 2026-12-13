@@ -68,3 +68,21 @@ export function suggestFromName(name: string | null | undefined): Suggestion {
   }
   return { category: 'vege', slot: 'midi', matched: null }
 }
+
+// Âge recommandé d'un pot, en mois, d'après Open Food Facts : catégorie
+// « en:from-8-months », ou nom du produit (« dès 8 mois », « à partir de
+// 12 mois », « 8 m+ »). Inconnu : null (le pot reste proposé).
+export function suggestMinAge(name: string | null | undefined, tags: readonly string[] = []): number | null {
+  for (const tag of tags) {
+    const m = tag.match(/^en:from-(\d{1,2})-months?$/)
+    if (m) return clampAge(Number(m[1]))
+  }
+  const n = normalize(name ?? '')
+  const m =
+    n.match(/\b(?:des|a partir de|from)\s*(\d{1,2})\s*(?:mois|months?)\b/) ?? n.match(/\b(\d{1,2})\s*m\s*\+/)
+  return m ? clampAge(Number(m[1])) : null
+}
+
+function clampAge(n: number): number | null {
+  return Number.isInteger(n) && n >= 1 && n <= 48 ? n : null
+}
