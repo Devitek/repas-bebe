@@ -1174,9 +1174,14 @@ msgstr "size"
 msgid "Contenance"
 msgstr "Jar size"
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Contenance d'un pot"
 msgstr "Jar size"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "contenance illisible"
+msgstr "unreadable jar size"
 
 #: src/routes/produit.$id.tsx
 msgid "Contenance illisible"
@@ -1382,6 +1387,7 @@ msgstr "Likely duplicates"
 msgid "Écarts"
 msgstr "Differences"
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Écris par exemple « 200 g » ou « 190 ml »."
 msgstr "Write for example “200 g” or “190 ml”."
@@ -1451,6 +1457,7 @@ msgstr "Save the code"
 msgid "Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi."
 msgstr "Send the project what you corrected on your jars. You choose what."
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Ex. 200 g"
 msgstr "E.g. 200 g"

@@ -31,7 +31,8 @@ créneau sont devinés d'après le nom (« canard », « du soir »…) : vérif
   diffèrent que d'un chiffre. Quand l'app reconnaît l'autre format déjà en stock, elle propose d'y
   rattacher le nouveau code : un produit, un stock.
 - **Données manquantes.** Open Food Facts n'a parfois pas de nom pour un produit : recopie celui de
-  l'étiquette.
+  l'étiquette. La contenance d'un pot (« 200 g ») est préremplie quand Open Food Facts la donne, et peut
+  être saisie ou corrigée.
 - **Base partagée.** Si tu as activé la [base partagée](/repas-bebe/fr/shared-data/), ses corrections
   passent en premier.
 

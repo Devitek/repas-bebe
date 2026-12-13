@@ -1174,9 +1174,14 @@ msgstr "contenance"
 msgid "Contenance"
 msgstr "Contenance"
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Contenance d'un pot"
 msgstr "Contenance d'un pot"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "contenance illisible"
+msgstr "contenance illisible"
 
 #: src/routes/produit.$id.tsx
 msgid "Contenance illisible"
@@ -1382,6 +1387,7 @@ msgstr "Doublons probables"
 msgid "Écarts"
 msgstr "Écarts"
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Écris par exemple « 200 g » ou « 190 ml »."
 msgstr "Écris par exemple « 200 g » ou « 190 ml »."
@@ -1451,6 +1457,7 @@ msgstr "Enregistrer le code"
 msgid "Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi."
 msgstr "Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi."
 
+#: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
 msgid "Ex. 200 g"
 msgstr "Ex. 200 g"

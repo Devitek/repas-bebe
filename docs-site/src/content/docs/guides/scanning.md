@@ -30,7 +30,8 @@ guessed from the French product name ("canard" means duck, "du soir" means a din
 - **Jar and pack of the same product.** A jar and its pack usually have barcodes that differ by one
   digit. When the app recognises the other format already in stock, it offers to attach the new barcode
   to it: one product, one stock.
-- **Missing data.** Open Food Facts sometimes has no name for a product: copy it from the label.
+- **Missing data.** Open Food Facts sometimes has no name for a product: copy it from the label. The
+  jar size (« 200 g ») is prefilled when Open Food Facts gives it, and can be typed or corrected.
 - **Shared corrections.** If you enabled the [shared database](/repas-bebe/shared-data/), its
   corrections are used first.
 
