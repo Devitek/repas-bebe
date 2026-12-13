@@ -33,3 +33,16 @@ explorateur de la base partagée). Les maquettes et les arbitrages ci-dessous fo
   en arrière.
 - Explorateur : page « Explore the corrections » (pastille « New »), sans sommaire « On this page »,
   recherche, filtres catégorie / créneau / marque, confirmations en points.
+
+## Brief n° 4 bis : vue tableau (13 décembre 2026)
+
+Livraison : [brief-4bis/](brief-4bis/README.md). **Toutes les propositions sont acceptées** : bascule
+« Cards / Table » (`?view=table`), une ligne par champ groupée par produit, avant (gris) → après (gras),
+« Not on Open Food Facts », « guessed from the name », pastilles « + Added » / « ↻ Changed », filtre Type en
+vue tableau (le filtre de créneau devient « All meals / Lunch / Dinner »), tableau de 58 rem avec en-tête
+collé, mobile en lignes empilées avec tri par menu, tri par en-têtes cliquables, « No longer needed » avec
+« Suggest removing it », 50 produits par page, pastille « New » retirée.
+
+**« No longer needed »** : le build du site interroge Open Food Facts (avec pause entre les requêtes) et
+ajoute l'information au fichier publié ; un build planifié chaque semaine la rafraîchit. Si Open Food Facts
+ne répond pas, le site se publie sans ce marquage. Aucun commit automatique.
