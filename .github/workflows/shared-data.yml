@@ -34,8 +34,8 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/issue.md"
-          if codes=$(node shared-data/cli.mjs apply-issue "$RUNNER_TEMP/issue.md" 2> "$RUNNER_TEMP/err.txt"); then
-            echo "codes=$codes" >> "$GITHUB_OUTPUT"
+          if title=$(node shared-data/cli.mjs apply-issue "$RUNNER_TEMP/issue.md" "$RUNNER_TEMP/report.md" 2> "$RUNNER_TEMP/err.txt"); then
+            echo "title=$title" >> "$GITHUB_OUTPUT"
           else
             echo "failed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -61,16 +61,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
-          CODES: ${{ steps.apply.outputs.codes }}
+          TITLE: ${{ steps.apply.outputs.title }}
         run: |
           branch="shared-data/issue-$ISSUE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add shared-data/corrections.json
-          git commit -m "chore(shared-data): correction pour $CODES" -m "Closes #$ISSUE"
+          git commit -m "chore(shared-data): $TITLE" -m "Closes #$ISSUE"
           git push --force origin "$branch"
+          {
+            echo "Correction proposée dans #$ISSUE, ajoutée par l'action « Shared corrections ». Closes #$ISSUE"
+            echo
+            cat "$RUNNER_TEMP/report.md" 2>/dev/null || true
+          } > "$RUNNER_TEMP/body.md"
           gh pr create --base main --head "$branch" \
-            --title "chore(shared-data): correction pour $CODES" \
-            --body "Correction proposée dans #$ISSUE, ajoutée par l'action « Shared corrections ». Closes #$ISSUE" \
+            --title "chore(shared-data): $TITLE" \
+            --body-file "$RUNNER_TEMP/body.md" \
             || gh pr view "$branch" --json url -q .url

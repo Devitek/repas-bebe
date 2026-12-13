@@ -1,37 +1,99 @@
 #!/usr/bin/env node
 // Outils de la base partagée.
 //   node shared-data/cli.mjs validate
-//   node shared-data/cli.mjs apply-issue <fichier contenant le corps de l'issue>
-import { readFileSync, writeFileSync } from 'node:fs'
+//   node shared-data/cli.mjs format
+//   node shared-data/cli.mjs apply-issue <corps de l'issue> [rapport.md]   (affiche le titre de la PR)
+//   node shared-data/cli.mjs publish <dossier>   (corrections.json v1 et corrections-v2.json)
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { applyEntry, parseIssue, serialize, validate } from './lib.mjs'
+import { applyEntry, applyLot, lotReport, parseIssue, parseLot, serialize, snapshotFor, toV1, validate } from './lib.mjs'
+import { fetchOff } from './off.mjs'
 
 const FILE = fileURLToPath(new URL('./corrections.json', import.meta.url))
 const load = () => JSON.parse(readFileSync(FILE, 'utf8'))
-const [cmd, arg] = process.argv.slice(2)
+const [cmd, arg, out] = process.argv.slice(2)
+const fail = (errors) => {
+  console.error(errors.map((e) => `- ${e}`).join('\n'))
+  process.exit(1)
+}
+const today = () => new Date().toISOString().slice(0, 10)
+
+// Fiches Open Food Facts des codes, une à une (OFF limite le débit). Un code
+// illisible après plusieurs essais est laissé de côté (pas d'instantané).
+async function readOff(codes) {
+  const map = new Map()
+  for (const code of codes) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt))
+      try {
+        map.set(code, await fetchOff(code))
+        break
+      } catch (e) {
+        console.error(`${code} : ${e.message}`)
+      }
+    }
+  }
+  return map
+}
+
+// Section « ### Libellé » du formulaire d'issue
+function section(body, label) {
+  const parts = body.replace(/\r/g, '').split(/^### /m).slice(1)
+  const part = parts.find((p) => p.slice(0, p.indexOf('\n')).trim() === label)
+  return part ? part.slice(part.indexOf('\n') + 1).trim() : null
+}
+const LOT_LABEL = 'Lot de corrections / Corrections batch'
 
 if (cmd === 'validate') {
   const data = load()
   const errors = validate(data)
   if (readFileSync(FILE, 'utf8') !== serialize(data)) errors.push('format non canonique : lance « node shared-data/cli.mjs format »')
-  if (errors.length) {
-    console.error(errors.map((e) => `- ${e}`).join('\n'))
-    process.exit(1)
-  }
+  if (errors.length) fail(errors)
   console.log(`corrections.json valide (${data.products.length} produits)`)
 } else if (cmd === 'format') {
   writeFileSync(FILE, serialize(load()))
 } else if (cmd === 'apply-issue') {
-  const entry = parseIssue(readFileSync(arg, 'utf8'))
-  const next = applyEntry(load(), entry)
-  const errors = validate(next)
-  if (errors.length) {
-    console.error(errors.map((e) => `- ${e}`).join('\n'))
-    process.exit(1)
+  const body = readFileSync(arg, 'utf8')
+  const data = load()
+  const lotText = section(body, LOT_LABEL)
+  let next
+  let title
+  let report = ''
+  if (lotText) {
+    // Lot envoyé depuis l'app : fusion code par code (confirmations, conflits)
+    const entries = parseLot(lotText)
+    title = `lot de ${entries.length} correction${entries.length > 1 ? 's' : ''}`
+    const result = applyLot(data, entries, await readOff(entries.flatMap((e) => e.codes.map((c) => c.code))))
+    next = result.data
+    report = lotReport(result.report)
+  } else {
+    // Formulaire « Correction de produit » : la proposition prime (relue par un mainteneur)
+    const entry = parseIssue(body)
+    const codes = entry.codes.map((c) => c.code)
+    title = `correction pour ${codes.join(', ')}`
+    next = applyEntry(data, entry)
+    const merged = next.products.find((p) => p.codes.some((c) => c.code === codes[0]))
+    if (next.version === 2 && merged && !merged.off) {
+      const off = snapshotFor(merged, await readOff(merged.codes.map((c) => c.code)))
+      if (off) merged.off = off
+    }
   }
+  if (next.version === 2) next.updated = today()
+  const errors = validate(next)
+  if (errors.length) fail(errors)
   writeFileSync(FILE, serialize(next))
-  console.log(entry.codes.map((c) => c.code).join(', '))
+  if (out) writeFileSync(out, report)
+  // Titre de la PR et du commit (« correction pour … » ou « lot de N corrections »)
+  console.log(title)
+} else if (cmd === 'publish') {
+  // Fichiers publiés par le site : v1 pour les apps, v2 pour l'explorateur
+  const data = load()
+  mkdirSync(arg, { recursive: true })
+  writeFileSync(join(arg, 'corrections.json'), `${JSON.stringify(toV1(data))}\n`)
+  writeFileSync(join(arg, 'corrections-v2.json'), `${JSON.stringify(data)}\n`)
+  console.log(`publié dans ${arg}`)
 } else {
-  console.error('usage : cli.mjs validate | format | apply-issue <fichier>')
+  console.error('usage : cli.mjs validate | format | apply-issue <fichier> [rapport.md] | publish <dossier>')
   process.exit(2)
 }

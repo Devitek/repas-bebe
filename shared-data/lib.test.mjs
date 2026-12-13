@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { applyEntry, indexByCode, parseIssue, serialize, validate } from './lib.mjs'
+import { applyEntry, applyLot, indexByCode, lotReport, parseIssue, parseLot, serialize, snapshotFor, toV1, toV2, validate } from './lib.mjs'
 
 const file = readFileSync(new URL('./corrections.json', import.meta.url), 'utf8')
 
@@ -100,5 +100,65 @@ describe('applyEntry', () => {
     expect(next.products).toHaveLength(1)
     expect(next.products[0]).toMatchObject({ name: 'Pâtes bolognaises végétales', category: 'vege' })
     expect(indexByCode(next).get('3288131510606')?.units).toBe(2)
+  })
+})
+
+describe('version 2', () => {
+  const OFF = new Map([
+    ['3000000000014', { product_name: '', brands: 'Acme Bébé', quantity: '200 g' }],
+    ['3000000000021', { product_name: '', brands: 'Acme Bébé', quantity: '200 g' }],
+    ['3000000000137', { product_name: 'Lasagnes bolognaise', brands: 'Globex Kids', quantity: '200 g' }],
+  ])
+  const base = () =>
+    toV2(
+      {
+        version: 1,
+        products: [{ codes: [{ code: '3000000000137', units: 1 }], category: 'boeuf', minAgeMonths: 12 }],
+      },
+      '2026-12-12',
+    )
+
+  it('valide et sérialise la v2, et la v1 publiée pour les apps', () => {
+    const data = base()
+    expect(validate(data)).toEqual([])
+    expect(JSON.parse(serialize(data)).updated).toBe('2026-12-12')
+    expect(toV1(data).products[0]).toEqual({ codes: [{ code: '3000000000137', units: 1 }], category: 'boeuf', minAgeMonths: 12 })
+    expect(validate(toV1(data))).toEqual([])
+    expect(validate({ version: 1, products: [{ ...data.products[0] }] })).toContain('products[0] : champ inconnu « confirmations »')
+  })
+
+  it("instantané : ce que disait Open Food Facts pour les champs corrigés", () => {
+    const entry = {
+      codes: [
+        { code: '3000000000014', units: 1 },
+        { code: '3000000000021', units: 2 },
+      ],
+      name: 'Poulet, petits pois et riz',
+    }
+    expect(snapshotFor(entry, OFF)).toEqual({ name: null, units: { '3000000000021': 1 }, separate: true })
+  })
+
+  it('lot : ajout, confirmation, conflit', () => {
+    const lot = [
+      { codes: [{ code: '3000000000014', units: 1 }, { code: '3000000000021', units: 2 }], name: 'Poulet, petits pois et riz' },
+      { codes: [{ code: '3000000000137', units: 1 }], category: 'boeuf' },
+    ]
+    const first = applyLot(base(), lot, OFF)
+    expect(first.report.added).toEqual(['Poulet, petits pois et riz'])
+    expect(first.report.confirmed).toEqual(['3000000000137'])
+    const lasagnes = first.data.products.find((p) => p.codes[0].code === '3000000000137')
+    expect(lasagnes.confirmations).toBe(2)
+    expect(validate(first.data)).toEqual([])
+
+    const second = applyLot(first.data, [{ codes: [{ code: '3000000000137', units: 1 }], minAgeMonths: 15 }], OFF)
+    expect(second.report.conflicts[0].conflicts).toEqual([{ field: 'minAgeMonths', current: 12, proposed: 15 }])
+    expect(second.data.products.find((p) => p.codes[0].code === '3000000000137').minAgeMonths).toBe(12)
+    expect(lotReport(second.report)).toContain('| minAgeMonths | 12 | 15 |')
+  })
+
+  it('lit un lot JSON et refuse un lot invalide', () => {
+    expect(parseLot('```json\n{"corrections":[{"codes":[{"code":"3000000000137","units":1}],"minAgeMonths":15}]}\n```')).toHaveLength(1)
+    expect(() => parseLot('pas du json')).toThrow(/JSON/)
+    expect(() => parseLot('{"corrections":[{"codes":[{"code":"123","units":1}],"name":"x"}]}')).toThrow(/invalide/)
   })
 })
