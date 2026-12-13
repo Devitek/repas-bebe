@@ -1,7 +1,7 @@
 // Repas des menus, côté serveur seulement (module sans fonction serveur : il
 // peut être importé par plusieurs modules de fonctions serveur sans entrer dans
 // le bundle du navigateur).
-import { and, asc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { menuEntries, menus } from '../db/schema'
 
@@ -25,6 +25,8 @@ export async function upcomingMeals(
       and(
         eq(menus.status, 'validated'),
         isNotNull(menuEntries.productId),
+        // Un repas « Pas servi » n'est plus à venir (son pot est revenu en stock)
+        isNull(menuEntries.skipReason),
         childId === undefined ? undefined : eq(menus.childId, childId),
         or(
           gt(menuEntries.day, today),

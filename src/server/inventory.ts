@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import type { I18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
-import { and, asc, eq, isNotNull } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm'
 import { db } from '../db'
 import { menuEntries, menus, products } from '../db/schema'
 import { serverI18n } from './i18n-server'
@@ -83,7 +83,14 @@ async function compute(data: InventoryInput) {
     .select({ slot: menuEntries.slot })
     .from(menuEntries)
     .innerJoin(menus, eq(menuEntries.menuId, menus.id))
-    .where(and(eq(menus.status, 'validated'), eq(menuEntries.day, data.today), isNotNull(menuEntries.productId)))
+    .where(
+      and(
+        eq(menus.status, 'validated'),
+        eq(menuEntries.day, data.today),
+        isNotNull(menuEntries.productId),
+        isNull(menuEntries.skipReason),
+      ),
+    )
   const todaySlots = [...new Set(todayRows.map((r) => r.slot))].sort()
 
   return { rows, shortages, todaySlots }
