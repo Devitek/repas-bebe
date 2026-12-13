@@ -57,18 +57,17 @@ l'utilisent.
 
 ## Le parcours d'une correction
 
-1. Une GitHub Action commente l'issue avec un **aperçu** : ce qui serait ajouté, confirmé ou complété, et
-   les éventuels conflits. Rien ne change encore ; modifier l'issue met l'aperçu à jour.
-2. Un mainteneur vérifie l'issue et l'aperçu, puis ajoute le label `correction-acceptée`.
-3. Une GitHub Action la valide, enregistre ce que disait Open Food Facts à ce moment, et ouvre une pull
-   request qui l'ajoute à
-   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
-   Si la proposition n'est pas valable, l'action explique pourquoi dans l'issue. Pour un lot, chaque
-   correction déjà présente avec la même valeur compte comme une **confirmation** ; une valeur
-   différente est listée comme conflit dans la pull request, et la base garde sa valeur jusqu'à ce qu'un
-   mainteneur tranche.
-4. Un mainteneur relit et fusionne la pull request ; le site de documentation publie le nouveau
-   fichier.
+1. Un mainteneur lit l'issue et ajoute le label `analyse-correction` : une GitHub Action contrôle la
+   proposition et répond dans l'issue avec une **analyse** (ce qui serait ajouté, confirmé ou complété,
+   et les éventuels conflits). Rien ne change encore ; reposer le label met l'analyse à jour.
+2. Si tout est bon, le mainteneur ajoute le label `correction-acceptée`. Seuls les mainteneurs du dépôt
+   peuvent utiliser ces deux labels.
+3. L'action enregistre ce que disait Open Food Facts à ce moment, ajoute la correction à
+   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json)
+   par une pull request qu'elle valide et fusionne, republie le site, remercie le contributeur et ferme
+   l'issue. Pour un lot, chaque correction déjà présente avec la même valeur compte comme une
+   **confirmation** ; un lot qui contient une valeur différente (un conflit) n'est pas intégré : les
+   conflits sont listés dans l'issue, à trancher d'abord.
 
 Chaque changement est un commit relu : l'historique de la base est celui de ce fichier.
 
