@@ -49,3 +49,8 @@ export async function lookupShared(code: string): Promise<SharedMatch | null> {
 export function resetSharedCache() {
   cache = null
 }
+
+/** Index déjà téléchargé (sans rien télécharger) et sa date. */
+export function peekIndex() {
+  return cache ? { index: cache.index, count: cache.count, at: new Date(cache.at).toISOString() } : null
+}

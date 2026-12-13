@@ -4,6 +4,12 @@
 //
 // Une entrée par produit : ses codes-barres (pot unitaire, pack…) et
 // UNIQUEMENT les champs qu'Open Food Facts a de faux ou de manquant.
+//
+// Version 2 (source du dépôt) : chaque entrée ajoute `confirmations` (foyers
+// qui ont envoyé la même correction) et `off`, ce que disait Open Food Facts
+// quand la correction a été acceptée. Le site publie aussi une version 1
+// (toV1) pour les apps, qui n'en ont pas besoin et refusent les champs inconnus.
+import { offValues } from './off.mjs'
 
 export const CATEGORIES = ['vege', 'poisson', 'boeuf', 'veau', 'agneau', 'poulet', 'dinde', 'porc', 'canard', 'autre']
 export const SLOTS = ['midi', 'soir']
@@ -23,7 +29,8 @@ export function isValidEan(code) {
 /** Liste des erreurs (vide = fichier valide). */
 export function validate(data) {
   const errors = []
-  if (!data || data.version !== 1) errors.push('version doit valoir 1')
+  const v2 = data?.version === 2
+  if (!data || (data.version !== 1 && !v2)) errors.push('version doit valoir 1 ou 2')
   if (!Array.isArray(data?.products)) return [...errors, 'products doit être une liste']
   const seen = new Map()
   data.products.forEach((p, i) => {
@@ -35,7 +42,14 @@ export function validate(data) {
       if (seen.has(c.code)) errors.push(`${at} : ${c.code} déjà présent dans products[${seen.get(c.code)}]`)
       seen.set(c.code, i)
     }
-    for (const k of Object.keys(p)) if (k !== 'codes' && !FIELDS.includes(k)) errors.push(`${at} : champ inconnu « ${k} »`)
+    const extra = v2 ? ['confirmations', 'off'] : []
+    for (const k of Object.keys(p)) {
+      if (k !== 'codes' && !FIELDS.includes(k) && !extra.includes(k)) errors.push(`${at} : champ inconnu « ${k} »`)
+    }
+    if (v2 && !(Number.isInteger(p.confirmations) && p.confirmations >= 1)) errors.push(`${at} : confirmations ≥ 1`)
+    if (v2 && p.off !== undefined && (typeof p.off !== 'object' || p.off === null || Array.isArray(p.off))) {
+      errors.push(`${at} : off doit être un objet`)
+    }
     if (p.category !== undefined && !CATEGORIES.includes(p.category)) errors.push(`${at} : catégorie inconnue ${p.category}`)
     if (p.slot !== undefined && !SLOTS.includes(p.slot)) errors.push(`${at} : créneau inconnu ${p.slot}`)
     if (p.slot === 'soir' && p.category !== undefined && p.category !== 'vege') errors.push(`${at} : un pot du soir est végétarien`)
@@ -151,6 +165,12 @@ export function applyEntry(data, entry) {
   const touched = data.products.filter((p) => p.codes.some((c) => codes.has(c.code)))
   const rest = data.products.filter((p) => !touched.includes(p))
   const merged = { codes: [] }
+  // v2 : les confirmations et l'instantané d'OFF des entrées réunies sont gardés
+  if (data.version === 2) {
+    merged.confirmations = Math.max(1, ...touched.map((p) => p.confirmations ?? 1))
+    const off = Object.assign({}, ...touched.map((p) => p.off ?? {}))
+    if (Object.keys(off).length) merged.off = off
+  }
   for (const p of [...touched, entry]) {
     for (const k of FIELDS) if (p[k] !== undefined) merged[k] = p[k]
     for (const c of p.codes) {
@@ -166,7 +186,143 @@ export function applyEntry(data, entry) {
 
 /** Sérialisation stable (diffs lisibles dans les PR). */
 export function serialize(data) {
-  const order = ['codes', ...FIELDS]
+  const v2 = data.version === 2
+  const order = ['codes', ...FIELDS, ...(v2 ? ['confirmations', 'off'] : [])]
   const products = data.products.map((p) => Object.fromEntries(order.filter((k) => p[k] !== undefined).map((k) => [k, p[k]])))
-  return `${JSON.stringify({ version: 1, products }, null, 2)}\n`
+  return `${JSON.stringify(v2 ? { version: 2, updated: data.updated, products } : { version: 1, products }, null, 2)}\n`
+}
+
+// ---------- Version 2 : confirmations, instantané d'Open Food Facts, lots ----------
+
+/** Version 1 (pour les apps) : sans confirmations ni instantané. */
+export function toV1(data) {
+  return {
+    version: 1,
+    products: data.products.map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k === 'codes' || FIELDS.includes(k)))),
+  }
+}
+
+/** Passe un fichier v1 en v2 (une confirmation, instantané à compléter). */
+export function toV2(data, updated) {
+  if (data.version === 2) return data
+  return { version: 2, updated, products: data.products.map((p) => ({ ...p, confirmations: 1 })) }
+}
+
+/**
+ * Ce que disait Open Food Facts pour une entrée : pour chaque champ corrigé, la
+ * valeur que l'app en tirait (null : absente) ; `units` : pots par code d'après
+ * OFF ; `separate` : les codes étaient des produits séparés. `offByCode` : fiche
+ * OFF par code (null : inconnu) ; un code absent de la carte n'a pas été lu.
+ */
+export function snapshotFor(entry, offByCode) {
+  const read = entry.codes.filter((c) => offByCode.has(c.code))
+  if (read.length === 0) return undefined
+  const first = read.map((c) => offByCode.get(c.code)).find(Boolean) ?? null
+  const values = offValues(first)
+  const off = {}
+  for (const k of FIELDS) if (entry[k] !== undefined) off[k] = values[k] ?? null
+  const units = {}
+  for (const c of read) {
+    const u = offValues(offByCode.get(c.code)).units
+    if (u !== c.units) units[c.code] = u
+  }
+  if (Object.keys(units).length) off.units = units
+  if (entry.codes.length > 1) off.separate = true
+  return off
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * Fusionne un lot de corrections (envoyé depuis une app), code par code :
+ * - produit absent : ajouté (1 confirmation, instantané d'OFF) ;
+ * - mêmes valeurs : une confirmation de plus ;
+ * - champ ou code nouveau sur un produit connu : ajouté ;
+ * - valeur différente : conflit, la base garde sa valeur (un mainteneur tranche).
+ * Renvoie la base et un rapport (pour la PR).
+ */
+export function applyLot(data, entries, offByCode = new Map()) {
+  let products = [...data.products]
+  const report = { added: [], confirmed: [], completed: [], conflicts: [] }
+  for (const entry of entries) {
+    const label = entry.name ?? entry.codes[0].code
+    const i = products.findIndex((p) => p.codes.some((c) => entry.codes.some((e) => e.code === c.code)))
+    if (i < 0) {
+      const off = snapshotFor(entry, offByCode)
+      products.push({ ...entry, confirmations: 1, ...(off ? { off } : {}) })
+      report.added.push(label)
+      continue
+    }
+    const current = products[i]
+    const next = { ...current, codes: [...current.codes], off: current.off ? { ...current.off } : undefined }
+    const conflicts = []
+    let completed = false
+    for (const k of FIELDS) {
+      if (entry[k] === undefined) continue
+      if (current[k] === undefined) {
+        next[k] = entry[k]
+        const snap = snapshotFor({ codes: entry.codes, [k]: entry[k] }, offByCode)
+        if (snap && k in snap) next.off = { ...(next.off ?? {}), [k]: snap[k] }
+        completed = true
+      } else if (!same(current[k], entry[k])) {
+        conflicts.push({ field: k, current: current[k], proposed: entry[k] })
+      }
+    }
+    for (const c of entry.codes) {
+      const known = next.codes.find((x) => x.code === c.code)
+      if (!known) {
+        next.codes.push(c)
+        completed = true
+      } else if (known.units !== c.units) {
+        conflicts.push({ field: `units ${c.code}`, current: known.units, proposed: c.units })
+      }
+    }
+    next.codes.sort((a, b) => a.units - b.units || a.code.localeCompare(b.code))
+    if (next.off === undefined) delete next.off
+    if (conflicts.length) {
+      report.conflicts.push({ label, codes: current.codes.map((c) => c.code), conflicts })
+    } else {
+      next.confirmations = (current.confirmations ?? 1) + 1
+      report.confirmed.push(label)
+    }
+    if (completed) report.completed.push(label)
+    products[i] = next
+  }
+  products = products.sort((a, b) => a.codes[0].code.localeCompare(b.codes[0].code))
+  return { data: { ...data, products }, report }
+}
+
+/** Lit un lot (JSON) envoyé depuis l'app ; lève une erreur lisible. */
+export function parseLot(text) {
+  let lot
+  try {
+    lot = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
+  } catch {
+    throw new Error('le lot n\'est pas un JSON lisible')
+  }
+  const entries = Array.isArray(lot) ? lot : lot?.corrections
+  if (!Array.isArray(entries) || entries.length === 0) throw new Error('le lot ne contient aucune correction')
+  const errors = validate({ version: 1, products: entries })
+  if (errors.length) throw new Error(`lot invalide :\n${errors.join('\n')}`)
+  return entries
+}
+
+/** Rapport d'un lot en Markdown (corps de la PR). */
+export function lotReport(report) {
+  const lines = []
+  const list = (title, items) => {
+    if (items.length) lines.push(`**${title}** (${items.length}) : ${items.join(' · ')}`, '')
+  }
+  list('Ajoutés', report.added)
+  list('Confirmés', report.confirmed)
+  list('Complétés', report.completed)
+  if (report.conflicts.length) {
+    lines.push(`**Conflits** (${report.conflicts.length}) : la base garde sa valeur, à trancher avant de fusionner.`, '')
+    lines.push('| Produit | Champ | Base | Proposé |', '| --- | --- | --- | --- |')
+    for (const c of report.conflicts) {
+      for (const f of c.conflicts) lines.push(`| ${c.label} | ${f.field} | ${JSON.stringify(f.current)} | ${JSON.stringify(f.proposed)} |`)
+    }
+    lines.push('')
+  }
+  return lines.join('\n')
 }

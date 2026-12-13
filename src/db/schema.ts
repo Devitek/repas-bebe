@@ -5,6 +5,7 @@ import {
   integer,
   boolean,
   date,
+  jsonb,
   timestamp,
   pgEnum,
   primaryKey,
@@ -182,6 +183,24 @@ export const dismissedDuplicates = pgTable(
   },
   (t) => [primaryKey({ columns: [t.productA, t.productB] })],
 )
+
+// Ce que disait Open Food Facts d'un code-barres (fiche brute, null : inconnu
+// d'OFF). Rempli au scan et par la comparaison « Partager mes corrections ».
+export const offSnapshots = pgTable('off_snapshots', {
+  code: text('code').primaryKey(),
+  product: jsonb('product'),
+  fetchedAt: timestamp('fetched_at').notNull().defaultNow(),
+})
+
+// Corrections déjà partagées par ce foyer (une par produit) : empreinte de la
+// correction envoyée, pour la reproposer si elle a changé depuis.
+export const sharedSent = pgTable('shared_sent', {
+  productId: integer('product_id')
+    .primaryKey()
+    .references(() => products.id, { onDelete: 'cascade' }),
+  fingerprint: text('fingerprint').notNull(),
+  sentAt: timestamp('sent_at').notNull().defaultNow(),
+})
 
 // Réglages de l'instance (clé → valeur JSON)
 export const settings = pgTable('settings', {

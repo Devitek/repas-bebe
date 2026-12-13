@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.29.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/off-now.mjs && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

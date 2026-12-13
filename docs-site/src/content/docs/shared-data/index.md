@@ -10,6 +10,9 @@ are often incomplete there: a missing name, a pack seen as a single jar, a jar a
 as two unrelated products. Each Repas Bébé instance fixes these by hand; the **shared corrections**
 let everyone benefit from a fix made once.
 
+To see what it contains, [explore the corrections](/repas-bebe/shared-data/explore/): search by name,
+brand or barcode, and compare what Open Food Facts said with what the database fixes.
+
 ## Use it
 
 In the app, **Settings → Use the shared database**. It is **off by
@@ -25,6 +28,18 @@ keeps it in memory for 24 hours, and uses it when an **unknown barcode** is scan
 Corrections never change products already in your stock. The database only contains product
 information (barcodes, names, brands, categories): nothing is sent from your instance.
 
+## Share all your corrections
+
+In the app, **Settings → Share my corrections** finds everything you corrected by hand: for each
+product, what differs from Open Food Facts and from the shared database. The comparison reads Open
+Food Facts code by code, which takes a minute; it goes on on your server if you leave the page. If the
+shared database is off, the app asks before downloading it once to compare (the setting stays off).
+
+The corrections are listed in three groups: **New**, **Different from the database** (a maintainer
+will decide) and **Already shared** by your household, from any device. Untick what you'd rather keep,
+then **Share**: GitHub opens with a prefilled batch, you review it and send it. Only product data is
+sent: never the stock, ratings, menus or children. A GitHub account is required.
+
 ## Suggest a correction
 
 - From a **product page** in the app: **Suggest a correction** opens a prefilled GitHub issue.
@@ -39,9 +54,13 @@ You can also fix the product on Open Food Facts itself: it helps every app that 
 ## How a correction gets in
 
 1. A maintainer checks the issue and adds the `correction-acceptée` label.
-2. A GitHub Action validates it and opens a pull request that adds it to
+2. A GitHub Action validates it, records what Open Food Facts said at that time, and opens a pull
+   request that adds it to
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
-   If the proposal is invalid, the action explains why in the issue.
+   If the proposal is invalid, the action explains why in the issue. For a batch, each correction
+   already in the database with the same value counts as a **confirmation**; a different value is
+   listed as a conflict in the pull request, and the database keeps its value until a maintainer
+   decides.
 3. A maintainer reviews and merges the pull request; the documentation site publishes the new file.
 
 Every change is a reviewed commit: the history of the database is the history of that file.

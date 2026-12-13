@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { version } from '../../package.json'
 import { BackLink } from '../components/Nav'
-import { Button, useToast } from '../components/ui'
+import { useToast } from '../components/ui'
+import { ShareIcon } from '../components/share/icons'
+import { exploreUrl } from '../components/share/format'
 import { ChildAvatar } from '../components/ChildAvatar'
 import { Ico, useChildAges } from '../components/profile/ChildSwitcher'
 import { ProfileIcon } from '../components/profile/icons'
@@ -326,8 +328,9 @@ function LanguageSection() {
   )
 }
 
-// Base partagée des corrections Open Food Facts (opt-in) : texte de
-// l'arbitrage n° 1 (docs/design/arbitrages-briefs-2-3.md), export des produits.
+// Base partagée des corrections Open Food Facts (opt-in), 40a : interrupteur
+// (texte de docs/design/arbitrages-brief-4.md), « Partager mes corrections »,
+// export des produits (libellé gardé), explorateur du site.
 function SharedSection() {
   const { t, i18n } = useLingui()
   const toast = useToast()
@@ -366,50 +369,83 @@ function SharedSection() {
   }
 
   const productCount = state?.products ?? 0
-  const docsUrl = `${DOCS_URL}${i18n.locale === 'fr' ? 'fr/' : ''}shared-data/`
   return (
-    <Section id="base" title={t`Base partagée`}>
+    <Section
+      id="base"
+      title={t`Base partagée`}
+      help={<Trans>Seules les données des pots sont partagées : jamais le stock, les notes, les menus ni les enfants.</Trans>}
+    >
       <div className="set-list">
-        <div className="set-shared">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!!state?.enabled}
-            className="switchrow set-shared__switch"
-            disabled={busy || !state}
-            onClick={() => void toggle()}
-          >
-            <span className="switchrow__text">
-              <span className="set-row__title">
-                <Trans>Utiliser la base partagée</Trans>
-              </span>
-              <span className="set-row__sub set-row__sub--long">
-                <Trans>
-                  Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack).
-                  Désactivée, l'app ne contacte jamais le site qui la publie.
-                </Trans>
-                {state?.enabled && state.products !== null && (
-                  <b>
-                    {' '}
-                    <Plural value={productCount} one="# produit corrigé." other="# produits corrigés." />
-                  </b>
-                )}
-              </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!!state?.enabled}
+          className="switchrow set-shared__switch"
+          disabled={busy || !state}
+          onClick={() => void toggle()}
+        >
+          <span className="switchrow__text">
+            <span className="set-row__title">
+              <Trans>Utiliser la base partagée</Trans>
             </span>
-            <span className="switch" aria-hidden="true">
-              <span className="switch__knob" />
+            <span className="set-row__sub set-row__sub--long">
+              <Trans>Quand tu scannes un pot inconnu, l'app profite des corrections des autres familles.</Trans>
+              {state?.enabled && state.products !== null && (
+                <b>
+                  {' '}
+                  <Plural value={productCount} one="# produit corrigé." other="# produits corrigés." />
+                </b>
+              )}
             </span>
-          </button>
-          <div className="set-shared__links">
-            <a href={docsUrl} target="_blank" rel="noreferrer">
-              <Trans>En savoir plus</Trans>
-              <Ico name="ext" size={16} />
-            </a>
-            <Button variant="link" size="sm" onClick={() => void download()}>
+          </span>
+          <span className="switch" aria-hidden="true">
+            <span className="switch__knob" />
+          </span>
+        </button>
+        {/* 40a : « Partager mes corrections » → page de détail */}
+        <Link to="/reglages/partage" className="set-row">
+          <span className="set-row__box set-row__box--accent">
+            <Ico name="share" />
+          </span>
+          <span className="set-row__text">
+            <span className="set-row__title">
+              <Trans>Partager mes corrections</Trans>
+            </span>
+            <span className="set-row__sub">
+              <Trans>Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi.</Trans>
+            </span>
+          </span>
+          <span className="set-row__end">
+            <Ico name="right" />
+          </span>
+        </Link>
+        <button type="button" className="set-row set-row--btn" onClick={() => void download()}>
+          <span className="set-row__box">
+            <ShareIcon name="download" />
+          </span>
+          <span className="set-row__text">
+            <span className="set-row__title">
               <Trans>Exporter mes produits (JSON)</Trans>
-            </Button>
-          </div>
-        </div>
+            </span>
+            <span className="set-row__sub">
+              <Trans>Un fichier, pour les garder</Trans>
+            </span>
+          </span>
+          <span className="set-row__end">
+            <Ico name="right" />
+          </span>
+        </button>
+        <a className="set-row set-row--short" href={exploreUrl(i18n.locale)} target="_blank" rel="noreferrer">
+          <span className="set-row__box">
+            <Ico name="book" />
+          </span>
+          <span className="set-row__title">
+            <Trans>Voir la base partagée</Trans>
+          </span>
+          <span className="set-row__end">
+            <Ico name="ext" />
+          </span>
+        </a>
       </div>
     </Section>
   )

@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "updated": "2026-12-13",
   "products": [
     {
       "codes": [
@@ -10,7 +11,13 @@
       ],
       "name": "Carotte, tomates & pâtes",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Compotée de carotte des Landes, tomate & pâtes",
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -25,7 +32,14 @@
       ],
       "name": "Carottes, Quinoa",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Mouliné de carotte Quinoa",
+        "category": "vege",
+        "slot": "midi",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -40,7 +54,14 @@
       ],
       "name": "Carottes, butternut & Riz",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Carottes des Landes, Potimarron & Riz",
+        "category": "vege",
+        "slot": "midi",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -55,7 +76,17 @@
       ],
       "name": "Panais, haricots verts et riz",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Purée panais, haricots verts de vendée, riz",
+        "category": "vege",
+        "slot": "midi",
+        "units": {
+          "3288131510637": 1
+        },
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -68,7 +99,15 @@
           "units": 2
         }
       ],
-      "name": "Pâtes bolognaises végétales lentilles, tomates"
+      "name": "Pâtes bolognaises végétales lentilles, tomates",
+      "confirmations": 1,
+      "off": {
+        "name": null,
+        "units": {
+          "3288131510606": 1
+        },
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -78,7 +117,12 @@
         }
       ],
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -89,7 +133,13 @@
       ],
       "name": "Pomme de terre, courgettes, parmesan",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Ecrasé de pomme de terre du Centre-Val de Loire",
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -98,7 +148,11 @@
           "units": 2
         }
       ],
-      "brand": "Blédina"
+      "brand": "Blédina",
+      "confirmations": 1,
+      "off": {
+        "brand": null
+      }
     },
     {
       "codes": [
@@ -112,7 +166,13 @@
         }
       ],
       "name": "Légumes et pâtes façon bolognaise, boeuf",
-      "category": "boeuf"
+      "category": "boeuf",
+      "confirmations": 1,
+      "off": {
+        "name": "Legumes et pates façon bolognaise",
+        "category": "vege",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -125,7 +185,15 @@
           "units": 2
         }
       ],
-      "name": "Pomme de terre, carotte, veau fermier, lentilles"
+      "name": "Pomme de terre, carotte, veau fermier, lentilles",
+      "confirmations": 1,
+      "off": {
+        "name": "200 G PETIT POT BEBE MENU FERMIER VEAU",
+        "units": {
+          "3288131510514": 1
+        },
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -138,7 +206,12 @@
           "units": 2
         }
       ],
-      "name": "Maïs doux, poulet fermier"
+      "name": "Maïs doux, poulet fermier",
+      "confirmations": 1,
+      "off": {
+        "name": "Maïs doux & poulet fermier du Poitou dès 8 mois",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -152,7 +225,13 @@
         }
       ],
       "name": "Carotte, potimarron, pomme & canard",
-      "unitSize": "200 g"
+      "unitSize": "200 g",
+      "confirmations": 1,
+      "off": {
+        "name": "Légumes Canard fermier de France",
+        "unitSize": "200 g",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -165,7 +244,12 @@
           "units": 2
         }
       ],
-      "name": "Carotte, pruneau, boeuf"
+      "name": "Carotte, pruneau, boeuf",
+      "confirmations": 1,
+      "off": {
+        "name": "Carotte, Pruneau, Boeuf fermier",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -179,7 +263,13 @@
         }
       ],
       "name": "Petits pois, panais, courgette, veau fermier",
-      "unitSize": "200 g"
+      "unitSize": "200 g",
+      "confirmations": 1,
+      "off": {
+        "name": "Pots Petits Pois Panais Courgette Veau",
+        "unitSize": "200 g",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -187,7 +277,9 @@
           "code": "3041091678270",
           "units": 2
         }
-      ]
+      ],
+      "confirmations": 1,
+      "off": {}
     },
     {
       "codes": [
@@ -202,7 +294,17 @@
       ],
       "name": "Petits Légumes, Pommes de Terre, Lieu",
       "brand": "Blédina",
-      "unitSize": "200 g"
+      "unitSize": "200 g",
+      "confirmations": 1,
+      "off": {
+        "name": "Petits Légumes, Pommes de Terre, Lieu",
+        "brand": "Blédina, Groupe Danone",
+        "unitSize": "200 g",
+        "units": {
+          "3041091022967": 2
+        },
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -210,7 +312,9 @@
           "code": "3041091677679",
           "units": 2
         }
-      ]
+      ],
+      "confirmations": 1,
+      "off": {}
     },
     {
       "codes": [
@@ -218,7 +322,13 @@
           "code": "3041091677662",
           "units": 2
         }
-      ]
+      ],
+      "confirmations": 1,
+      "off": {
+        "units": {
+          "3041091677662": 3
+        }
+      }
     },
     {
       "codes": [
@@ -228,7 +338,12 @@
         }
       ],
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -238,7 +353,12 @@
         }
       ],
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -254,7 +374,15 @@
       "name": "Petits pois, maïs et riz, dès 6 mois, certifié AB",
       "category": "vege",
       "slot": "soir",
-      "unitSize": "200 g"
+      "unitSize": "200 g",
+      "confirmations": 1,
+      "off": {
+        "name": "200G Petit Pot Bebe Menu Soir petits pois mais riz",
+        "category": "vege",
+        "slot": "soir",
+        "unitSize": "200 g",
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -265,7 +393,13 @@
       ],
       "name": "Carotte, patate douce et blé",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Blé et légumes variés, dès 6 mois, certifié AB",
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -278,7 +412,12 @@
           "units": 2
         }
       ],
-      "unitSize": "200 g"
+      "unitSize": "200 g",
+      "confirmations": 1,
+      "off": {
+        "unitSize": null,
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -288,7 +427,12 @@
         }
       ],
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -296,7 +440,9 @@
           "code": "4062300445000",
           "units": 2
         }
-      ]
+      ],
+      "confirmations": 1,
+      "off": {}
     },
     {
       "codes": [
@@ -305,7 +451,11 @@
           "units": 2
         }
       ],
-      "unitSize": "190 g"
+      "unitSize": "190 g",
+      "confirmations": 1,
+      "off": {
+        "unitSize": "190 g"
+      }
     },
     {
       "codes": [
@@ -318,7 +468,15 @@
           "units": 2
         }
       ],
-      "name": "Carotte, courge, poulet fermier"
+      "name": "Carotte, courge, poulet fermier",
+      "confirmations": 1,
+      "off": {
+        "name": "Carotte, courge, butternut poulet fermier du poitou, riz",
+        "units": {
+          "3288131510026": 1
+        },
+        "separate": true
+      }
     },
     {
       "codes": [
@@ -328,7 +486,12 @@
         }
       ],
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -339,7 +502,13 @@
       ],
       "name": "Carottes, maïs doux et quinoa",
       "category": "vege",
-      "slot": "soir"
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Assiette Bonne Nuit Quinoa Coriande",
+        "category": "vege",
+        "slot": "midi"
+      }
     },
     {
       "codes": [
@@ -350,7 +519,13 @@
       ],
       "name": "Blanquette de volaille",
       "brand": "U Tout Petits Bio",
-      "category": "dinde"
+      "category": "dinde",
+      "confirmations": 1,
+      "off": {
+        "name": "Plat bébé du midi Blanquette de volaille, dès 18 mois - 260g - Repas bébé",
+        "brand": "U, U Tout Petits Bio",
+        "category": "vege"
+      }
     },
     {
       "codes": [
@@ -362,7 +537,17 @@
       "name": "Petits pois jambon",
       "brand": "Naturnes",
       "category": "porc",
-      "slot": "midi"
+      "slot": "midi",
+      "confirmations": 1,
+      "off": {
+        "name": null,
+        "brand": null,
+        "category": "vege",
+        "slot": "midi",
+        "units": {
+          "8445291008267": 1
+        }
+      }
     }
   ]
 }

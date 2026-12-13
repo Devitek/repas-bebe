@@ -1,0 +1,35 @@
+name: Lot de corrections / Corrections batch
+description: >-
+  Corrections envoyées depuis l'app (Réglages → Partager mes corrections). / Corrections sent from the
+  app (Settings → Share my corrections).
+title: 'Lot de corrections'
+labels: [shared-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Ce lot a été préparé par l'app : il ne contient que des données de produits (codes-barres,
+        noms, marques, catégories…), jamais de stock, de notes ni d'enfants. Un mainteneur le relit, puis
+        une action l'ajoute à la base partagée : chaque correction déjà présente compte comme une
+        confirmation, une valeur différente est signalée pour être tranchée.
+
+        Thanks! This batch was prepared by the app and only contains product data. A maintainer reviews it;
+        corrections already in the database count as confirmations, different values are flagged.
+  - type: textarea
+    id: lot
+    attributes:
+      label: Lot de corrections / Corrections batch
+      description: >-
+        Collé par l'app ; si le formulaire est vide, colle ici le lot copié par l'app. / Pasted by the app;
+        if empty, paste the batch the app copied.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Vérification / Check
+      options:
+        - label: >-
+            Les corrections viennent des étiquettes de mes pots. / The corrections come from my jars' labels.
+          required: true

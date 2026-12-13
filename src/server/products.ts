@@ -5,7 +5,8 @@ import { db } from '../db'
 import { products, barcodes, menus, menuEntries, dismissedDuplicates, children, childProducts } from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
-import { suggestMinAge } from '../lib/suggest'
+import { fetchOff, offValues } from '../../shared-data/off.mjs'
+import { saveOffSnapshot } from './share-store'
 import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
@@ -17,10 +18,6 @@ import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './chi
 function cleanAge(n: number | null | undefined): number | null {
   return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 48 ? n : null
 }
-
-// Open Food Facts demande un User-Agent identifiant l'application
-// (https://openfoodfacts.github.io/openfoodfacts-server/api/).
-const OFF_USER_AGENT = 'repas-bebe (+https://github.com/Devitek/repas-bebe)'
 
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
@@ -136,25 +133,18 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
     // Lookup Open Food Facts
     let suggestion: Extract<ScanResult, { status: 'unknown' }>['suggestion'] = null
     try {
-      const res = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,image_front_url,quantity,categories_tags`,
-        // OFF lent ou indisponible : on n'attend pas plus de 5 s (→ « inconnu »)
-        { headers: { 'User-Agent': OFF_USER_AGENT }, signal: AbortSignal.timeout(5000) },
-      )
-      if (res.ok) {
-        const json = (await res.json()) as any
-        if (json.status === 1 && json.product) {
-          const name = json.product.product_name_fr || json.product.product_name || null
-          suggestion = {
-            name,
-            brand: json.product.brands || null,
-            imageUrl: json.product.image_front_url || null,
-            quantity: json.product.quantity || null,
-            minAgeMonths: suggestMinAge(
-              name,
-              Array.isArray(json.product.categories_tags) ? (json.product.categories_tags as string[]) : [],
-            ),
-          }
+      // OFF lent ou indisponible : on n'attend pas plus de 5 s (→ « inconnu »)
+      const product = await fetchOff(code, { timeoutMs: 5000 })
+      // Gardée pour « Partager mes corrections » (ce que disait OFF)
+      await saveOffSnapshot(code, product)
+      if (product) {
+        const v = offValues(product)
+        suggestion = {
+          name: v.name,
+          brand: v.brand,
+          imageUrl: product.image_front_url || null,
+          quantity: product.quantity || null,
+          minAgeMonths: v.minAgeMonths,
         }
       }
     } catch {
