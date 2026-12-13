@@ -7,6 +7,7 @@ import { findCandidates, findDuplicatePairs } from '../lib/match'
 import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
+import { lookupShared } from './shared-store'
 
 // Open Food Facts demande un User-Agent identifiant l'application
 // (https://openfoodfacts.github.io/openfoodfacts-server/api/).
@@ -66,6 +67,16 @@ export type ScanResult =
       // Produits déjà en stock qui sont probablement le même produit
       // (pot unitaire ⇄ pack) : à rattacher plutôt que dupliquer.
       candidates: Candidate[]
+      // Correction de la base partagée (si activée) : prioritaire sur
+      // Open Food Facts et sur la détection automatique.
+      shared: {
+        name: string | null
+        brand: string | null
+        category: Category | null
+        slot: 'midi' | 'soir' | null
+        unitSize: string | null
+        units: number
+      } | null
     }
 
 // Scan d'un code-barres : si connu → incrémente le stock,
@@ -128,12 +139,49 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
       // OFF indisponible : on continue sans suggestion
     }
 
-    const candidates = findCandidates(
-      { code, name: suggestion?.name ?? null, brand: suggestion?.brand ?? null },
-      await loadCodeRefs(),
-    )
+    const match = await lookupShared(code)
+    const shared = match
+      ? {
+          name: match.entry.name ?? null,
+          brand: match.entry.brand ?? null,
+          category: (match.entry.category as Category | undefined) ?? null,
+          slot: match.entry.slot ?? null,
+          unitSize: match.entry.unitSize ?? null,
+          units: match.units,
+        }
+      : null
 
-    return { status: 'unknown', barcode: code, suggestion, candidates }
+    const refs = await loadCodeRefs()
+    let candidates = findCandidates(
+      {
+        code,
+        name: shared?.name ?? suggestion?.name ?? null,
+        brand: shared?.brand ?? suggestion?.brand ?? null,
+      },
+      refs,
+    )
+    // La base partagée relie ce code à un autre déjà en stock (pot ⇄ pack) :
+    // c'est le rapprochement le plus sûr, il passe en tête.
+    if (match) {
+      const others = new Set(match.entry.codes.map((c) => c.code).filter((c) => c !== code))
+      const linked = refs.find((r) => others.has(r.code))
+      if (linked) {
+        candidates = [
+          {
+            productId: linked.productId,
+            productName: linked.productName,
+            via: 'shared' as const,
+            siblingCode: linked.code,
+            siblingUnits: linked.unitsPerPack,
+            reason: `même produit que ${linked.code} dans la base partagée`,
+            score: 10,
+          },
+          ...candidates.filter((c) => c.productId !== linked.productId),
+        ]
+      }
+    }
+
+    return { status: 'unknown', barcode: code, suggestion, candidates, shared }
 }
 
 // Lecture d'un code-barres SANS toucher au stock (inventaire) : produit et

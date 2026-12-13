@@ -219,3 +219,4 @@
   .danger .btn { width: auto; height: var(--cible); padding: 0 18px; }
   .danger__note { display: none; }
 }
+.pcard__cta { align-self: flex-start; }

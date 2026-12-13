@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 // TanStack Start inutiles pour tester la logique pure).
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'shared-data/**/*.test.mjs'],
     environment: 'node',
   },
 })

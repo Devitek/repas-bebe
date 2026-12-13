@@ -1,0 +1,76 @@
+name: Shared corrections
+
+# Quand un mainteneur ajoute le label « correction-acceptée » à une issue de
+# correction, la proposition est ajoutée à shared-data/corrections.json dans
+# une PR (relue et fusionnée par un humain). La base est publiée par le site
+# de documentation.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  open-pr:
+    if: github.event.label.name == 'correction-acceptée' && contains(github.event.issue.labels.*.name, 'shared-data')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Le corps de l'issue est une donnée non fiable : passé par variable
+      # d'environnement puis fichier, jamais interpolé dans le script.
+      - name: Apply the correction
+        id: apply
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/issue.md"
+          if codes=$(node shared-data/cli.mjs apply-issue "$RUNNER_TEMP/issue.md" 2> "$RUNNER_TEMP/err.txt"); then
+            echo "codes=$codes" >> "$GITHUB_OUTPUT"
+          else
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain a rejected proposal
+        if: steps.apply.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          {
+            echo "La correction n'a pas pu être ajoutée automatiquement / The correction could not be applied:"
+            echo
+            sed 's/^/    /' "$RUNNER_TEMP/err.txt"
+            echo
+            echo "Corrige l'issue puis retire et remets le label \`correction-acceptée\`."
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
+          gh issue edit "$ISSUE" --remove-label correction-acceptée
+          exit 1
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          CODES: ${{ steps.apply.outputs.codes }}
+        run: |
+          branch="shared-data/issue-$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add shared-data/corrections.json
+          git commit -m "chore(shared-data): correction pour $CODES" -m "Closes #$ISSUE"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(shared-data): correction pour $CODES" \
+            --body "Correction proposée dans #$ISSUE, ajoutée par l'action « Shared corrections ». Closes #$ISSUE" \
+            || gh pr view "$branch" --json url -q .url

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "codes": [
+        {
+          "code": "3041091677662",
+          "units": 3
+        }
+      ],
+      "category": "porc",
+      "slot": "midi"
+    },
+    {
+      "codes": [
+        {
+          "code": "3041091677747",
+          "units": 2
+        }
+      ],
+      "category": "porc",
+      "slot": "midi"
+    },
+    {
+      "codes": [
+        {
+          "code": "3041091678256",
+          "units": 2
+        }
+      ],
+      "category": "poisson",
+      "slot": "midi"
+    },
+    {
+      "codes": [
+        {
+          "code": "3288130510607",
+          "units": 1
+        },
+        {
+          "code": "3288131510606",
+          "units": 2
+        }
+      ],
+      "name": "Pâtes bolognaises végétales",
+      "brand": "Babybio",
+      "category": "vege",
+      "slot": "midi"
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131500553",
+          "units": 1
+        }
+      ],
+      "category": "vege",
+      "slot": "soir"
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131500645",
+          "units": 1
+        }
+      ],
+      "category": "canard",
+      "slot": "midi"
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131520865",
+          "units": 2
+        }
+      ],
+      "category": "vege"
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131520889",
+          "units": 2
+        }
+      ],
+      "category": "vege"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+name: Correction de produit / Product correction
+description: >-
+  Proposer une correction pour la base partagée (données d'Open Food Facts fausses ou
+  manquantes). / Suggest a fix for the shared corrections database.
+title: 'Correction : '
+labels: [shared-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Cette correction rejoindra `shared-data/corrections.json`, utilisé par les instances qui
+        activent la base partagée. Ne remplis **que ce qui est faux ou manquant** sur Open Food Facts :
+        les champs vides ne changent rien. Recopie les informations **depuis l'étiquette du pot**.
+
+        Thanks! Only fill in what is wrong or missing on Open Food Facts; empty fields change
+        nothing. Copy the information **from the jar's label**.
+  - type: textarea
+    id: codes
+    attributes:
+      label: Codes-barres / Barcodes
+      description: >-
+        Un code par ligne. Pour un pack, ajoute le nombre de pots : « 3288131510606 x2 ». Mets le pot
+        unitaire et le pack ensemble s'il s'agit du même produit. / One barcode per line; for a pack,
+        add the number of jars (« x2 »).
+      placeholder: |
+        3288130510607
+        3288131510606 x2
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Nom du produit / Product name
+      description: Tel qu'écrit sur le pot. / As written on the jar.
+  - type: input
+    id: brand
+    attributes:
+      label: Marque / Brand
+  - type: dropdown
+    id: category
+    attributes:
+      label: Catégorie / Category
+      description: La protéine principale du pot. / The jar's main protein.
+      options:
+        - Ne pas corriger / Leave as is
+        - Végétarien / Vegetarian
+        - Poisson / Fish
+        - Bœuf / Beef
+        - Veau / Veal
+        - Agneau / Lamb
+        - Poulet / Chicken
+        - Dinde / Turkey
+        - Porc, jambon / Pork, ham
+        - Canard / Duck
+        - Autre / Other
+      default: 0
+  - type: dropdown
+    id: slot
+    attributes:
+      label: Créneau / Meal slot
+      description: >-
+        « Soir » pour les pots marqués « repas du soir » ou « menus du soir » (toujours végétariens).
+        / « Dinner » for jars labelled as evening meals (always vegetarian).
+      options:
+        - Ne pas corriger / Leave as is
+        - Midi / Lunch
+        - Soir / Dinner
+      default: 0
+  - type: input
+    id: unit_size
+    attributes:
+      label: Contenance d’un pot / Jar size
+      placeholder: 200 g
+  - type: textarea
+    id: notes
+    attributes:
+      label: Remarques / Notes
+      description: Ce qui était faux, une photo de l'étiquette… / What was wrong, a photo of the label…
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Vérification / Check
+      options:
+        - label: >-
+            Les informations viennent de l'étiquette du pot ; elles ne contiennent aucune donnée
+            personnelle. / The information comes from the jar's label and contains no personal data.
+          required: true

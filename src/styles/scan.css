@@ -127,6 +127,7 @@
 .off--found { background: var(--sable-2); }
 .off--noname { background: var(--alerte-doux); color: var(--alerte-texte); }
 .off--notfound { background: var(--sable); color: var(--texte-2); padding: 10px var(--e-3); }
+.off--shared { background: var(--info-doux); color: var(--info-texte); padding: 10px var(--e-3); }
 .off__ph { width: 64px; height: 64px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--r-s); background: var(--carte); }
 .off__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .off__lead { font-size: var(--fs-11-5); font-weight: 700; color: var(--texte-3); }
@@ -222,3 +223,19 @@
   }
   .result-card--form { margin-bottom: 0; }
 }
+
+/* ---------- Base partagée (opt-in) ---------- */
+.shared-card {
+  margin: var(--e-6) var(--e-4) 0;
+  background: var(--carte);
+  border-radius: var(--r-carte);
+}
+.shared-card .switchrow__help b { color: var(--texte); }
+.shared-card__links {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2);
+  padding: 0 var(--e-2) var(--e-2) 14px;
+  border-top: 1px solid var(--bord-doux);
+  font-size: var(--fs-14);
+}
+.shared-card__links a { min-height: var(--cible); display: inline-flex; align-items: center; }
+.shared-card__links .btn--link { padding: 0; }
