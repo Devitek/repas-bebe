@@ -35,6 +35,7 @@ export default defineConfig({
           label: 'Guides',
           translations: { fr: 'Guides' },
           items: [
+            { slug: 'guides/profiles' },
             { slug: 'guides/menu' },
             { slug: 'guides/scanning' },
             { slug: 'guides/stock' },

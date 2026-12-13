@@ -7,8 +7,8 @@ Repas Bébé est conçu pour que les données d'une famille restent à la maison
 
 ## Ce qui est enregistré
 
-Tout est dans **ta** base PostgreSQL : produits et codes-barres, stock, menus, notes et réglages de
-l'app. Pas de compte, pas de statistiques, pas de publicité ni de pistage. Le projet n'a aucun serveur
+Tout est dans **ta** base PostgreSQL : produits et codes-barres, stock, prénoms et avatars des enfants,
+menus, notes et réglages de l'app. Pas de compte, pas de statistiques, pas de publicité ni de pistage. Le projet n'a aucun serveur
 qui collecte quoi que ce soit.
 
 ## Ce qui quitte ton serveur
@@ -22,7 +22,9 @@ qui collecte quoi que ce soit.
 
 ## Sur le téléphone
 
-L'app installée garde une copie des pages ouvertes, pour le hors ligne, et un inventaire en cours.
+La **photo et la date de naissance** de chaque enfant ne sont gardées que sur le téléphone (stockage
+local du navigateur), jamais sur le serveur. L'app installée garde aussi une copie des pages ouvertes,
+pour le hors ligne, et un inventaire en cours.
 Désinstaller l'app ou effacer les données du site les supprime.
 
 ## Sécurité

@@ -1,0 +1,526 @@
+/* Profils enfants, mire, réglages (briefs n° 2 et n° 3) */
+
+.child-avatar {
+  display: block;
+  flex: none;
+  object-fit: cover;
+  background: var(--sable);
+}
+.child-avatar--round {
+  border-radius: 50%;
+}
+.child-avatar--square {
+  border-radius: var(--r-tile);
+}
+
+/* Pictogrammes des écrans de profil */
+.pico {
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- 20 · Mire de sélection ---------- */
+.mire {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom));
+}
+.mire__logo {
+  height: 48px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-16);
+  font-weight: 800;
+  color: var(--accent-texte);
+}
+.mire__title {
+  margin: auto 0 6px;
+  font-size: var(--fs-28);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+.mire__sub {
+  max-width: 300px;
+  margin-bottom: var(--e-5);
+  font: var(--t-aide);
+  color: var(--texte-3);
+  text-align: center;
+}
+.mire__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tile));
+  gap: 20px 28px;
+  justify-content: center;
+}
+/* Nombre impair de vignettes : « Ajouter » centrée sur sa ligne (20a) */
+.mire__tiles > .tile--add:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.mire__tiles[aria-busy='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile__v {
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: var(--r-tile);
+  box-shadow: var(--ombre-1);
+}
+.tile__v .child-avatar {
+  width: 100%;
+  height: 100%;
+}
+.tile__n {
+  max-width: var(--tile);
+  font-size: var(--fs-17);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.tile:focus-visible {
+  outline: none;
+}
+.tile:focus-visible .tile__v {
+  box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--accent);
+}
+@media (hover: hover) {
+  .tile:hover .tile__v {
+    transform: translateY(-2px);
+  }
+  .tile__v {
+    transition: transform 120ms;
+  }
+}
+.tile__edit {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: var(--cible);
+  height: var(--cible);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--carte);
+  box-shadow: var(--ombre-2);
+  color: var(--texte);
+}
+.tile--add .tile__v {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--case-vide-bord);
+  box-shadow: none;
+  color: var(--accent-texte);
+}
+.tile--add .tile__n {
+  font-size: var(--fs-15);
+  color: var(--accent-texte);
+}
+
+.mire__foot {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mire__manage {
+  font-size: var(--fs-15);
+}
+.mire__done {
+  width: min(100%, 320px);
+}
+
+/* Petits écrans (360 × 740, 20d) : on resserre pour ne pas défiler */
+@media (max-height: 760px) {
+  .mire__sub {
+    margin-bottom: var(--e-4);
+  }
+  .mire__tiles {
+    row-gap: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .mire {
+    min-height: 100dvh;
+    padding-top: var(--e-5);
+    padding-bottom: var(--e-5);
+  }
+  .mire__title {
+    font-size: var(--fs-30);
+  }
+  .mire__tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 900px;
+    gap: 28px 36px;
+  }
+  .mire__foot {
+    margin-top: 36px;
+    padding-top: 0;
+  }
+}
+
+/* ---------- 21 · Créer ou modifier un profil ---------- */
+.profile {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--e-4) var(--e-6);
+}
+.profile.is-dirty {
+  padding-bottom: 150px;
+}
+.profile--new {
+  /* Bouton « Créer le profil » collé en bas */
+  padding-bottom: calc(var(--btn-h-xl) + 48px + env(safe-area-inset-bottom));
+}
+.profile__top {
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+.profile__title {
+  margin: var(--e-1) 0 var(--e-2);
+  font: var(--t-ecran);
+  overflow-wrap: anywhere;
+}
+
+.pform {
+  display: flex;
+  flex-direction: column;
+}
+.pform__aside {
+  display: flex;
+  flex-direction: column;
+}
+.pform__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pv-head {
+  margin: 6px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pv {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-tile);
+  background: transparent;
+  box-shadow: var(--ombre-1);
+  cursor: pointer;
+}
+.pv.is-modified {
+  box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px var(--accent);
+}
+.pv:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--accent);
+}
+.pv .child-avatar {
+  width: 120px;
+  height: 120px;
+}
+.pv__badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--carte);
+  box-shadow: var(--ombre-2);
+  color: var(--texte);
+}
+.pv-head__change {
+  margin-top: 6px;
+}
+
+.local-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--sable);
+  font-size: var(--fs-11-5);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--texte-3);
+}
+
+.field__opt {
+  font-weight: 500;
+  color: var(--texte-3);
+}
+.pform__date {
+  min-height: 48px;
+  font: inherit;
+  font-size: var(--fs-16);
+  color: var(--texte);
+}
+.age-out {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--succes-doux);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--succes-texte);
+}
+.local-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--fs-12-5);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--texte-3);
+}
+.local-note .pico {
+  margin-top: 1px;
+}
+
+/* Encadré neutre de la modification (21b) */
+.local-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-bandeau);
+  background: var(--sable-2);
+  font-size: var(--fs-13-5);
+  line-height: 1.45;
+  color: var(--texte-2);
+}
+.local-box .pico {
+  margin-top: 1px;
+  color: var(--texte-3);
+}
+.local-box b {
+  color: var(--texte);
+}
+
+.profile__danger {
+  background: var(--carte);
+}
+.profile__danger .danger__note {
+  text-align: left;
+}
+.profile__only {
+  font: var(--t-aide);
+  color: var(--texte-3);
+  text-align: center;
+}
+
+/* Bouton « Créer le profil » : collé en bas sur mobile */
+.profile__cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding: 20px var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--fond) 35%);
+}
+.profile__cancel {
+  display: none;
+}
+.profile__create {
+  flex: 1;
+}
+
+/* ---------- 21c · Avatar ou photo ---------- */
+.avsheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.avsheet__take {
+  height: 52px;
+}
+.avsheet__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+.avsheet__preview {
+  border-radius: var(--r-avatar);
+  object-fit: cover;
+  box-shadow: var(--ombre-1);
+}
+.avsheet__label {
+  margin-top: 4px;
+}
+.avgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 6px;
+}
+.avgrid__cell {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-avatar);
+  background: transparent;
+  cursor: pointer;
+}
+.avgrid__cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-avatar);
+}
+.avgrid__cell:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px var(--texte-3);
+}
+.avgrid__cell.is-on {
+  box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--accent);
+}
+.avgrid__cell.is-on::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+
+/* ---------- 21d · Suppression ---------- */
+.delsheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.delsheet__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--bord-doux);
+  border-radius: var(--r-carte);
+  background: var(--carte);
+}
+.delsheet__list li {
+  min-height: 48px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--bord-doux);
+  font-size: var(--fs-15);
+}
+.delsheet__list li:first-child {
+  border-top: none;
+}
+
+/* ---------- Ordinateur ---------- */
+@media (min-width: 900px) {
+  /* La barre d'enregistrement prend toute la largeur ; le reste est centré */
+  .profile {
+    padding: 0 0 var(--e-6);
+  }
+  .profile > :not(.savebar) {
+    width: 100%;
+    max-width: 880px;
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
+  .profile__top {
+    margin-top: var(--e-3);
+  }
+  .profile.is-dirty,
+  .profile--new {
+    padding-bottom: var(--e-6);
+  }
+  .profile.is-dirty .profile__top {
+    display: none;
+  }
+  .profile__title {
+    font-size: var(--fs-26);
+  }
+  .pform {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    align-items: start;
+    margin-top: 18px;
+  }
+  .pv-head {
+    margin-top: 0;
+  }
+  .profile__cta {
+    position: static;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 0;
+    background: none;
+  }
+  .profile__cancel {
+    display: inline-flex;
+    height: var(--btn-h-xl);
+  }
+  .profile__create {
+    flex: none;
+  }
+  /* La fiche produit range sa zone de danger à droite : ici on garde la carte */
+  .profile .profile__danger {
+    padding: 14px;
+    border: 1.5px solid var(--erreur-bord);
+    align-items: stretch;
+  }
+  .profile .profile__danger .btn {
+    width: 100%;
+    height: 48px;
+  }
+  .profile__danger .danger__note {
+    display: block;
+  }
+}

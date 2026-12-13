@@ -58,6 +58,9 @@ out of the stock.
 
 **Rate**: tell what the baby loved or disliked; favourites come back more often.
 
+**Several children**: one profile each, with their own menus and ratings, and a shared stock. The
+photo and date of birth stay on the phone.
+
 Install it on the phone from the browser menu (« Installer l'application ») to use it offline.
 
 ## Configuration

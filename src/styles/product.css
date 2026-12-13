@@ -220,3 +220,7 @@
   .danger__note { display: none; }
 }
 .pcard__cta { align-self: flex-start; }
+
+/* Carte « Il a aimé ? » avec la puce de l'enfant courant à droite */
+.pcard__head--kid { align-items: center; justify-content: flex-start; }
+.pcard__head--kid .for-kid { margin-left: auto; }

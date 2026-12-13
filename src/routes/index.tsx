@@ -6,6 +6,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import { generateMenu, getMenuForWeek, getWeekInfo, replaceEntry, validateMenu } from '../server/menu'
 import { Banner, Button, EmptyState, StatusBadge, useToast } from '../components/ui'
 import { MealCell } from '../components/menu/MealCell'
+import { ChildSwitcher } from '../components/profile/ChildSwitcher'
 import { ReplaceSheet } from '../components/menu/ReplaceSheet'
 import { PhotoLightbox } from '../components/menu/PhotoLightbox'
 import { RatingSheet } from '../components/rating/RatingSheet'
@@ -57,7 +58,7 @@ function MenuPage() {
   const readOnly = week.isPast
   const isCurrent = weekStart === week.currentWeekStart
   const potCount = entries.filter((e) => e.productId).length
-  const { stockTotal, reserved } = week
+  const { stockTotal, reserved: reservedStock } = week
 
   // Changement de semaine : on referme feuilles et bandeau d'erreur
   useEffect(() => {
@@ -91,11 +92,18 @@ function MenuPage() {
   const photoEntry = entries.find((e) => e.id === photoId) ?? null
   const rateEntry = entries.find((e) => e.id === rateId) ?? null
   const promptEntry = useRatePrompt(entries)
-  const reservedCount = (menuData?.reservedWeeks ?? []).reduce((n, w) => n + w.count, 0)
+  // Pots réservés par d'autres menus non validés : ceux de cet enfant (autres
+  // semaines) en un bandeau, puis un bandeau par menu d'un autre enfant.
+  const reserved = menuData?.reservedWeeks ?? []
+  const ownReserved = reserved.filter((w) => w.sameChild)
+  const otherReserved = reserved.filter((w) => !w.sameChild)
+  const reservedCount = ownReserved.reduce((n, w) => n + w.count, 0)
   const reservedWeeks = joinList(
     i18n,
-    (menuData?.reservedWeeks ?? []).map((w) => lower(weekRangeLabel(i18n, w.weekStart))),
+    ownReserved.map((w) => lower(weekRangeLabel(i18n, w.weekStart))),
   )
+  const reservedLead = (n: number) =>
+    i18n._(msg({ message: plural(n, { one: '# pot déjà prévu', other: '# pots déjà prévus' }) }))
   const fallbackDays = entries.filter(isFallback).map((e) => dayName(i18n, e.day))
   const fallbackList = joinList(i18n, fallbackDays)
 
@@ -227,6 +235,10 @@ function MenuPage() {
     <div className={`menu-page${sheetEntry ? ' has-panel' : ''}`}>
       <div className="menu-main">
         <header className="menu-head">
+          {/* Mobile : enfant courant au-dessus des flèches (sur ordinateur, dans la barre du haut) */}
+          <div className="menu-head__child">
+            <ChildSwitcher place="menu" />
+          </div>
           <div className="weeknav">
             <Link
               to="/"
@@ -273,8 +285,10 @@ function MenuPage() {
               ) : (
                 status !== 'none' && <StatePill status={status} />
               )}
-              {status !== 'none' && (
-                <span>{readOnly ? <Trans>Lecture seule</Trans> : <Trans>Touche un pot pour le changer</Trans>}</span>
+              {status !== 'none' && readOnly && (
+                <span>
+                  <Trans>Lecture seule</Trans>
+                </span>
               )}
             </div>
           )}
@@ -306,19 +320,34 @@ function MenuPage() {
               <MissingGroups groups={menuData!.missingLunchGroups} />
             </Banner>
           )}
-          {status === 'draft' && (menuData?.reservedWeeks.length ?? 0) > 0 && (
-            <Banner
-              kind="info"
-              lead={i18n._(
-                msg({ message: plural(reservedCount, { one: '# pot déjà prévu', other: '# pots déjà prévus' }) }),
-              )}
-            >
+          {status === 'draft' && ownReserved.length > 0 && (
+            <Banner kind="info" lead={reservedLead(reservedCount)}>
               <Trans>
                 dans le menu non validé de la {reservedWeeks} : ils ne sont pas proposés ici tant que ce menu n'est pas
                 validé.
               </Trans>
             </Banner>
           )}
+          {status === 'draft' &&
+            otherReserved.map((w) => {
+              const childName = w.childName
+              const otherWeek = lower(weekRangeLabel(i18n, w.weekStart))
+              return (
+                <Banner key={`${w.childId}:${w.weekStart}`} kind="info" lead={reservedLead(w.count)}>
+                  {w.weekStart === weekStart ? (
+                    <Trans>
+                      dans le menu non validé de {childName} : ils ne sont pas proposés ici tant que ce menu n'est pas
+                      validé.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      dans le menu non validé de {childName} pour la {otherWeek} : ils ne sont pas proposés ici tant que
+                      ce menu n'est pas validé.
+                    </Trans>
+                  )}
+                </Banner>
+              )
+            })}
           {!readOnly && fallbackDays.length > 0 && (
             <Banner kind="alerte" lead={t`Plus assez de pots du soir :`}>
               <Trans>des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !</Trans>
@@ -359,10 +388,10 @@ function MenuPage() {
                 </Link>
               }
             >
-              {reserved > 0 ? (
+              {reservedStock > 0 ? (
                 <Trans>
                   Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock, dont{' '}
-                  <Plural value={reserved} one="# déjà prévu" other="# déjà prévus" /> dans un autre menu. Génère un
+                  <Plural value={reservedStock} one="# déjà prévu" other="# déjà prévus" /> dans un autre menu. Génère un
                   menu : 14 pots, midi et soir, du lundi au dimanche.
                 </Trans>
               ) : (

@@ -29,8 +29,33 @@ export const slotEnum = pgEnum('meal_slot', ['midi', 'soir'])
 
 export const menuStatusEnum = pgEnum('menu_status', ['draft', 'validated'])
 
-// Note du pot (« Il a aimé ? ») : une note par produit, pas par repas servi
+// Note du pot (« Il a aimé ? ») : une note par enfant et par produit, pas par
+// repas servi
 export const ratingEnum = pgEnum('rating', ['adore', 'bof', 'pas_aime'])
+
+// Avatars illustrés des profils (public/avatars/<nom>.svg, brief n° 2)
+export const AVATARS = [
+  'renard',
+  'ours',
+  'lapin',
+  'chat',
+  'hibou',
+  'grenouille',
+  'baleine',
+  'pingouin',
+  'fraise',
+  'panda',
+] as const
+export const avatarEnum = pgEnum('avatar', AVATARS)
+
+// Profils enfants. Le prénom et l'avatar sont partagés entre les appareils ;
+// la photo et la date de naissance restent sur le téléphone (jamais en base).
+export const children = pgTable('children', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  avatar: avatarEnum('avatar').notNull().default('renard'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
 
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
@@ -42,9 +67,6 @@ export const products = pgTable('products', {
   category: categoryEnum('category').notNull(),
   slot: slotEnum('slot').notNull(),
   stock: integer('stock').notNull().default(0),
-  rating: ratingEnum('rating'),
-  // false : jamais tiré au sort dans les menus, mais proposé dans « Remplacer »
-  inMenus: boolean('in_menus').notNull().default(true),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -58,8 +80,30 @@ export const barcodes = pgTable('barcodes', {
   unitsPerPack: integer('units_per_pack').notNull().default(1),
 })
 
+// Ce qu'un enfant pense d'un pot. Absence de ligne = pas de note, proposé
+// dans les menus.
+export const childProducts = pgTable(
+  'child_products',
+  {
+    childId: integer('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    rating: ratingEnum('rating'),
+    // false : jamais tiré au sort dans ses menus, mais proposé dans « Remplacer »
+    inMenus: boolean('in_menus').notNull().default(true),
+  },
+  (t) => [primaryKey({ columns: [t.childId, t.productId] })],
+)
+
+// Un menu par enfant et par semaine
 export const menus = pgTable('menus', {
   id: serial('id').primaryKey(),
+  childId: integer('child_id')
+    .notNull()
+    .references(() => children.id, { onDelete: 'cascade' }),
   weekStart: date('week_start').notNull(), // lundi de la semaine
   status: menuStatusEnum('status').notNull().default('draft'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -101,4 +145,9 @@ export const settings = pgTable('settings', {
 
 export type Product = typeof products.$inferSelect
 export type Category = Product['category']
-export type Rating = NonNullable<Product['rating']>
+export type Rating = (typeof ratingEnum.enumValues)[number]
+export type Avatar = (typeof AVATARS)[number]
+export type Child = typeof children.$inferSelect
+
+/** Produit vu par un enfant : sa note et son choix « Proposer dans les menus ». */
+export type ChildProduct = Product & { rating: Rating | null; inMenus: boolean }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Panda"><rect width="120" height="120" fill="#e3efd5"/>
+      <circle cx="32" cy="36" r="15" fill="#3a302c"/><circle cx="88" cy="36" r="15" fill="#3a302c"/>
+      <circle cx="60" cy="66" r="41" fill="#ffffff"/>
+      <ellipse cx="44" cy="62" rx="11" ry="14" fill="#3a302c" transform="rotate(25 44 62)"/>
+      <ellipse cx="76" cy="62" rx="11" ry="14" fill="#3a302c" transform="rotate(-25 76 62)"/>
+      <circle cx="45" cy="61" r="4.5" fill="#ffffff"/><circle cx="75" cy="61" r="4.5" fill="#ffffff"/>
+      <ellipse cx="60" cy="80" rx="7" ry="5" fill="#3a302c"/>
+      <path d="M54 89 Q60 94 66 89" stroke="#3a302c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>

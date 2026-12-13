@@ -16,6 +16,10 @@ msgstr "! pot du midi"
 msgid "…ou taper le code-barres"
 msgstr "…ou taper le code-barres"
 
+#: src/components/profile/ProfileForm.tsx
+msgid "· facultatif"
+msgstr "· facultatif"
+
 #: src/routes/stock.tsx
 msgid "« {dropName} » <0>et</0> « {keepName} »"
 msgstr "« {dropName} » <0>et</0> « {keepName} »"
@@ -28,6 +32,10 @@ msgstr "« {productName} » supprimé"
 msgid "« {word} »"
 msgstr "« {word} »"
 
+#: src/components/profile/ProfileForm.tsx
+msgid "{age} aujourd'hui"
+msgstr "{age} aujourd'hui"
+
 #: src/components/menu/ReplaceSheet.tsx
 msgid "{available} dispo"
 msgstr "{available} dispo"
@@ -36,9 +44,14 @@ msgstr "{available} dispo"
 msgid "{brand} · stock : <0>{stock}</0> · {pack}"
 msgstr "{brand} · stock : <0>{stock}</0> · {pack}"
 
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "{changeCount, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}"
 msgstr "{changeCount, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}"
+
+#: src/routes/produit.$id.tsx
+msgid "{childName} · {slotLabel}"
+msgstr "{childName} · {slotLabel}"
 
 #: src/routes/produit.$id.tsx
 msgid "{codeCount, plural, one {# code} other {# codes · 1 produit}}"
@@ -104,9 +117,22 @@ msgstr "{dupStock} en stock"
 msgid "{invPots, plural, one {# pot déjà compté sur ce téléphone.} other {# pots déjà comptés sur ce téléphone.}}"
 msgstr "{invPots, plural, one {# pot déjà compté sur ce téléphone.} other {# pots déjà comptés sur ce téléphone.}}"
 
+#: src/components/rating/RatePrompt.tsx
+#: src/components/rating/RatingSheet.tsx
+msgid "{kidName} a aimé ?"
+msgstr "{kidName} a aimé ?"
+
 #: src/components/scan/ResultCards.tsx
 msgid "{meta} · stock : <0>{stock}</0>"
 msgstr "{meta} · stock : <0>{stock}</0>"
+
+#: src/lib/child.ts
+msgid "{months, plural, one {# mois} other {# mois}}"
+msgstr "{months, plural, one {# mois} other {# mois}}"
+
+#: src/routes/index.tsx
+msgid "{n, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
+msgstr "{n, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
 
 #: src/routes/stock.tsx
 msgid "{nProducts, plural, one {# produit} other {# produits}} · {nPots, plural, one {# pot} other {# pots}}"
@@ -136,7 +162,7 @@ msgstr "{potCount, plural, one {✓ Menu validé · # pot retiré du stock} othe
 msgid "{potCount, plural, one {Valider · retirer # pot} other {Valider · retirer # pots}}"
 msgstr "{potCount, plural, one {Valider · retirer # pot} other {Valider · retirer # pots}}"
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/reglages.tsx
 msgid "{productCount, plural, one {# produit corrigé.} other {# produits corrigés.}}"
 msgstr "{productCount, plural, one {# produit corrigé.} other {# produits corrigés.}}"
 
@@ -144,9 +170,9 @@ msgstr "{productCount, plural, one {# produit corrigé.} other {# produits corri
 msgid "{productStock} en stock"
 msgstr "{productStock} en stock"
 
-#: src/routes/index.tsx
-msgid "{reservedCount, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
-msgstr "{reservedCount, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
+#: src/routes/enfants.$id.tsx
+msgid "{returned, plural, one {Profil de {deletedName} supprimé · # pot revient dans le placard} other {Profil de {deletedName} supprimé · # pots reviennent dans le placard}}"
+msgstr "{returned, plural, one {Profil de {deletedName} supprimé · # pot revient dans le placard} other {Profil de {deletedName} supprimé · # pots reviennent dans le placard}}"
 
 #: src/routes/stock_.inventaire.tsx
 msgid "{rightCount, plural, one {# produit juste} other {# produits justes}}"
@@ -206,6 +232,10 @@ msgstr "{v, plural, one {pot} other {pots}}"
 msgid "{weekday} {day}"
 msgstr "{weekday} {day}"
 
+#: src/lib/child.ts
+msgid "{years, plural, one {# an} other {# ans}}"
+msgstr "{years, plural, one {# an} other {# ans}}"
+
 #: src/routes/index.tsx
 msgid "↻ Régénérer"
 msgstr "↻ Régénérer"
@@ -213,6 +243,10 @@ msgstr "↻ Régénérer"
 #: src/routes/produit.$id.tsx
 msgid "+ Ajouter un code-barres"
 msgstr "+ Ajouter un code-barres"
+
+#: src/routes/produit.$id.tsx
+msgid "<0>{kidName} n'aime pas ce pot.</0> Le retirer de ses prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
+msgstr "<0>{kidName} n'aime pas ce pot.</0> Le retirer de ses prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Corrigé par la base partagée</0> ({fields}) : {sharedName}. Vérifie avec l'étiquette avant d'enregistrer."
@@ -229,6 +263,10 @@ msgstr "<0>Il n'aime pas ce pot.</0> Le retirer des prochains menus ? Il reste e
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Inconnu d'Open Food Facts.</0> Pas grave : remplis les infos à la main."
 msgstr "<0>Inconnu d'Open Food Facts.</0> Pas grave : remplis les infos à la main."
+
+#: src/routes/enfants.$id.tsx
+msgid "<0>La photo et la date de naissance restent sur ce téléphone.</0> Elles ne sont jamais envoyées. Sur tes autres appareils, {titleName} apparaît avec son avatar."
+msgstr "<0>La photo et la date de naissance restent sur ce téléphone.</0> Elles ne sont jamais envoyées. Sur tes autres appareils, {titleName} apparaît avec son avatar."
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Open Food Facts connaît ce code, mais sans nom.</0> Recopie le nom depuis l'étiquette."
@@ -282,6 +320,7 @@ msgstr "✓ Code enregistré et pot compté"
 msgid "✓ corrigé"
 msgstr "✓ corrigé"
 
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "✓ Enregistré"
 msgstr "✓ Enregistré"
@@ -290,6 +329,10 @@ msgstr "✓ Enregistré"
 msgid "✓ Inventaire terminé · stock juste"
 msgstr "✓ Inventaire terminé · stock juste"
 
+#: src/routes/enfants.nouveau.tsx
+msgid "✓ Profil de {childName} créé"
+msgstr "✓ Profil de {childName} créé"
+
 #: src/routes/index.tsx
 msgid "✓ Validé — stock décompté"
 msgstr "✓ Validé — stock décompté"
@@ -297,6 +340,10 @@ msgstr "✓ Validé — stock décompté"
 #: src/routes/produit.$id.tsx
 msgid "1 pot = {unitSize}."
 msgstr "1 pot = {unitSize}."
+
+#: src/routes/reglages.tsx
+msgid "À propos"
+msgstr "À propos"
 
 #: src/routes/stock.tsx
 msgid "À racheter {restockCount}"
@@ -343,10 +390,17 @@ msgstr "Ajouter un code-barres"
 msgid "Ajouter un code-barres <0>(ex. celui du pack)</0>"
 msgstr "Ajouter un code-barres <0>(ex. celui du pack)</0>"
 
+#: src/components/profile/MireTile.tsx
+#: src/routes/reglages.tsx
+msgid "Ajouter un enfant"
+msgstr "Ajouter un enfant"
+
 #: src/components/ConfirmSheet.tsx
 #: src/components/MergeSheet.tsx
 #: src/components/product/CodeSheet.tsx
 #: src/components/rating/useRate.tsx
+#: src/routes/enfants.$id.tsx
+#: src/routes/enfants.nouveau.tsx
 #: src/routes/index.tsx
 #: src/routes/produit.$id.tsx
 msgid "Annuler"
@@ -433,17 +487,34 @@ msgstr "avant : {originalStock}"
 msgid "Avant : {ratingBefore}."
 msgstr "Avant : {ratingBefore}."
 
+#: src/components/profile/AvatarSheet.tsx
+msgid "Avatar"
+msgstr "Avatar"
+
+#: src/components/ChildAvatar.tsx
+msgid "Avatar de {name}"
+msgstr "Avatar de {name}"
+
+#: src/server/children.ts
+msgid "Avatar inconnu"
+msgstr "Avatar inconnu"
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "Avatar ou photo"
+msgstr "Avatar ou photo"
+
 #: src/routes/produit.$id.tsx
+#: src/routes/reglages.tsx
 msgid "Base partagée"
 msgstr "Base partagée"
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/reglages.tsx
 msgid "Base partagée activée, mais pas encore téléchargée"
 msgstr "Base partagée activée, mais pas encore téléchargée"
 
-#: src/components/scan/SharedDataCard.tsx
-msgid "Base partagée des corrections"
-msgstr "Base partagée des corrections"
+#: src/server/children-store.ts
+msgid "Bébé"
+msgstr "Bébé"
 
 #: src/components/scan/ResultCards.tsx
 msgid "Bien classé ?"
@@ -464,6 +535,10 @@ msgstr "Brouillon"
 #: src/routes/produit.$id.tsx
 msgid "C’est définitif."
 msgstr "C’est définitif."
+
+#: src/routes/enfants.$id.tsx
+msgid "C'est le seul profil : pour le supprimer, ajoute d'abord un autre enfant."
+msgstr "C'est le seul profil : pour le supprimer, ajoute d'abord un autre enfant."
 
 #: src/routes/stock_.inventaire.tsx
 msgid "Calcul des écarts…"
@@ -519,6 +594,18 @@ msgstr "Ce code-barres correspond à…"
 msgid "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
 msgstr "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
 
+#: src/server/children.ts
+msgid "Ce prénom est trop long."
+msgstr "Ce prénom est trop long."
+
+#: src/server/children.ts
+msgid "Ce profil n'existe plus."
+msgstr "Ce profil n'existe plus."
+
+#: src/components/profile/ProfileForm.tsx
+msgid "Cette date est dans le futur. Vérifie l'année ?"
+msgstr "Cette date est dans le futur. Vérifie l'année ?"
+
 #: src/routes/__root.tsx
 msgid "Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible."
 msgstr "Cette page n'a pas encore été enregistrée pour être consultée hors ligne. Le menu de la semaine, lui, reste disponible."
@@ -527,13 +614,26 @@ msgstr "Cette page n'a pas encore été enregistrée pour être consultée hors 
 msgid "Cette page n'a pas pu s'afficher"
 msgstr "Cette page n'a pas pu s'afficher"
 
+#: src/components/profile/AvatarSheet.tsx
+msgid "Cette photo n'a pas pu être lue."
+msgstr "Cette photo n'a pas pu être lue."
+
 #: src/server/menu.ts
 msgid "Cette semaine est passée : son menu ne peut plus être modifié."
 msgstr "Cette semaine est passée : son menu ne peut plus être modifié."
 
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "Changements non enregistrés"
 msgstr "Changements non enregistrés"
+
+#: src/components/profile/ProfileForm.tsx
+msgid "Changer d'avatar"
+msgstr "Changer d'avatar"
+
+#: src/components/profile/ProfileForm.tsx
+msgid "Changer la photo"
+msgstr "Changer la photo"
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "Chercher parmi les {productCount} produits…"
@@ -553,9 +653,25 @@ msgstr "Chercher un pot, une marque…"
 msgid "Chercher un produit"
 msgstr "Chercher un produit"
 
+#: src/components/profile/AvatarSheet.tsx
+msgid "Choisir {label}"
+msgstr "Choisir {label}"
+
+#: src/server/children-store.ts
+msgid "Choisis d'abord pour quel enfant."
+msgstr "Choisis d'abord pour quel enfant."
+
+#: src/routes/enfants.index.tsx
+msgid "Choisis l'enfant pour voir son menu."
+msgstr "Choisis l'enfant pour voir son menu."
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "choisis le produit"
 msgstr "choisis le produit"
+
+#: src/routes/reglages.tsx
+msgid "Choix mémorisé sur cet appareil."
+msgstr "Choix mémorisé sur cet appareil."
 
 #: src/routes/produit.$id.tsx
 msgid "Classement"
@@ -572,6 +688,10 @@ msgstr "code lu · image figée"
 #: src/components/scan/ResultCards.tsx
 msgid "Code rattaché, ajouté au stock"
 msgstr "Code rattaché, ajouté au stock"
+
+#: src/routes/reglages.tsx
+msgid "Code source"
+msgstr "Code source"
 
 #: src/routes/produit.$id.tsx
 msgid "code voisin (…{codeTail})"
@@ -624,10 +744,6 @@ msgstr "Codes-barres voisins (…{keepTail} ⇄ …{dropTail}) et nom proche"
 msgid "Combien de pots avec ce code ?"
 msgstr "Combien de pots avec ce code ?"
 
-#: src/components/scan/SharedDataCard.tsx
-msgid "Comment ça marche"
-msgstr "Comment ça marche"
-
 #: src/routes/stock_.inventaire.tsx
 msgid "Compté"
 msgstr "Compté"
@@ -648,9 +764,21 @@ msgstr "contenance"
 msgid "Contenance inconnue."
 msgstr "Contenance inconnue."
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/reglages.tsx
 msgid "Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée, l'app ne contacte jamais le site qui la publie."
 msgstr "Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée, l'app ne contacte jamais le site qui la publie."
+
+#: src/routes/enfants.nouveau.tsx
+msgid "Création…"
+msgstr "Création…"
+
+#: src/routes/enfants.nouveau.tsx
+msgid "Créer le profil"
+msgstr "Créer le profil"
+
+#: src/routes/enfants.nouveau.tsx
+msgid "Créer le profil de {name}"
+msgstr "Créer le profil de {name}"
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "créneau"
@@ -671,9 +799,26 @@ msgid "Dans le menu de la semaine"
 msgstr "Dans le menu de la semaine"
 
 #: src/routes/index.tsx
+msgid "dans le menu non validé de {childName} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
+msgstr "dans le menu non validé de {childName} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
+
+#: src/routes/index.tsx
+msgid "dans le menu non validé de {childName} pour la {otherWeek} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
+msgstr "dans le menu non validé de {childName} pour la {otherWeek} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
+
+#: src/routes/index.tsx
 msgid "dans le menu non validé de la {reservedWeeks} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
 msgstr "dans le menu non validé de la {reservedWeeks} : ils ne sont pas proposés ici tant que ce menu n'est pas validé."
 
+#: src/routes/produit.$id.tsx
+msgid "Dans les menus de la semaine"
+msgstr "Dans les menus de la semaine"
+
+#: src/components/profile/ProfileForm.tsx
+msgid "Date de naissance"
+msgstr "Date de naissance"
+
+#: src/server/children.ts
 #: src/server/inventory.ts
 msgid "Date invalide"
 msgstr "Date invalide"
@@ -704,6 +849,10 @@ msgid "des pots végétariens du midi les remplacent {fallbackList}. Pense à en
 msgstr "des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !"
 
 #: src/routes/produit.$id.tsx
+msgid "Désactivé : jamais tiré au sort pour {kidName}, mais toujours disponible en remplacement."
+msgstr "Désactivé : jamais tiré au sort pour {kidName}, mais toujours disponible en remplacement."
+
+#: src/routes/produit.$id.tsx
 msgid "Désactivé : jamais tiré au sort, mais toujours disponible en remplacement."
 msgstr "Désactivé : jamais tiré au sort, mais toujours disponible en remplacement."
 
@@ -714,6 +863,10 @@ msgstr "Devinés d'après le nom ({matched}) : <0>{guessSlot} · {guessCategory}
 #: src/lib/categories.ts
 msgid "Dinde"
 msgstr "Dinde"
+
+#: src/routes/reglages.tsx
+msgid "Documentation"
+msgstr "Documentation"
 
 #: src/routes/stock.tsx
 msgid "Doublons probables"
@@ -731,6 +884,10 @@ msgstr "Effacer la note"
 msgid "en pause · image figée"
 msgstr "en pause · image figée"
 
+#: src/routes/reglages.tsx
+msgid "En savoir plus"
+msgstr "En savoir plus"
+
 #: src/routes/produit.$id.tsx
 msgid "En stock"
 msgstr "En stock"
@@ -739,16 +896,23 @@ msgstr "En stock"
 msgid "en stock dans l'app mais pas scannés"
 msgstr "en stock dans l'app mais pas scannés"
 
+#: src/routes/reglages.tsx
+msgid "Enfants"
+msgstr "Enfants"
+
 #: src/components/product/CodeSheet.tsx
 #: src/components/scan/NewCodeForm.tsx
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "Enregistrement…"
 msgstr "Enregistrement…"
 
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "Enregistrer"
 msgstr "Enregistrer"
 
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "Enregistrer avant de partir ?"
 msgstr "Enregistrer avant de partir ?"
@@ -761,7 +925,11 @@ msgstr "Enregistrer et ajouter {units}"
 msgid "Enregistrer le code"
 msgstr "Enregistrer le code"
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/components/profile/ProfileForm.tsx
+msgid "Ex. Noé"
+msgstr "Ex. Noé"
+
+#: src/routes/reglages.tsx
 msgid "Exporter mes produits (JSON)"
 msgstr "Exporter mes produits (JSON)"
 
@@ -803,6 +971,7 @@ msgstr "Fusionner les deux produits"
 msgid "gardé à {stock}"
 msgstr "gardé à {stock}"
 
+#: src/components/profile/DeleteChildSheet.tsx
 #: src/routes/produit.$id.tsx
 msgid "Garder"
 msgstr "Garder"
@@ -814,6 +983,11 @@ msgstr "Génération…"
 #: src/routes/index.tsx
 msgid "Générer le menu"
 msgstr "Générer le menu"
+
+#: src/components/profile/ChildSwitcher.tsx
+#: src/routes/enfants.index.tsx
+msgid "Gérer les profils"
+msgstr "Gérer les profils"
 
 #: src/routes/__root.tsx
 msgid "Hors connexion."
@@ -833,6 +1007,10 @@ msgstr "Il a aimé ?"
 msgid "Il a peut-être été supprimé ou fusionné avec un autre."
 msgstr "Il a peut-être été supprimé ou fusionné avec un autre."
 
+#: src/routes/enfants.$id.tsx
+msgid "Il a peut-être été supprimé sur un autre appareil."
+msgstr "Il a peut-être été supprimé sur un autre appareil."
+
 #: src/lib/ratings.ts
 msgid "il en redemandait"
 msgstr "il en redemandait"
@@ -841,9 +1019,14 @@ msgstr "il en redemandait"
 msgid "il manque le nom"
 msgstr "il manque le nom"
 
+#: src/routes/enfants.$id.tsx
+#: src/routes/enfants.nouveau.tsx
+msgid "il manque le prénom"
+msgstr "il manque le prénom"
+
 #: src/routes/index.tsx
-msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reserved, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
-msgstr "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reserved, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
+msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reservedStock, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
+msgstr "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reservedStock, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
 
 #: src/routes/index.tsx
 msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
@@ -852,6 +1035,11 @@ msgstr "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock. Génè
 #: src/routes/index.tsx
 msgid "Impossible."
 msgstr "Impossible."
+
+#: src/components/profile/ProfileForm.tsx
+#: src/server/children.ts
+msgid "Indique un prénom (ou un surnom)."
+msgstr "Indique un prénom (ou un surnom)."
 
 #: src/routes/stock_.inventaire.tsx
 #: src/routes/stock.tsx
@@ -866,13 +1054,25 @@ msgstr "Inventaire en cours :"
 msgid "L'action n'a pas pu être faite"
 msgstr "L'action n'a pas pu être faite"
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/enfants.$id.tsx
+msgid "l'avatar"
+msgstr "l'avatar"
+
+#: src/routes/reglages.tsx
 msgid "L'export n'a pas pu être fait"
 msgstr "L'export n'a pas pu être fait"
 
 #: src/routes/stock_.inventaire.tsx
 msgid "L'inventaire n'a pas pu être appliqué"
 msgstr "L'inventaire n'a pas pu être appliqué"
+
+#: src/lib/child.ts
+msgid "l'ours"
+msgstr "l'ours"
+
+#: src/lib/child.ts
+msgid "la baleine"
+msgstr "la baleine"
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "La base partagée relie ce code à <0>{siblingCode}</0>, déjà en stock."
@@ -890,10 +1090,27 @@ msgstr "La case {cells} du menu sera vidée."
 msgid "la catégorie"
 msgstr "la catégorie"
 
+#: src/routes/enfants.$id.tsx
+msgid "la date de naissance"
+msgstr "la date de naissance"
+
+#: src/routes/enfants.$id.tsx
+#: src/routes/enfants.nouveau.tsx
+msgid "la date est dans le futur"
+msgstr "la date est dans le futur"
+
+#: src/lib/child.ts
+msgid "la fraise"
+msgstr "la fraise"
+
 #: src/routes/produit.$id.tsx
 #: src/routes/stock.tsx
 msgid "La fusion n'a pas pu être faite"
 msgstr "La fusion n'a pas pu être faite"
+
+#: src/lib/child.ts
+msgid "la grenouille"
+msgstr "la grenouille"
 
 #: src/routes/produit.$id.tsx
 msgid "la marque"
@@ -902,6 +1119,10 @@ msgstr "la marque"
 #: src/routes/produit.$id.tsx
 msgid "la note"
 msgstr "la note"
+
+#: src/components/rating/RatingSheet.tsx
+msgid "La note de {kidName} vaudra pour ce pot partout : menu, stock et fiche."
+msgstr "La note de {kidName} vaudra pour ce pot partout : menu, stock et fiche."
 
 #: src/components/rating/useRate.tsx
 msgid "La note n'a pas pu être enregistrée"
@@ -915,17 +1136,33 @@ msgstr "La note vaudra pour ce pot partout : menu, stock et fiche."
 msgid "La note vaut pour ce pot partout."
 msgstr "La note vaut pour ce pot partout."
 
+#: src/routes/enfants.$id.tsx
+msgid "la photo"
+msgstr "la photo"
+
+#: src/routes/enfants.nouveau.tsx
+msgid "La photo n'a pas pu être gardée sur ce téléphone."
+msgstr "La photo n'a pas pu être gardée sur ce téléphone."
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "La photo reste sur ce téléphone. Ailleurs, on verra l'avatar choisi ci-dessous."
+msgstr "La photo reste sur ce téléphone. Ailleurs, on verra l'avatar choisi ci-dessous."
+
 #: src/routes/produit.$id.tsx
 msgid "la proposition dans les menus"
 msgstr "la proposition dans les menus"
 
-#: src/components/LanguageSwitch.tsx
+#: src/routes/reglages.tsx
 msgid "Langue"
 msgstr "Langue"
 
-#: src/components/LanguageSwitch.tsx
-msgid "Langue de l'application"
-msgstr "Langue de l'application"
+#: src/routes/reglages.tsx
+msgid "Langue du navigateur"
+msgstr "Langue du navigateur"
+
+#: src/lib/child.ts
+msgid "le chat"
+msgstr "le chat"
 
 #: src/routes/produit.$id.tsx
 msgid "Le code {removedCode} ne sera plus reconnu au scan. Le stock ne change pas."
@@ -950,6 +1187,14 @@ msgstr "Le dernier chiffre ne correspond pas. Compare avec l'étiquette."
 #: src/routes/produit.$id.tsx
 msgid "Le garder"
 msgstr "Le garder"
+
+#: src/lib/child.ts
+msgid "le hibou"
+msgstr "le hibou"
+
+#: src/lib/child.ts
+msgid "le lapin"
+msgstr "le lapin"
 
 #: src/routes/stock.tsx
 msgid "Le même pot enregistré deux fois (souvent le pot et son pack). Fusionner regroupe les codes-barres et additionne le stock."
@@ -984,6 +1229,14 @@ msgstr "Le nom est obligatoire"
 msgid "le nombre de pots d’un code-barres"
 msgstr "le nombre de pots d’un code-barres"
 
+#: src/lib/child.ts
+msgid "le panda"
+msgstr "le panda"
+
+#: src/lib/child.ts
+msgid "le pingouin"
+msgstr "le pingouin"
+
 #: src/routes/index.tsx
 msgid "Le pot n'a pas pu être remplacé"
 msgstr "Le pot n'a pas pu être remplacé"
@@ -991,6 +1244,10 @@ msgstr "Le pot n'a pas pu être remplacé"
 #: src/routes/index.tsx
 msgid "Le pot n'a pas pu être remplacé, réessaie dans un instant."
 msgstr "Le pot n'a pas pu être remplacé, réessaie dans un instant."
+
+#: src/routes/enfants.$id.tsx
+msgid "le prénom"
+msgstr "le prénom"
 
 #: src/routes/produit.$id.tsx
 msgid "Le produit n'a pas pu être supprimé"
@@ -1005,13 +1262,17 @@ msgstr "Le récapitulatif n'a pas pu être calculé, réessaie dans un instant."
 msgid "Le refus n'a pas pu être enregistré"
 msgstr "Le refus n'a pas pu être enregistré"
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/reglages.tsx
 msgid "Le réglage n'a pas pu être enregistré"
 msgstr "Le réglage n'a pas pu être enregistré"
 
 #: src/routes/index.tsx
 msgid "Le remplacement n'a pas pu être annulé, réessaie dans un instant."
 msgstr "Le remplacement n'a pas pu être annulé, réessaie dans un instant."
+
+#: src/lib/child.ts
+msgid "le renard"
+msgstr "le renard"
 
 #: src/routes/produit.$id.tsx
 msgid "le stock"
@@ -1034,6 +1295,10 @@ msgstr "Le stock de petits pots et le menu de la semaine, midi et soir."
 msgid "Le stock n'a pas pu être modifié"
 msgstr "Le stock n'a pas pu être modifié"
 
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "Le stock ne bouge pas."
+msgstr "Le stock ne bouge pas."
+
 #: src/routes/index.tsx
 msgid "Lecture seule"
 msgstr "Lecture seule"
@@ -1049,6 +1314,10 @@ msgstr "Les cases {cells} du menu seront vidées."
 #: src/routes/produit.$id.tsx
 msgid "Les changements n'ont pas pu être enregistrés"
 msgstr "Les changements n'ont pas pu être enregistrés"
+
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "Les pots de ses repas à venir déjà décomptés reviennent dans le placard."
+msgstr "Les pots de ses repas à venir déjà décomptés reviennent dans le placard."
 
 #: src/components/menu/ReplaceSheet.tsx
 msgid "Les pots disponibles n'ont pas pu être chargés, réessaie dans un instant."
@@ -1097,6 +1366,7 @@ msgstr "mention « du soir »"
 
 #: src/components/Nav.tsx
 #: src/routes/produit.$id.tsx
+#: src/routes/reglages.tsx
 msgid "Menu"
 msgstr "Menu"
 
@@ -1134,6 +1404,10 @@ msgstr "Modifier le code du pack"
 #: src/components/product/CodeSheet.tsx
 msgid "Modifier le code du pot unitaire"
 msgstr "Modifier le code du pot unitaire"
+
+#: src/components/profile/MireTile.tsx
+msgid "Modifier le profil de {name}"
+msgstr "Modifier le profil de {name}"
 
 #: src/components/Nav.tsx
 msgid "Navigation principale"
@@ -1191,6 +1465,22 @@ msgid "Note actuelle : <0>{currentLabel}</0><1/>Elle vaut pour ce pot partout."
 msgstr "Note actuelle : <0>{currentLabel}</0><1/>Elle vaut pour ce pot partout."
 
 #: src/components/rating/RatingSheet.tsx
+msgid "Note de {kidName} : <0>{currentLabel}</0><1/>Elle vaut pour ce pot partout."
+msgstr "Note de {kidName} : <0>{currentLabel}</0><1/>Elle vaut pour ce pot partout."
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Note de {kidName} pour {productName}"
+msgstr "Note de {kidName} pour {productName}"
+
+#: src/routes/produit.$id.tsx
+msgid "Note de {kidName} pour ce pot"
+msgstr "Note de {kidName} pour ce pot"
+
+#: src/routes/produit.$id.tsx
+msgid "Note de {kidName}. Change d'enfant en haut du menu pour noter pour un autre."
+msgstr "Note de {kidName}. Change d'enfant en haut du menu pour noter pour un autre."
+
+#: src/components/rating/RatingSheet.tsx
 msgid "Note de {name}"
 msgstr "Note de {name}"
 
@@ -1223,9 +1513,17 @@ msgstr "Noter"
 msgid "Noter {productName}"
 msgstr "Noter {productName}"
 
+#: src/routes/stock.tsx
+msgid "Notes de {kidName}"
+msgstr "Notes de {kidName}"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Nouveau code-barres"
 msgstr "Nouveau code-barres"
+
+#: src/components/rating/RatePrompt.tsx
+msgid "Nouveau pot · {kidName} a aimé ?"
+msgstr "Nouveau pot · {kidName} a aimé ?"
 
 #: src/components/rating/RatePrompt.tsx
 msgid "Nouveau pot · il a aimé ?"
@@ -1238,6 +1536,11 @@ msgstr "nouveau produit"
 #: src/components/scan/ResultCards.tsx
 msgid "Nouveau produit enregistré"
 msgstr "Nouveau produit enregistré"
+
+#: src/components/profile/ProfileForm.tsx
+#: src/routes/enfants.nouveau.tsx
+msgid "Nouvel enfant"
+msgstr "Nouvel enfant"
 
 #: src/routes/scan.tsx
 #: src/routes/stock_.inventaire.tsx
@@ -1252,9 +1555,17 @@ msgstr "Open Food Facts n'a pas de nom : recopie celui de l'étiquette."
 msgid "Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres parents qui utilisent Repas Bébé."
 msgstr "Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres parents qui utilisent Repas Bébé."
 
+#: src/routes/reglages.tsx
+msgid "Open source, auto-hébergé"
+msgstr "Open source, auto-hébergé"
+
 #: src/routes/index.tsx
 msgid "Ou scanner d'abord des pots"
 msgstr "Ou scanner d'abord des pots"
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "Ou un avatar"
+msgstr "Ou un avatar"
 
 #: src/routes/__root.tsx
 msgid "Ouvrir le menu"
@@ -1278,9 +1589,9 @@ msgstr "Pas aimé"
 
 #: src/components/rating/useRate.tsx
 #: src/components/scan/NewCodeForm.tsx
-#: src/components/scan/SharedDataCard.tsx
 #: src/routes/__root.tsx
 #: src/routes/produit.$id.tsx
+#: src/routes/reglages.tsx
 #: src/routes/scan.tsx
 #: src/routes/stock_.inventaire.tsx
 #: src/routes/stock.tsx
@@ -1325,6 +1636,14 @@ msgstr "Pas le même"
 #: src/routes/stock_.inventaire.tsx
 msgid "Pas trouvés"
 msgstr "Pas trouvés"
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "Photo choisie"
+msgstr "Photo choisie"
+
+#: src/components/profile/ProfileForm.tsx
+msgid "photo sur ce téléphone"
+msgstr "photo sur ce téléphone"
 
 #: src/components/scan/CameraView.tsx
 msgid "Place le code-barres dans le cadre"
@@ -1410,6 +1729,18 @@ msgstr "Pots en stock"
 msgid "Poulet"
 msgstr "Poulet"
 
+#: src/components/profile/ChildSwitcher.tsx
+msgid "Pour qui ?"
+msgstr "Pour qui ?"
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "Prendre ou choisir une photo"
+msgstr "Prendre ou choisir une photo"
+
+#: src/components/profile/ProfileForm.tsx
+msgid "Prénom"
+msgstr "Prénom"
+
 #: src/server/menu-logic.ts
 msgid "proche de la veille"
 msgstr "proche de la veille"
@@ -1448,14 +1779,40 @@ msgstr "Produits fusionnés"
 msgid "Produits identiques"
 msgstr "Produits identiques"
 
+#: src/routes/enfants.$id.tsx
+msgid "Profil de {deletedName} supprimé"
+msgstr "Profil de {deletedName} supprimé"
+
+#: src/components/profile/ChildSwitcher.tsx
+#: src/components/profile/ProfileForm.tsx
+msgid "Profil de {name}"
+msgstr "Profil de {name}"
+
+#: src/routes/enfants.$id.tsx
+msgid "Profil de {titleName}"
+msgstr "Profil de {titleName}"
+
+#: src/routes/enfants.$id.tsx
+msgid "Profil introuvable"
+msgstr "Profil introuvable"
+
 #: src/routes/produit.$id.tsx
 msgid "Proposer dans les menus"
 msgstr "Proposer dans les menus"
 
 #: src/routes/produit.$id.tsx
+msgid "Proposer dans les menus de {kidName}"
+msgstr "Proposer dans les menus de {kidName}"
+
+#: src/routes/produit.$id.tsx
 msgid "Proposer une correction"
 msgstr "Proposer une correction"
 
+#: src/routes/enfants.index.tsx
+msgid "Qui mange ?"
+msgstr "Qui mange ?"
+
+#: src/routes/enfants.$id.tsx
 #: src/routes/produit.$id.tsx
 msgid "Quitter sans enregistrer"
 msgstr "Quitter sans enregistrer"
@@ -1493,6 +1850,7 @@ msgstr "Réessaie dans un instant."
 #: src/components/scan/NewCodeForm.tsx
 #: src/components/scan/ResultCards.tsx
 #: src/routes/__root.tsx
+#: src/routes/enfants.$id.tsx
 #: src/routes/index.tsx
 #: src/routes/produit.$id.tsx
 #: src/routes/scan.tsx
@@ -1504,6 +1862,12 @@ msgstr "Réessayer"
 #: src/lib/ratings.ts
 msgid "refusé, recraché"
 msgstr "refusé, recraché"
+
+#: src/components/profile/ChildSwitcher.tsx
+#: src/routes/enfants.$id.tsx
+#: src/routes/reglages.tsx
+msgid "Réglages"
+msgstr "Réglages"
 
 #: src/components/menu/PhotoLightbox.tsx
 msgid "Remplacer"
@@ -1565,6 +1929,10 @@ msgstr "Rescanner le code du pack"
 msgid "Rescanner le code du pot unitaire"
 msgstr "Rescanner le code du pot unitaire"
 
+#: src/components/profile/ProfileForm.tsx
+msgid "Reste sur ce téléphone, jamais envoyée. Elle sert à proposer des pots adaptés à son âge."
+msgstr "Reste sur ce téléphone, jamais envoyée. Elle sert à proposer des pots adaptés à son âge."
+
 #: src/components/MergeSheet.tsx
 msgid "Résultat : <0>un seul produit</0>, {codes, plural, one {# code-barres} other {# codes-barres}}, <1>{pots, plural, one {# pot} other {# pots}}</1> en stock. Le nom gardé : « {keepName} » (modifiable ensuite)."
 msgstr "Résultat : <0>un seul produit</0>, {codes, plural, one {# code-barres} other {# codes-barres}}, <1>{pots, plural, one {# pot} other {# pots}}</1> en stock. Le nom gardé : « {keepName} » (modifiable ensuite)."
@@ -1580,6 +1948,10 @@ msgstr "Retirer"
 #: src/routes/produit.$id.tsx
 msgid "Retirer ce code-barres ?"
 msgstr "Retirer ce code-barres ?"
+
+#: src/components/profile/AvatarSheet.tsx
+msgid "Retirer la photo"
+msgstr "Retirer la photo"
 
 #: src/routes/produit.$id.tsx
 msgid "Retirer le code"
@@ -1681,6 +2053,18 @@ msgstr "Servi ce midi, pas encore noté. Tu pourras changer d'avis."
 msgid "Servi ce soir, pas encore noté. Tu pourras changer d'avis."
 msgstr "Servi ce soir, pas encore noté. Tu pourras changer d'avis."
 
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "ses menus, passés et à venir"
+msgstr "ses menus, passés et à venir"
+
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "ses notes « Adoré », « Bof », « Pas aimé »"
+msgstr "ses notes « Adoré », « Bof », « Pas aimé »"
+
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "ses plannings et ses autorisations d'âge"
+msgstr "ses plannings et ses autorisations d'âge"
+
 #: src/components/menu/PhotoLightbox.tsx
 #: src/components/menu/ReplaceSheet.tsx
 #: src/components/scan/NewCodeForm.tsx
@@ -1695,6 +2079,10 @@ msgstr "Soir"
 #: src/routes/stock_.inventaire.tsx
 msgid "Soir servi"
 msgstr "Soir servi"
+
+#: src/routes/reglages.tsx
+msgid "Sommaire des réglages"
+msgstr "Sommaire des réglages"
 
 #: src/components/Nav.tsx
 #: src/routes/manifest[.]json.ts
@@ -1724,6 +2112,10 @@ msgstr "suggestion"
 msgid "Supprime aussi ses codes-barres."
 msgstr "Supprime aussi ses codes-barres."
 
+#: src/routes/enfants.$id.tsx
+msgid "Supprime ses menus, ses notes et ses plannings. Le stock reste."
+msgstr "Supprime ses menus, ses notes et ses plannings. Le stock reste."
+
 #: src/routes/produit.$id.tsx
 msgid "Supprimer"
 msgstr "Supprimer"
@@ -1732,9 +2124,29 @@ msgstr "Supprimer"
 msgid "Supprimer « {productName} » ?"
 msgstr "Supprimer « {productName} » ?"
 
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "Supprimer {name}"
+msgstr "Supprimer {name}"
+
 #: src/routes/produit.$id.tsx
 msgid "Supprimer le produit"
 msgstr "Supprimer le produit"
+
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "Supprimer le profil de {name} ?"
+msgstr "Supprimer le profil de {name} ?"
+
+#: src/routes/enfants.$id.tsx
+msgid "Supprimer le profil de {titleName}"
+msgstr "Supprimer le profil de {titleName}"
+
+#: src/components/profile/DeleteChildSheet.tsx
+msgid "Sur tous les appareils, on efface :"
+msgstr "Sur tous les appareils, on efface :"
+
+#: src/routes/enfants.index.tsx
+msgid "Terminé"
+msgstr "Terminé"
 
 #: src/routes/stock_.inventaire.tsx
 msgid "Terminer"
@@ -1752,9 +2164,9 @@ msgstr "Touche la note choisie pour l’enlever."
 msgid "Touche le nombre pour le taper (après un inventaire)."
 msgstr "Touche le nombre pour le taper (après un inventaire)."
 
-#: src/routes/index.tsx
-msgid "Touche un pot pour le changer"
-msgstr "Touche un pot pour le changer"
+#: src/routes/enfants.index.tsx
+msgid "Touche un profil pour le modifier."
+msgstr "Touche un profil pour le modifier."
 
 #: src/routes/stock.tsx
 msgid "Tous"
@@ -1767,6 +2179,10 @@ msgstr "Trouvé sur Open Food Facts"
 #: src/routes/produit.$id.tsx
 msgid "Tu as changé {changedWords} de ce pot. Si tu quittes maintenant, ces changements seront perdus."
 msgstr "Tu as changé {changedWords} de ce pot. Si tu quittes maintenant, ces changements seront perdus."
+
+#: src/routes/enfants.$id.tsx
+msgid "Tu as changé {changedWords} de ce profil. Si tu quittes maintenant, ces changements seront perdus."
+msgstr "Tu as changé {changedWords} de ce profil. Si tu quittes maintenant, ces changements seront perdus."
 
 #: src/routes/__root.tsx
 msgid "Tu consultes la dernière version enregistrée. Les modifications seront possibles au retour du réseau."
@@ -1788,7 +2204,7 @@ msgstr "Un repas déjà servi n'est plus dans le placard ; un repas à venir y e
 msgid "Une erreur est survenue."
 msgstr "Une erreur est survenue."
 
-#: src/components/scan/SharedDataCard.tsx
+#: src/routes/reglages.tsx
 msgid "Utiliser la base partagée"
 msgstr "Utiliser la base partagée"
 
@@ -1815,6 +2231,10 @@ msgstr "Végétarien"
 #: src/components/ui/CategorySelect.tsx
 msgid "verrouillé"
 msgstr "verrouillé"
+
+#: src/routes/reglages.tsx
+msgid "Version"
+msgstr "Version"
 
 #: src/routes/index.tsx
 msgid "viande"

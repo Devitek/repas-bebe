@@ -59,6 +59,9 @@ les pots du stock.
 
 **Noter** : dis ce que le bébé a adoré ou pas aimé ; les favoris reviennent plus souvent.
 
+**Plusieurs enfants** : un profil chacun, avec ses menus et ses notes, et un stock commun. La photo
+et la date de naissance restent sur le téléphone.
+
 Installe-la sur le téléphone depuis le menu du navigateur (« Installer l'application ») pour l'utiliser
 hors ligne.
 

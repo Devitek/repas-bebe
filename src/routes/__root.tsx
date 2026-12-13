@@ -1,5 +1,6 @@
 import {
   createRootRoute,
+  redirect,
   HeadContent,
   Link,
   Outlet,
@@ -20,21 +21,31 @@ import { Banner, Button, EmptyState, ToastProvider } from '../components/ui'
 import { buttonClass } from '../components/ui/Button'
 import { registerServiceWorker, useCachePageForOffline, useOnline } from '../lib/pwa'
 import { isNetworkError } from '../lib/errors'
-import { DEFAULT_LOCALE, createI18n, isLocale, readLocaleCookie } from '../lib/i18n'
+import { createI18n, pickLocale, readLocaleCookie } from '../lib/i18n'
 import type { Locale } from '../lib/i18n'
 import { requestLocale } from '../server/i18n-server'
+import { isChildFreePath, loadProfile } from '../lib/profile'
 
 // Langue de l'interface : cookie du choix manuel, sinon Accept-Language
 // (serveur) ; dans le navigateur, le cookie ou la langue de la page rendue.
 const getLocale = createIsomorphicFn()
   .server((): Locale => requestLocale())
   .client((): Locale => {
-    const lang = document.documentElement.lang
-    return readLocaleCookie(document.cookie) ?? (isLocale(lang) ? lang : DEFAULT_LOCALE)
+    // Sans choix manuel : la langue du navigateur (comme Accept-Language côté serveur)
+    return readLocaleCookie(document.cookie) ?? pickLocale(null, navigator.languages.join(','))
   })
 
 export const Route = createRootRoute({
-  beforeLoad: () => ({ locale: getLocale() }),
+  // Langue et profils. Plusieurs enfants et aucun choisi (nouvelle session) :
+  // la mire d'abord, sauf pour les pages qui n'en dépendent pas (scan…).
+  beforeLoad: async ({ location }) => {
+    const locale = getLocale()
+    const profile = await loadProfile()
+    if (profile.needsChoice && !isChildFreePath(location.pathname)) {
+      throw redirect({ to: '/enfants', search: { redirect: location.href } })
+    }
+    return { locale, profile }
+  },
   head: ({ match }) => {
     const i18n = createI18n(match.context.locale)
     return {
@@ -99,7 +110,8 @@ function AppFrame({ children }: { children: ReactNode }) {
   useCachePageForOffline(href)
   return (
     <div className={`app${isDetailPath(pathname) ? ' is-detail' : ''}`}>
-      <TopBar />
+      {/* La mire a son propre en-tête (logo) : pas de barre du haut */}
+      {!/^\/enfants\/?$/.test(pathname) && <TopBar />}
       {!online && (
         <div className="offline-bar">
           <Banner kind="info" lead={t`Hors connexion.`}>

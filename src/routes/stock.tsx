@@ -14,6 +14,8 @@ import { buttonClass } from '../components/ui/Button'
 import { ConfirmSheet } from '../components/ConfirmSheet'
 import { MergeSheet } from '../components/MergeSheet'
 import { StockRow } from '../components/stock/StockRow'
+import { useRatingChild } from '../components/rating/Rating'
+import { ChildAvatar } from '../components/ChildAvatar'
 import type { StockProduct } from '../components/stock/StockRow'
 import { normalize } from '../lib/suggest'
 import { isNetworkError } from '../lib/errors'
@@ -35,6 +37,9 @@ function StockPage() {
   const { t } = useLingui()
   const router = useRouter()
   const toast = useToast()
+  // Plusieurs enfants : les notes affichées sont celles de l'enfant courant
+  const kid = useRatingChild()
+  const kidName = kid?.name ?? ''
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   // Stock affiché tout de suite (optimiste), corrigé si le serveur échoue
@@ -193,6 +198,15 @@ function StockPage() {
           ))}
         </div>
       </header>
+
+      {kid && (
+        <p className="rfor-note">
+          <span className="rfor-note__av" aria-hidden="true">
+            <ChildAvatar child={kid} size={20} />
+          </span>
+          <Trans>Notes de {kidName}</Trans>
+        </p>
+      )}
 
       {invPots !== null && (
         <Banner

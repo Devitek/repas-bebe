@@ -1,0 +1,39 @@
+// Repas des menus, côté serveur seulement (module sans fonction serveur : il
+// peut être importé par plusieurs modules de fonctions serveur sans entrer dans
+// le bundle du navigateur).
+import { and, asc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm'
+import { db } from '../db'
+import { menuEntries, menus } from '../db/schema'
+
+export type UpcomingMeal = { productId: number; day: string; slot: 'midi' | 'soir' }
+
+// Repas des menus validés pas encore servis (de tous les enfants, ou d'un seul).
+export async function upcomingMeals(
+  today: string,
+  served: { midi: boolean; soir: boolean },
+  childId?: number,
+): Promise<UpcomingMeal[]> {
+  const notServedToday = [
+    ...(served.midi ? [] : ['midi' as const]),
+    ...(served.soir ? [] : ['soir' as const]),
+  ]
+  const rows = await db
+    .select({ productId: menuEntries.productId, day: menuEntries.day, slot: menuEntries.slot })
+    .from(menuEntries)
+    .innerJoin(menus, eq(menuEntries.menuId, menus.id))
+    .where(
+      and(
+        eq(menus.status, 'validated'),
+        isNotNull(menuEntries.productId),
+        childId === undefined ? undefined : eq(menus.childId, childId),
+        or(
+          gt(menuEntries.day, today),
+          notServedToday.length
+            ? and(eq(menuEntries.day, today), inArray(menuEntries.slot, notServedToday))
+            : sql`false`,
+        ),
+      ),
+    )
+    .orderBy(asc(menuEntries.day), asc(menuEntries.slot))
+  return rows.map((r) => ({ productId: r.productId!, day: r.day, slot: r.slot }))
+}

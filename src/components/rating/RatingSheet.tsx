@@ -3,6 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { BottomSheet, Button, Thumb } from '../ui'
 import type { Rating } from '../../db/schema'
 import { RATING, RATING_ORDER } from '../../lib/ratings'
+import { useRatingChild } from './Rating'
 
 export type RatingTarget = {
   productId: number
@@ -26,6 +27,9 @@ export function RatingSheet({
   onClose: () => void
 }) {
   const { t, i18n } = useLingui()
+  // plusieurs enfants : la note est celle de l'enfant courant, on le nomme
+  const kid = useRatingChild()
+  const kidName = kid?.name ?? ''
   // garde le dernier pot affiché pendant l'animation de fermeture
   const [shown, setShown] = useState(target)
   useEffect(() => {
@@ -42,7 +46,7 @@ export function RatingSheet({
       open={!!target}
       onClose={onClose}
       eyebrow={t`Note du pot`}
-      title={t`Il a aimé ?`}
+      title={kid ? t`${kidName} a aimé ?` : t`Il a aimé ?`}
       subtitle={[p.name, p.brand].filter(Boolean).join(' · ')}
       media={<Thumb src={p.imageUrl} alt={p.name} size={52} />}
     >
@@ -72,7 +76,17 @@ export function RatingSheet({
       </div>
       <div className="rsheet__foot">
         <span>
-          {current ? (
+          {kid ? (
+            current ? (
+              <Trans>
+                Note de {kidName} : <b style={{ color: current.ink }}>{currentLabel}</b>
+                <br />
+                Elle vaut pour ce pot partout.
+              </Trans>
+            ) : (
+              <Trans>La note de {kidName} vaudra pour ce pot partout : menu, stock et fiche.</Trans>
+            )
+          ) : current ? (
             <Trans>
               Note actuelle : <b style={{ color: current.ink }}>{currentLabel}</b>
               <br />

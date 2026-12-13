@@ -7,8 +7,8 @@ Repas Bébé is built to keep a family's data at home.
 
 ## What is stored
 
-Everything lives in **your** PostgreSQL database: products and barcodes, stock, menus, ratings and the
-app settings. There is no account, no analytics, no advertising and no tracking. The project has no
+Everything lives in **your** PostgreSQL database: products and barcodes, stock, children's first names
+and avatars, menus, ratings and the app settings. There is no account, no analytics, no advertising and no tracking. The project has no
 server collecting anything.
 
 ## What leaves your server
@@ -22,7 +22,9 @@ server collecting anything.
 
 ## On the phone
 
-The installed app keeps a copy of the pages you opened, for offline use, and an unfinished inventory.
+Each child's **photo and date of birth** are stored on the phone only (the browser's local storage),
+never on the server. The installed app also keeps a copy of the pages you opened, for offline use, and
+an unfinished inventory.
 Uninstalling the app or clearing the site data removes them.
 
 ## Security

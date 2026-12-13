@@ -1,0 +1,88 @@
+// Profils enfants, côté serveur seulement (fonctions appelées depuis le corps
+// des fonctions serveur, jamais depuis le client).
+//
+// Enfant courant : cookie de session `repas-enfant`, posé par le navigateur
+// quand on choisit un enfant (src/lib/child.ts). Sans cookie valide, un seul
+// enfant est choisi d'office ; à partir de deux, l'app affiche la mire.
+import { getCookie } from '@tanstack/react-start/server'
+import { t } from '@lingui/core/macro'
+import { asc, eq, inArray } from 'drizzle-orm'
+import { db } from '../db'
+import { childProducts, children, products } from '../db/schema'
+import type { Child, ChildProduct, Product } from '../db/schema'
+import { CHILD_COOKIE } from '../lib/child'
+import { serverI18n } from './i18n-server'
+
+export async function listChildren(): Promise<Child[]> {
+  return db.select().from(children).orderBy(asc(children.createdAt), asc(children.id))
+}
+
+/** Une instance neuve n'a pas d'enfant : le premier est créé (prénom à changer). */
+async function ensureFirstChild(): Promise<Child[]> {
+  const all = await listChildren()
+  if (all.length > 0) return all
+  const [first] = await db.insert(children).values({ name: t(serverI18n())`Bébé`, avatar: 'renard' }).returning()
+  return [first]
+}
+
+export type ChildState = { children: Child[]; current: Child | null }
+
+/** Enfants et enfant courant (null : plusieurs enfants et aucun choisi). */
+export async function resolveChild(): Promise<ChildState> {
+  const all = await ensureFirstChild()
+  const wanted = Number(getCookie(CHILD_COOKIE))
+  const chosen = all.find((c) => c.id === wanted)
+  if (chosen) return { children: all, current: chosen }
+  return { children: all, current: all.length === 1 ? all[0] : null }
+}
+
+/** Enfant courant, ou erreur traduite s'il faut d'abord en choisir un. */
+export async function requireChild(): Promise<Child> {
+  const { current } = await resolveChild()
+  if (!current) throw new Error(t(serverI18n())`Choisis d'abord pour quel enfant.`)
+  return current
+}
+
+/** Ce que pense l'enfant de ces produits (note, « Proposer dans les menus »). */
+export async function withChildPrefs(childId: number, rows: Product[]): Promise<ChildProduct[]> {
+  if (rows.length === 0) return []
+  const prefs = await db
+    .select()
+    .from(childProducts)
+    .where(
+      inArray(
+        childProducts.productId,
+        rows.map((p) => p.id),
+      ),
+    )
+  const mine = new Map(prefs.filter((p) => p.childId === childId).map((p) => [p.productId, p]))
+  return rows.map((p) => ({ ...p, rating: mine.get(p.id)?.rating ?? null, inMenus: mine.get(p.id)?.inMenus ?? true }))
+}
+
+/** Tous les produits, vus par un enfant. */
+export async function productsForChild(childId: number): Promise<ChildProduct[]> {
+  return withChildPrefs(childId, await db.select().from(products))
+}
+
+/** Enregistre la note et / ou le choix « Proposer dans les menus » d'un enfant. */
+export async function setChildPrefs(
+  childId: number,
+  productId: number,
+  prefs: { rating?: ChildProduct['rating']; inMenus?: boolean },
+  tx: Pick<typeof db, 'insert'> = db,
+) {
+  const set = {
+    ...(prefs.rating !== undefined ? { rating: prefs.rating } : {}),
+    ...(prefs.inMenus !== undefined ? { inMenus: prefs.inMenus } : {}),
+  }
+  if (Object.keys(set).length === 0) return
+  await tx
+    .insert(childProducts)
+    .values({ childId, productId, ...set })
+    .onConflictDoUpdate({ target: [childProducts.childId, childProducts.productId], set })
+}
+
+export async function childById(id: number): Promise<Child | undefined> {
+  const [c] = await db.select().from(children).where(eq(children.id, id))
+  return c
+}

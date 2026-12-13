@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Pingouin"><rect width="120" height="120" fill="#eef0fa"/>
+      <ellipse cx="60" cy="68" rx="38" ry="44" fill="#3a302c"/>
+      <circle cx="48" cy="58" r="16" fill="#ffffff"/><circle cx="72" cy="58" r="16" fill="#ffffff"/>
+      <ellipse cx="60" cy="84" rx="25" ry="24" fill="#ffffff"/>
+      <circle cx="48" cy="58" r="5.5" fill="#3a302c"/><circle cx="72" cy="58" r="5.5" fill="#3a302c"/>
+      <path d="M53 70 L67 70 L60 79 Z" fill="#c1523a" stroke="#c1523a" stroke-width="3" stroke-linejoin="round"/></svg>
