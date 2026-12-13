@@ -4,7 +4,7 @@ export type ThumbSize = 44 | 48 | 52 | 64 | 104
 
 // Photo Open Food Facts en petite taille pour les vignettes :
 // …/front_fr.4.400.jpg → …/front_fr.4.200.jpg (même image, moins lourde).
-export function smallImage(url: string | null | undefined): string | null {
+function smallImage(url: string | null | undefined): string | null {
   if (!url) return null
   return url.replace(/\.(\d+)\.400\.jpg$/, '.$1.200.jpg')
 }

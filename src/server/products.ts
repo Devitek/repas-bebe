@@ -8,6 +8,10 @@ import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 
+// Open Food Facts demande un User-Agent identifiant l'application
+// (https://openfoodfacts.github.io/openfoodfacts-server/api/).
+const OFF_USER_AGENT = 'repas-bebe (+https://github.com/Devitek/repas-bebe)'
+
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
     .select({
@@ -107,7 +111,7 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
       const res = await fetch(
         `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,image_front_url,quantity`,
         // OFF lent ou indisponible : on n'attend pas plus de 5 s (→ « inconnu »)
-        { headers: { 'User-Agent': 'repas-bebe/1.0 (homelab app)' }, signal: AbortSignal.timeout(5000) },
+        { headers: { 'User-Agent': OFF_USER_AGENT }, signal: AbortSignal.timeout(5000) },
       )
       if (res.ok) {
         const json = (await res.json()) as any
@@ -232,13 +236,6 @@ export const registerBarcode = createServerFn({ method: 'POST' })
       .returning()
 
     return { product: { id: updated.id, name: updated.name, stock: updated.stock }, added: data.unitsPerPack }
-  })
-
-export const getProduct = createServerFn()
-  .validator((data: { id: number }) => data)
-  .handler(async ({ data }) => {
-    const [p] = await db.select().from(products).where(eq(products.id, data.id))
-    return p ?? null
   })
 
 export const listProducts = createServerFn().handler(async () => {

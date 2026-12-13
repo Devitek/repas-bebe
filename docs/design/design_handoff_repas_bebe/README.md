@@ -10,7 +10,7 @@ Refonte complète de Repas Bébé, une web app privée et auto-hébergée qui g�
 Le design est pensé d'abord pour mobile (390 px), puis décliné pour ordinateur (1280 px).
 
 ## About the Design Files
-Les fichiers de `designs/` sont des **références de design en HTML** : des maquettes qui montrent l'apparence et le comportement attendus. **Ce n'est pas du code de production.** Il faut **recréer ces écrans dans le code existant** (React + CSS simple, sans bibliothèque de composants lourde), avec ses conventions. Ouvre chaque `.dc.html` dans un navigateur, en gardant `support.js` à côté : chaque fichier est une planche qui montre plusieurs écrans côte à côte. Les captures sont dans `screenshots/`.
+Les maquettes HTML d'origine (format propriétaire de l'outil de design) ne sont pas versionnées : les **captures** de chaque planche sont dans `screenshots/`, et les mesures détaillées sont reprises ci-dessous. Les références « M1 », « S4 », « A2 »… désignent les écrans de ces captures.
 
 ## Fidelity
 **Haute fidélité.** Les couleurs, la typographie, les rayons, les tailles et les libellés sont définitifs. Il faut les reproduire fidèlement en s'appuyant sur `tokens.css`. Seules les photos et illustrations sont des emplacements rayés provisoires (voir Assets).
@@ -33,7 +33,7 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
 
 ## Écrans
 
-### 1. Menu de la semaine — `designs/Menu.dc.html` (M1–M6, M-D)
+### 1. Menu de la semaine (M1–M6, M-D)
 **En-tête** : flèches semaine + titre (voir Navigation). En dessous, une pastille d'état et l'aide « Touche un pot pour le changer » en 13 px `--texte-3`.
 - **Brouillon** : pastille « Brouillon », fond blanc, `1px dashed #d4c3b4`.
 - **Validé** : pastille « ✓ Validé — stock décompté », fond `--succes-doux`, texte `#2a6a33`.
@@ -91,7 +91,7 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
 - Le menu est une grille `130px 1fr 1fr` : en-têtes « ☀ Midi » / « ☾ Soir », puis 7 lignes. La ligne du jour a un fond `--accent-tres-doux` et une barre gauche `inset 4px 0 0 --accent`.
 - Les noms longs restent lisibles en largeur.
 
-### 2. Scanner — `designs/Scanner.dc.html` (S1–S10)
+### 2. Scanner (S1–S10)
 - **S1, au repos** : titre « Scanner un pot » + « Vise le code-barres, le pot est ajouté tout seul. »
   - Zone sombre de 300 px (`#3a3230`, rayon 24) avec le cadre de visée en pointillés.
   - Bouton « Démarrer la caméra » de `56px`.
@@ -124,7 +124,7 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
   - **Bouton fixe en bas** : « Enregistrer et ajouter {N} », avec un sous-libellé de 11.5 px (« rattaché à « … » » / « nouveau produit » / « il manque le nom »). Il est désactivé (`--desactive-*`) tant que le nom est vide (nouveau produit) ou qu'aucun produit n'est choisi (produit existant).
 - **S10, après l'enregistrement** : toast vert en haut, « ✓ Ajouté — tu peux scanner le suivant ». Carte « Nouveau produit enregistré » + lien vers la fiche. Puis « Scanner le pot suivant ».
 
-### 3. Stock — `designs/Stock.dc.html` (K1–K3, K-D)
+### 3. Stock (K1–K3, K-D)
 - **En-tête** : « Stock » (24/800) et « 47 pots · 24 produits ».
 - **Recherche** : champ de 48 px, « Chercher un pot, une marque… ».
 - **Filtres** : pilules de 36 px « Tous » (actif : fond `--texte`, texte blanc), « ☀ Midi 17 », « ☾ Soir 7 » et « À racheter 4 » (texte `--erreur` ; regroupe les ruptures et les stocks bas).
@@ -147,7 +147,7 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
   - chaque ligne se termine par un chevron ›.
 - Le créneau, la catégorie et la suppression ne sont plus dans la liste, mais dans la Fiche produit.
 
-### 4. Fiche produit — `designs/Fiche produit.dc.html` (F1–F8, F-D)
+### 4. Fiche produit (F1–F8, F-D)
 **Modèle d'enregistrement : brouillon + Enregistrer / Annuler.**
 - Tout champ modifié affiche « ● modifié » (11.5/800 accent) à droite de son libellé, et un bord accent de 2px. Pour le stock, le libellé indique aussi la valeur d'avant : « ● modifié · avant : 2 ».
 - Dès la première modification, une barre fixe monte du bas : fond blanc, ombre vers le haut. Elle contient « N modifications non enregistrées » (ou « Le nom est obligatoire »), puis « Annuler » et « Enregistrer » (52 px).
@@ -186,7 +186,7 @@ Les fichiers de `designs/` sont des **références de design en HTML** : des maq
   - chaque code tient sur une ligne en grille `160px 1fr 140px auto` ;
   - la barre d'enregistrement est **en haut**, sous la nav (60 px, fond `--texte`), avec « ‹ Stock », « N modifications non enregistrées », Annuler et Enregistrer.
 
-### 5. Note des pots — `designs/Avis.dc.html` (A1–A6)
+### 5. Note des pots (A1–A6)
 **Principe : une note par produit** (et non par repas servi), modifiable à tout moment. Données : `rating: 'adore'|'bof'|'pas_aime'|null` et `inMenus: boolean` (défaut `true`).
 
 Chaque niveau a un libellé, un symbole et une couleur :
@@ -221,7 +221,7 @@ Chaque niveau a un libellé, un symbole et une couleur :
   - `inMenus=false` n'est jamais tiré au sort, mais reste listé dans Remplacer ;
   - un pot n'est jamais retiré automatiquement.
 
-## Composants — `designs/Composants.dc.html`
+## Composants
 - **Bouton** :
   - principal : `--accent`, blanc, rayon 16, 52 px (56 px pour les actions au pouce), 15–16/700–800 ;
   - secondaire : blanc, `1.5px --bord` ;
@@ -283,13 +283,5 @@ Voir **`tokens.css`** (variables CSS prêtes à importer) et **`tokens.json`**.
 - **Icônes** : dessins simples en contour de 2.5 px (menu, viseur de scan, stock). Les symboles texte ☀ ☾ ↻ ✓ ✕ ★ ‹ › sont acceptés. **Pas d'émoji dans l'interface**, contrairement à la version actuelle.
 
 ## Files
-- `designs/Menu.dc.html` — M1 à M6 + M-D
-- `designs/Scanner.dc.html` — S1 à S10
-- `designs/Stock.dc.html` — K1 à K3 + K-D
-- `designs/Fiche produit.dc.html` — F1 à F8 + F-D
-- `designs/Avis.dc.html` — A1 à A6 (note des pots)
-- `designs/Composants.dc.html` — tokens, composants, tableau des libellés
-- `designs/support.js` — runtime nécessaire pour ouvrir les fichiers `.dc.html` (ne pas intégrer au projet)
-- `tokens.css`, `tokens.json`
-- `PROMPT.md` — prompt prêt à coller dans Claude Code
-- `screenshots/` — une capture par planche
+- `screenshots/` — une capture par planche : `1-composants`, `2-menu`, `3-scanner`, `4-stock`, `5-fiche-produit`, `6-avis`
+- `tokens.css`, `tokens.json` — tokens de design ; l'app en utilise une copie dans `src/styles/tokens.css`
