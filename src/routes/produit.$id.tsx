@@ -29,6 +29,8 @@ import type { CodeSheetMode } from '../components/product/CodeSheet'
 import type { Category, Rating } from '../db/schema'
 import { RatingChoices } from '../components/rating/Rating'
 import { RATING } from '../lib/ratings'
+import { correctionIssueUrl } from '../lib/project'
+import { buttonClass } from '../components/ui/Button'
 import { formatBarcode } from '../lib/ean'
 import { dayName, joinFr } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
@@ -532,6 +534,23 @@ function ProductPage() {
               </span>
               Ajouter un code-barres <span className="codes__ex">(ex. celui du pack)</span>
             </button>
+          </section>
+
+          {/* Base partagée : proposer une correction */}
+          <section className="pcard">
+            <h2 className="pcard__title">Base partagée</h2>
+            <p className="pcard__help">
+              Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres
+              parents qui utilisent Repas Bébé.
+            </p>
+            <a
+              className={buttonClass('secondary', 'sm', false, 'pcard__cta')}
+              href={correctionIssueUrl({ codes: detail.codes.map((c) => ({ code: c.code, units: c.unitsPerPack })), name: p.name, brand: p.brand, unitSize: p.unitSize })}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Proposer une correction
+            </a>
           </section>
 
           {/* Zone de danger */}

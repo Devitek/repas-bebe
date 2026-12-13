@@ -93,6 +93,12 @@ export const dismissedDuplicates = pgTable(
   (t) => [primaryKey({ columns: [t.productA, t.productB] })],
 )
 
+// Réglages de l'instance (clé → valeur JSON)
+export const settings = pgTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+})
+
 export type Product = typeof products.$inferSelect
 export type Category = Product['category']
 export type Rating = NonNullable<Product['rating']>

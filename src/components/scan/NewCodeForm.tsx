@@ -28,20 +28,35 @@ export function NewCodeForm({
 }) {
   const toast = useToast()
   const off = result.suggestion
-  const guess = suggestFromName(off?.name)
+  // Base partagée (si activée) : prioritaire sur Open Food Facts et sur la détection
+  const shared = result.shared
+  const sharedName = shared?.name ?? null
+  const guess = suggestFromName(sharedName ?? off?.name)
   const guessedUnits = suggestUnits(off?.quantity)
   const top = result.candidates[0] ?? null
   // Rattachement d'un pack à un pot unitaire sans quantité OFF : 2 pots par défaut
-  const inferredPack = guessedUnits === 1 && !off?.quantity && top?.via === 'ean' && top.siblingUnits === 1
-  const initialUnits = guessedUnits > 1 ? guessedUnits : inferredPack ? 2 : 1
+  const inferredPack = !shared && guessedUnits === 1 && !off?.quantity && top?.via === 'ean' && top.siblingUnits === 1
+  const initialUnits = shared ? shared.units : guessedUnits > 1 ? guessedUnits : inferredPack ? 2 : 1
+  const sharedFields = shared
+    ? [
+        shared.name && 'nom',
+        shared.brand && 'marque',
+        shared.category && 'catégorie',
+        shared.slot && 'créneau',
+        'nombre de pots',
+        shared.unitSize && 'contenance',
+      ].filter(Boolean)
+    : []
 
   const [choice, setChoice] = useState<'existing' | 'new'>(top ? 'existing' : 'new')
   const [existingId, setExistingId] = useState<number | null>(top?.productId ?? null)
   const [query, setQuery] = useState('')
-  const [name, setName] = useState(off?.name ?? '')
-  const [brand, setBrand] = useState(off?.brand ?? '')
-  const [slot, setSlot] = useState<Slot>(guess.slot)
-  const [category, setCategory] = useState<Category>(guess.category)
+  const [name, setName] = useState(sharedName ?? off?.name ?? '')
+  const [brand, setBrand] = useState(shared?.brand ?? off?.brand ?? '')
+  const [slot, setSlot] = useState<Slot>(shared?.slot ?? guess.slot)
+  const [category, setCategory] = useState<Category>(
+    (shared?.slot ?? guess.slot) === 'soir' ? 'vege' : (shared?.category ?? guess.category),
+  )
   const [units, setUnits] = useState(initialUnits)
   const [saving, setSaving] = useState(false)
 
@@ -75,7 +90,7 @@ export function NewCodeForm({
     if (missing) return
     setSaving(true)
     try {
-      const unitSize = unitSizeFrom(off?.quantity) ?? undefined
+      const unitSize = shared?.unitSize ?? unitSizeFrom(off?.quantity) ?? undefined
       const res = await registerBarcode({
         data:
           choice === 'existing'
@@ -120,8 +135,9 @@ export function NewCodeForm({
     }
   }
 
-  const countHint =
-    guessedUnits > 1
+  const countHint = shared
+    ? `${shared.units > 1 ? `Pack de ${shared.units}` : 'Pot unitaire'} d'après la base partagée`
+    : guessedUnits > 1
       ? `Pack de ${guessedUnits} détecté (${off?.quantity?.replace(/\s*x\s*/i, ' × ')})`
       : inferredPack && top
         ? `Sans doute le pack du pot unitaire ${top.siblingCode} — vérifie`
@@ -149,17 +165,26 @@ export function NewCodeForm({
             <span className="off__meta">{[off.brand, off.quantity?.replace(/\s*x\s*/i, ' × ')].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
-      ) : off ? (
+      ) : off && !sharedName ? (
         <div className="off off--noname">
           {off.imageUrl ? <Thumb src={off.imageUrl} alt="" size={64} /> : <span className="off__ph"><PotIcon /></span>}
           <span>
             <b>Open Food Facts connaît ce code, mais sans nom.</b> Recopie le nom depuis l'étiquette.
           </span>
         </div>
-      ) : (
+      ) : sharedName ? null : (
         <div className="off off--notfound">
           <span>
             <b>Inconnu d'Open Food Facts.</b> Pas grave : remplis les infos à la main.
+          </span>
+        </div>
+      )}
+
+      {shared && (
+        <div className="off off--shared">
+          <span>
+            <b>Corrigé par la base partagée</b> ({sharedFields.join(', ')}){sharedName ? ` : ${sharedName}` : ''}.
+            Vérifie avec l'étiquette avant d'enregistrer.
           </span>
         </div>
       )}
@@ -169,7 +194,11 @@ export function NewCodeForm({
         <div className="match">
           <b className="match__lead">Même produit que « {top.productName} » ?</b>
           <span>
-            {top.via === 'ean' ? (
+            {top.via === 'shared' ? (
+              <>
+                La base partagée relie ce code à <span className="match__code">{top.siblingCode}</span>, déjà en stock.
+              </>
+            ) : top.via === 'ean' ? (
               <>
                 Code-barres voisin de <span className="match__code">{top.siblingCode}</span>
                 {top.reason.includes('nom proche') ? ' et nom proche' : ''}.
@@ -267,7 +296,7 @@ export function NewCodeForm({
               <span className="field__label">Catégorie</span>
               <CategorySelect value={category} onChange={setCategory} locked={slot === 'soir'} />
             </div>
-            {guess.matched && (
+            {guess.matched && !shared?.category && !shared?.slot && (
               <div className="detect">
                 Devinés d'après le nom ({guess.matched}) :{' '}
                 <b>

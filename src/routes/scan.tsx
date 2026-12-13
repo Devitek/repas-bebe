@@ -4,6 +4,7 @@ import { scanBarcode, listProducts } from '../server/products'
 import { BarcodeField, Button, LoadingLine, useToast } from '../components/ui'
 import { useCamera } from '../components/scan/useCamera'
 import { CameraView } from '../components/scan/CameraView'
+import { SharedDataCard } from '../components/scan/SharedDataCard'
 import { KnownCard, SavedCard } from '../components/scan/ResultCards'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
 import type { KnownResult, SavedResult, UnknownResult } from '../components/scan/types'
@@ -133,6 +134,8 @@ function ScanPage() {
           </div>
         </form>
       )}
+
+      {!result && <SharedDataCard />}
 
       {(camOn || showNextBar) && result?.kind !== 'new' && result?.kind !== 'loading' && (
         <div className="scan-actions">

@@ -36,6 +36,13 @@
       "when": 1794405288125,
       "tag": "0004_futuristic_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797171703845,
+      "tag": "0005_wandering_grandmaster",
+      "breakpoints": true
     }
   ]
 }

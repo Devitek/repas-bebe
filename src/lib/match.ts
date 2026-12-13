@@ -19,7 +19,8 @@ export type CodeRef = {
 export type Candidate = {
   productId: number
   productName: string
-  via: 'ean' | 'name'
+  /** ean : codes voisins ; name : nom très proche ; shared : base partagée */
+  via: 'ean' | 'name' | 'shared'
   siblingCode: string | null
   siblingUnits: number | null
   reason: string
@@ -146,7 +147,7 @@ export function findDuplicatePairs(refs: CodeRef[]): DuplicatePair[] {
           dropId: b.productId,
           dropName: b.productName,
           dropCode: b.code,
-          via: c.via,
+          via: c.via === 'ean' ? 'ean' : 'name',
           reason: c.via === 'ean' ? `codes-barres voisins (${a.code} ⇄ ${b.code})` : 'noms très proches',
         })
       }
