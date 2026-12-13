@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest'
+import {
+  SIMILAR,
+  addDays,
+  generateWeekPlan,
+  groupOf,
+  mondayOf,
+  planCost,
+  rankAlternatives,
+  ratingBonus,
+  seededRng,
+  similarity,
+} from './menu-logic'
+import { product } from '../test/fixtures'
+import type { Product } from '../db/schema'
+
+const varied = (): Product[] => [
+  product({ id: 1, name: 'Poulet et carottes', category: 'poulet', stock: 5 }),
+  product({ id: 2, name: 'Bœuf et panais', category: 'boeuf', stock: 5 }),
+  product({ id: 3, name: 'Veau et courgettes', category: 'veau', stock: 5 }),
+  product({ id: 4, name: 'Cabillaud et riz', category: 'poisson', stock: 5 }),
+  product({ id: 5, name: 'Saumon et brocolis', category: 'poisson', stock: 5 }),
+  product({ id: 6, name: 'Ratatouille et quinoa', category: 'vege', stock: 5 }),
+  product({ id: 7, name: 'Lentilles et potiron', category: 'vege', stock: 5 }),
+]
+const evening = (): Product[] =>
+  [1, 2, 3, 4].map((i) => product({ id: 100 + i, name: `Douceur du soir ${i}`, category: 'vege', slot: 'soir', stock: 3 }))
+
+describe('dates', () => {
+  it('mondayOf ramène au lundi de la semaine (dimanche compris)', () => {
+    expect(mondayOf(new Date(2026, 10, 15))).toBe('2026-11-09') // dimanche
+    expect(mondayOf(new Date(2026, 10, 9))).toBe('2026-11-09') // lundi
+  })
+  it('addDays traverse les mois', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01')
+  })
+})
+
+describe('similarity', () => {
+  it('reconnaît deux bolognaises comme des plats proches', () => {
+    const a = product({ name: 'Légumes et pâtes façon bolognaise', category: 'boeuf' })
+    const b = product({ name: 'Pâtes bolognaises végétales', category: 'vege' })
+    expect(similarity(a, b)).toBeGreaterThanOrEqual(SIMILAR)
+  })
+  it('distingue des plats différents', () => {
+    const a = product({ name: 'Poulet et carottes', category: 'poulet' })
+    const b = product({ name: 'Cabillaud et riz', category: 'poisson' })
+    expect(similarity(a, b)).toBeLessThan(SIMILAR)
+  })
+})
+
+describe('generateWeekPlan', () => {
+  it('respecte la rotation du midi : 3 viandes, 2 poissons, 2 végé, sans enchaînement', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { lunch } = generateWeekPlan(varied(), evening(), seededRng(seed), 80)
+      const groups = lunch.map((p) => groupOf(p!.category))
+      expect(groups.filter((g) => g === 'viande')).toHaveLength(3)
+      expect(groups.filter((g) => g === 'poisson')).toHaveLength(2)
+      expect(groups.filter((g) => g === 'vege')).toHaveLength(2)
+      for (let d = 1; d < 7; d++) {
+        const same = groups[d] === groups[d - 1] && (groups[d] !== 'viande' || lunch[d]!.category === lunch[d - 1]!.category)
+        expect(same).toBe(false)
+      }
+    }
+  })
+
+  it('ne prévoit jamais plus de pots que le stock', () => {
+    const midi = varied().map((p) => ({ ...p, stock: 1 }))
+    const { lunch, dinner } = generateWeekPlan(midi, evening(), seededRng(3), 80)
+    const used = new Map<number, number>()
+    for (const p of [...lunch, ...dinner.map((d) => d.product)]) if (p) used.set(p.id, (used.get(p.id) ?? 0) + 1)
+    for (const p of [...midi, ...evening()]) expect(used.get(p.id) ?? 0).toBeLessThanOrEqual(p.stock)
+  })
+
+  it('le soir : uniquement des pots du soir, puis repli sur un pot végé du midi', () => {
+    const soir = [product({ id: 200, name: 'Douceur du soir', category: 'vege', slot: 'soir', stock: 2 })]
+    const { dinner } = generateWeekPlan(varied(), soir, seededRng(1), 80)
+    const fallbacks = dinner.filter((d) => d.fallback)
+    expect(dinner.filter((d) => d.product?.id === 200)).toHaveLength(2)
+    expect(fallbacks.length).toBeGreaterThan(0)
+    for (const f of fallbacks) expect(f.product!.category).toBe('vege')
+  })
+
+  it('jamais le même pot deux soirs de suite quand il y a le choix', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const { dinner } = generateWeekPlan(varied(), evening(), seededRng(seed), 80)
+      for (let d = 1; d < 7; d++) expect(dinner[d].product?.id).not.toBe(dinner[d - 1].product?.id)
+    }
+  })
+})
+
+describe('note du pot', () => {
+  it('« Adoré » favorisé, « Pas aimé » pénalisé', () => {
+    expect(ratingBonus(product({ name: 'a', category: 'vege', rating: 'adore' }))).toBeGreaterThan(0)
+    expect(ratingBonus(product({ name: 'b', category: 'vege', rating: 'pas_aime' }))).toBeLessThan(0)
+    expect(ratingBonus(product({ name: 'c', category: 'vege' }))).toBe(0)
+  })
+
+  it('un pot « Pas aimé » rend la semaine plus coûteuse', () => {
+    const { lunch, dinner } = generateWeekPlan(varied(), evening(), seededRng(5), 80)
+    const disliked = lunch.map((p) => (p ? { ...p, rating: 'pas_aime' as const } : p))
+    expect(planCost(disliked, dinner)).toBeGreaterThan(planCost(lunch, dinner))
+  })
+})
+
+describe('rankAlternatives', () => {
+  const plan = { midi: Array<Product | null>(7).fill(null), soir: Array<Product | null>(7).fill(null) }
+
+  it('classe « Adoré » devant et « Pas aimé » derrière', () => {
+    const candidates = [
+      product({ id: 1, name: 'Poulet', category: 'poulet', rating: 'pas_aime' }),
+      product({ id: 2, name: 'Veau', category: 'veau' }),
+      product({ id: 3, name: 'Bœuf', category: 'boeuf', rating: 'adore' }),
+    ].map((p) => ({ product: p, available: 3 }))
+    const ranked = rankAlternatives({ slot: 'midi', dayIndex: 3, plan, candidates, currentId: null })
+    expect(ranked.map((a) => a.product.id)).toEqual([3, 2, 1])
+  })
+
+  it('le soir accepte les pots du soir et les végé du midi (signalés)', () => {
+    const candidates = [
+      product({ id: 1, name: 'Poulet', category: 'poulet' }),
+      product({ id: 2, name: 'Ratatouille', category: 'vege' }),
+      product({ id: 3, name: 'Douceur du soir', category: 'vege', slot: 'soir' }),
+    ].map((p) => ({ product: p, available: 2 }))
+    const ranked = rankAlternatives({ slot: 'soir', dayIndex: 0, plan, candidates, currentId: null })
+    expect(ranked.map((a) => a.product.id)).toEqual([3, 2])
+    expect(ranked[1].notes).toContain('pot du midi')
+  })
+
+  it('exclut le pot actuel et les pots sans stock disponible', () => {
+    const candidates = [
+      { product: product({ id: 1, name: 'Poulet', category: 'poulet' }), available: 0 },
+      { product: product({ id: 2, name: 'Veau', category: 'veau' }), available: 2 },
+    ]
+    const ranked = rankAlternatives({ slot: 'midi', dayIndex: 0, plan, candidates, currentId: 2 })
+    expect(ranked).toHaveLength(0)
+  })
+})
