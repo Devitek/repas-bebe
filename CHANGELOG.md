@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/CaporalDead/repas-bebe/compare/v1.7.0...v1.8.0) (2026-12-13)
+
+
+### Features
+
+* **stock:** mode inventaire ([14a9f08](https://github.com/CaporalDead/repas-bebe/commit/14a9f08600c1b4837f097b332e31434681e3fa8c))
+* **stock:** mode inventaire ([f1ba904](https://github.com/CaporalDead/repas-bebe/commit/f1ba9042c3fd84400e5e8c12ac62e033881fefaf))
+
+
+### Bug Fixes
+
+* **ui:** la feuille du bas défile quand elle a beaucoup d'éléments ([04bcba4](https://github.com/CaporalDead/repas-bebe/commit/04bcba43005e43fd21d8682f4bbef6bd4cad9683))
+* **ui:** la feuille du bas défile quand elle a beaucoup d'éléments ([1145080](https://github.com/CaporalDead/repas-bebe/commit/114508024d755ed3015cdc7e57fcad597da7c917))
+
 ## [1.7.0](https://github.com/CaporalDead/repas-bebe/compare/v1.6.0...v1.7.0) (2026-11-16)
 
 
