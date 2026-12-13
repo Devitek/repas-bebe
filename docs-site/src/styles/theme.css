@@ -1,0 +1,86 @@
+/* Thème « Crème & corail » de l'application (src/styles/tokens.css),
+   appliqué à Starlight. Clair : celui de l'app ; sombre : version chaude. */
+
+:root {
+  --sl-font: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sl-content-width: 46rem;
+  --rb-radius: 16px;
+}
+
+/* Sombre (par défaut chez Starlight) */
+:root {
+  --sl-color-accent-low: #4a2016;
+  --sl-color-accent: #e07a5f;
+  --sl-color-accent-high: #f7c9bb;
+  --sl-color-white: #faf6f0;
+  --sl-color-gray-1: #efe7de;
+  --sl-color-gray-2: #d8ccc1;
+  --sl-color-gray-3: #a89c93;
+  --sl-color-gray-4: #6b605a;
+  --sl-color-gray-5: #463c37;
+  --sl-color-gray-6: #2e2623;
+  --sl-color-black: #1f1916;
+}
+
+/* Clair : les couleurs de l'app */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #fbe6de; /* --accent-doux */
+  --sl-color-accent: #c1523a; /* --accent */
+  --sl-color-accent-high: #8f3722; /* survol des liens */
+  --sl-color-white: #3a302c; /* --texte */
+  --sl-color-gray-1: #3a302c;
+  --sl-color-gray-2: #6b605a; /* --texte-2 */
+  --sl-color-gray-3: #7a6e68; /* --texte-3 */
+  --sl-color-gray-4: #a89c93;
+  --sl-color-gray-5: #e6dcd0; /* --bord */
+  --sl-color-gray-6: #f3ece4; /* --sable */
+  --sl-color-gray-7: #f7f2ec; /* --sable-2 */
+  --sl-color-black: #faf6f0; /* --fond */
+}
+
+:root[data-theme='light'] .page,
+:root[data-theme='light'] body {
+  background: #faf6f0;
+}
+
+/* Titres plus ronds et plus chaleureux */
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+h1#_top {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Boutons du héros en pilules arrondies, comme dans l'app */
+.hero .sl-link-button {
+  border-radius: var(--rb-radius);
+  font-weight: 800;
+  padding-block: 0.85rem;
+}
+
+/* Cartes et encadrés aux coins arrondis */
+.card,
+.starlight-aside,
+.expressive-code .frame {
+  border-radius: var(--rb-radius);
+}
+.sl-markdown-content img {
+  border-radius: var(--rb-radius);
+}
+
+/* Captures d'écran de l'app (téléphone) */
+.rb-shots,
+.rb-shots > p {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+}
+.rb-shots img {
+  width: min(260px, 100%);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px -12px rgb(60 40 20 / 0.35);
+  border: 1px solid var(--sl-color-gray-5);
+}

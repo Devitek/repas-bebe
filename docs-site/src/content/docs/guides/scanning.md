@@ -1,0 +1,40 @@
+---
+title: Scanning jars
+description: Add jars to the stock with the camera, packs, unknown products and quick fixes.
+---
+
+![Scanning a known jar](../../../assets/shots/scan.png)
+
+## Scan a jar
+
+On the **Scanner** tab, « Démarrer la caméra » (start the camera) and point it at the barcode. As soon
+as a code is read, the picture freezes and the phone vibrates: the jar is added once, never twice.
+« Scanner le pot suivant » (scan the next jar) starts again. You can always type the barcode instead;
+its last digit is checked to catch typos.
+
+The camera needs HTTPS (see [Install](/repas-bebe/start/install/)).
+
+## Known jar
+
+The stock goes up by the number of jars of that barcode: 1 for a single jar, 2 for a pack of two…
+« Bien classé ? » (correctly classified?) lets you fix the slot (lunch or dinner) and the category on
+the spot; dinner jars are always vegetarian.
+
+## Unknown barcode
+
+The app looks the barcode up on [Open Food Facts](https://world.openfoodfacts.org/) and fills in the
+name, brand, photo and number of jars (« 2 x 200 g » means a pack of 2). The category and the slot are
+guessed from the name (« canard » means duck, « du soir » means a dinner jar); check them before saving.
+
+- **Jar and pack of the same product.** A jar and its pack usually have barcodes that differ by one
+  digit. When the app recognises the other format already in stock, it offers to attach the new barcode
+  to it: one product, one stock.
+- **Missing data.** Open Food Facts sometimes has no name for a product: copy it from the label.
+- **Shared corrections.** If you enabled the [shared database](/repas-bebe/shared-data/), its
+  corrections are used first.
+
+## Duplicates
+
+If the same product was registered twice (before the jar/pack detection, for instance), the **Stock**
+tab shows it under « Doublons probables »: merge them (barcodes and stock are combined) or answer « Pas
+le même » (not the same) and the pair is never suggested again.

@@ -1,0 +1,40 @@
+---
+title: Repas Bébé
+description: Planificateur de petits pots auto-hébergé. Scanne les pots, garde un stock juste et prépare un menu varié chaque semaine, midi et soir.
+template: splash
+hero:
+  tagline: Scanne les petits pots, garde un stock juste et reçois un menu varié chaque semaine, midi et soir. Auto-hébergé, privé, gratuit.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: L'installer
+      link: /repas-bebe/fr/start/install/
+      icon: right-arrow
+    - text: Voir sur GitHub
+      link: https://github.com/Devitek/repas-bebe
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+  <Card title="Scanne, c'est en stock" icon="seti:image">
+    Vise le code-barres avec le téléphone : le pot rejoint le stock. Un pack compte tous ses pots. Les
+    produits inconnus sont préremplis depuis [Open Food Facts](https://fr.openfoodfacts.org/).
+  </Card>
+  <Card title="Une semaine variée" icon="list-format">
+    Un pot le midi, un pot le soir, du lundi au dimanche. Viandes, poissons et végétarien alternent, et
+    deux plats proches ne se suivent jamais.
+  </Card>
+  <Card title="Il a aimé ?" icon="star">
+    Note chaque pot : adoré, bof ou pas aimé. Les favoris reviennent plus souvent, les autres passent
+    derrière.
+  </Card>
+  <Card title="Tes données restent chez toi" icon="seti:lock">
+    Un petit serveur sur ton matériel, sans compte ni pistage. Consultable hors ligne une fois installé
+    sur le téléphone.
+  </Card>
+</CardGrid>
+
+![Le menu de la semaine sur ordinateur](../../../assets/shots/menu-desktop.png)

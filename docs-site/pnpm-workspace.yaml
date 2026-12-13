@@ -1,0 +1,4 @@
+# Projet indépendant de l'application (son propre lockfile).
+allowBuilds:
+  esbuild: true
+  sharp: true

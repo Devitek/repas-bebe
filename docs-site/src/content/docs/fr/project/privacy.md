@@ -1,0 +1,32 @@
+---
+title: Vie privée
+description: Les données que garde Repas Bébé et ce qui quitte ton serveur.
+---
+
+Repas Bébé est conçu pour que les données d'une famille restent à la maison.
+
+## Ce qui est enregistré
+
+Tout est dans **ta** base PostgreSQL : produits et codes-barres, stock, menus, notes et réglages de
+l'app. Pas de compte, pas de statistiques, pas de publicité ni de pistage. Le projet n'a aucun serveur
+qui collecte quoi que ce soit.
+
+## Ce qui quitte ton serveur
+
+| Requête | Quand | Ce qui est envoyé |
+| --- | --- | --- |
+| API Open Food Facts | Un code-barres inconnu est scanné | Le code-barres |
+| Base partagée | Seulement si activée, au plus une fois par jour | Rien d'autre que la requête |
+| Photos des produits | Quand une page affiche une photo (par le navigateur) | L'adresse de l'image |
+| GitHub | Tu cliques sur « Proposer une correction » | Ce que tu choisis d'envoyer |
+
+## Sur le téléphone
+
+L'app installée garde une copie des pages ouvertes, pour le hors ligne, et un inventaire en cours.
+Désinstaller l'app ou effacer les données du site les supprime.
+
+## Sécurité
+
+L'app n'a pas d'authentification : toute personne qui peut l'atteindre peut modifier les données.
+Garde-la sur le réseau de la maison ou derrière un proxy avec connexion. Pour signaler une faille, voir
+la [politique de sécurité](https://github.com/Devitek/repas-bebe/security/policy).

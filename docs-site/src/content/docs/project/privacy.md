@@ -1,0 +1,32 @@
+---
+title: Privacy
+description: What data Repas Bébé stores and what leaves your server.
+---
+
+Repas Bébé is built to keep a family's data at home.
+
+## What is stored
+
+Everything lives in **your** PostgreSQL database: products and barcodes, stock, menus, ratings and the
+app settings. There is no account, no analytics, no advertising and no tracking. The project has no
+server collecting anything.
+
+## What leaves your server
+
+| Request | When | What is sent |
+| --- | --- | --- |
+| Open Food Facts API | An unknown barcode is scanned | The barcode |
+| Shared corrections | Only if enabled, at most once a day | Nothing but the request itself |
+| Product photos | When a page shows a photo (by the browser) | The image address |
+| GitHub | You click « Proposer une correction » | What you choose to submit |
+
+## On the phone
+
+The installed app keeps a copy of the pages you opened, for offline use, and an unfinished inventory.
+Uninstalling the app or clearing the site data removes them.
+
+## Security
+
+The app has no authentication: anyone who can reach it can change the data. Keep it on your home
+network or behind a proxy with a login. To report a vulnerability, see the
+[security policy](https://github.com/Devitek/repas-bebe/security/policy).
