@@ -85,6 +85,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: write
+      checks: read
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -161,6 +162,17 @@ jobs:
           gh pr create --repo "$REPO" --base main --head "$branch" \
             --title "chore(shared-data): $TITLE" --body-file "$RUNNER_TEMP/body.md" \
             || true
+          # Fusion seulement quand la CI de la PR est verte (sinon ses
+          # vérifications démarrent sur une PR déjà fusionnée et échouent)
+          # Attendre que les vérifications apparaissent (5 min au plus)
+          for i in $(seq 1 30); do
+            gh pr checks "$branch" --repo "$REPO" 2>&1 | grep -q "no checks reported" || break
+            sleep 10
+          done
+          if ! gh pr checks "$branch" --repo "$REPO" --watch --interval 15; then
+            gh issue comment "$ISSUE" --repo "$REPO" --body "La correction est prête mais la CI de la pull request a échoué : elle n'a pas été fusionnée. Un mainteneur doit regarder la PR. / The CI failed: the pull request was not merged."
+            exit 1
+          fi
           gh pr merge "$branch" --repo "$REPO" --squash --delete-branch
 
       # Un commit fait par l'action ne déclenche pas les autres workflows : on
