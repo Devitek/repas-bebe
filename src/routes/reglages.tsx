@@ -7,8 +7,10 @@ import { BackLink } from '../components/Nav'
 import { Button, useToast } from '../components/ui'
 import { ChildAvatar } from '../components/ChildAvatar'
 import { Ico, useChildAges } from '../components/profile/ChildSwitcher'
-import type { IconName } from '../components/profile/ChildSwitcher'
+import { ProfileIcon } from '../components/profile/icons'
+import { HomeCount, MiniGrid } from '../components/planning/MiniGrid'
 import { exportProducts, getSharedSettings, setSharedCorrections } from '../server/shared'
+import { listPlannings } from '../server/plannings'
 import { useProfile } from '../lib/useProfile'
 import { LOCALES, clearLocaleCookie, pickLocale, readLocaleCookie, writeLocaleCookie } from '../lib/i18n'
 import type { Locale } from '../lib/i18n'
@@ -16,29 +18,44 @@ import { DOCS_URL, REPO_URL } from '../lib/project'
 import { isNetworkError } from '../lib/errors'
 
 // Réglages (23a mobile, 23b ordinateur) : page de détail « ‹ Menu ».
-// Pas de section Plannings ici pour l'instant (issue des plannings).
+// Plannings de l'enfant courant : pas de section sans enfant choisi.
 export const Route = createFileRoute('/reglages')({
-  loader: async () => ({ shared: await getSharedSettings().catch(() => null) }),
+  loader: async () => {
+    const [shared, plannings] = await Promise.all([
+      getSharedSettings().catch(() => null),
+      // Sans enfant courant (mire pas encore passée), le serveur refuse
+      listPlannings().catch(() => null),
+    ])
+    return { shared, plannings }
+  },
   component: SettingsPage,
 })
 
-type SectionId = 'enfants' | 'langue' | 'base' | 'apropos'
+type SectionId = 'enfants' | 'plannings' | 'langue' | 'base' | 'apropos'
 
 function SettingsPage() {
   const { t, i18n } = useLingui()
   const navigate = useNavigate()
   const [active, setActive] = useState<SectionId>('enfants')
+  const { current } = useProfile()
+  const { plannings } = Route.useLoaderData()
+  const showPlannings = !!current && !!plannings
 
-  const sections: { id: SectionId; icon: IconName; label: string }[] = [
-    { id: 'enfants', icon: 'users', label: t`Enfants` },
-    { id: 'langue', icon: 'globe', label: t`Langue` },
-    { id: 'base', icon: 'share', label: t`Base partagée` },
-    { id: 'apropos', icon: 'info', label: t`À propos` },
+  const sections: { id: SectionId; icon: ReactNode; label: string }[] = [
+    { id: 'enfants', icon: <Ico name="users" />, label: t`Enfants` },
+    ...(showPlannings
+      ? [{ id: 'plannings' as const, icon: <ProfileIcon name="calendar" size={20} />, label: t`Plannings` }]
+      : []),
+    { id: 'langue', icon: <Ico name="globe" />, label: t`Langue` },
+    { id: 'base', icon: <Ico name="share" />, label: t`Base partagée` },
+    { id: 'apropos', icon: <Ico name="info" />, label: t`À propos` },
   ]
 
   // Sommaire (ordinateur) : la section en haut de l'écran est l'entrée active
   useEffect(() => {
-    const ids = ['enfants', 'langue', 'base', 'apropos'] as const
+    const ids: SectionId[] = showPlannings
+      ? ['enfants', 'plannings', 'langue', 'base', 'apropos']
+      : ['enfants', 'langue', 'base', 'apropos']
     let frame = 0
     const update = () => {
       frame = 0
@@ -61,7 +78,7 @@ function SettingsPage() {
       window.removeEventListener('scroll', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [showPlannings])
 
   const fr = i18n.locale === 'fr'
   return (
@@ -81,13 +98,14 @@ function SettingsPage() {
               className={active === s.id ? 'is-on' : undefined}
               aria-current={active === s.id ? 'true' : undefined}
             >
-              <Ico name={s.icon} />
+              {s.icon}
               {s.label}
             </a>
           ))}
         </nav>
         <div className="settings__col">
           <ChildrenSection />
+          {showPlannings && current && <PlanningsSection childName={current.name} plannings={plannings} />}
           <LanguageSection />
           <SharedSection />
           <Section id="apropos" title={t`À propos`}>
@@ -174,6 +192,74 @@ function ChildrenSection() {
           </span>
           <span className="lrow__title">
             <Trans>Ajouter un enfant</Trans>
+          </span>
+        </Link>
+      </div>
+    </Section>
+  )
+}
+
+// Plannings de l'enfant courant (23a, 23b) : aperçu 7 × 2, nom, « Par défaut »,
+// nombre de repas à la maison ; puis « Nouveau planning ».
+function PlanningsSection({
+  childName,
+  plannings,
+}: {
+  childName: string
+  plannings: { id: number; name: string; homeMask: number; isDefault: boolean }[]
+}) {
+  const { t } = useLingui()
+  const { children, current } = useProfile()
+  const others = children.filter((c) => c.id !== current?.id)
+  const otherName = others[0]?.name ?? ''
+  return (
+    <Section
+      id="plannings"
+      title={t`Plannings de ${childName}`}
+      help={
+        others.length === 1 ? (
+          <Trans>
+            Chaque enfant a ses plannings. Pour {otherName}, change d'enfant en haut du menu. Le planning de la semaine se
+            choisit dans le menu.
+          </Trans>
+        ) : others.length > 1 ? (
+          <Trans>
+            Chaque enfant a ses plannings. Pour les autres enfants, change d'enfant en haut du menu. Le planning de la
+            semaine se choisit dans le menu.
+          </Trans>
+        ) : (
+          <Trans>Chaque enfant a ses plannings. Le planning de la semaine se choisit dans le menu.</Trans>
+        )
+      }
+    >
+      <div className="set-list">
+        {plannings.map((p) => (
+          <Link key={p.id} to="/plannings/$id" params={{ id: String(p.id) }} className="set-row set-row--plan">
+            <MiniGrid mask={p.homeMask} />
+            <span className="set-row__text">
+              <span className="set-row__title plan-name">
+                {p.name}
+                {p.isDefault && (
+                  <span className="badge badge--defaut">
+                    <Trans>Par défaut</Trans>
+                  </span>
+                )}
+              </span>
+              <span className="set-row__sub">
+                <HomeCount mask={p.homeMask} />
+              </span>
+            </span>
+            <span className="set-row__end">
+              <Ico name="right" />
+            </span>
+          </Link>
+        ))}
+        <Link to="/plannings/nouveau" className="lrow lrow--add">
+          <span className="lrow__box lrow__box--add">
+            <Ico name="plus" />
+          </span>
+          <span className="lrow__title">
+            <Trans>Nouveau planning</Trans>
           </span>
         </Link>
       </div>

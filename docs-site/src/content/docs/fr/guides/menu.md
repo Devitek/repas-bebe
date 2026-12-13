@@ -28,6 +28,22 @@ pot le soir, du lundi au dimanche, à partir des pots en stock.
 
 « Régénérer » tire un autre menu parmi les meilleurs.
 
+## Repas hors de la maison
+
+Certains repas ne sont pas pris à la maison : l'assistante maternelle prépare le déjeuner en semaine,
+un week-end chez les grands-parents… Chaque enfant a des **plannings** nommés qui disent lesquels des
+14 repas de la semaine il prend à la maison (voir [Enfants et réglages](/repas-bebe/fr/guides/profiles/)).
+Les repas hors de la maison n'ont pas de pot et affichent **Pas à la maison**, avec le planning d'où ils
+viennent.
+
+- La pastille à côté de l'état du menu indique le planning de la semaine : touche-la pour en changer.
+  Seuls aujourd'hui et les jours à venir changent ; les repas passés ne bougent jamais.
+- Touche un repas à la maison, puis **Pas à la maison**, pour le retirer cette semaine seulement ; touche
+  un repas hors de la maison, puis **Réintégrer ce repas**, pour le rajouter (l'app choisit le meilleur
+  pot, tu peux le remplacer). Les repas ajustés sont signalés, et la pastille les compte.
+- Si le menu était déjà validé, les pots sont remis en stock ou retirés en conséquence.
+- La rotation du midi s'adapte au nombre de midis à la maison.
+
 ## Remplacer un pot
 
 Touche un repas pour ouvrir « Remplacer ». La première suggestion (★) est la plus adaptée ; les autres

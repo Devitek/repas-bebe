@@ -9,7 +9,7 @@ export function isDetailPath(pathname: string): boolean {
   return (
     pathname.startsWith('/produit/') ||
     pathname.startsWith('/stock/inventaire') ||
-    /^\/(enfants|reglages)(\/|$)/.test(pathname)
+    /^\/(enfants|reglages|plannings)(\/|$)/.test(pathname)
   )
 }
 
@@ -19,7 +19,7 @@ export function isDetailPath(pathname: string): boolean {
 // en secondaire. Règle par page, pas par état (ex. la fiche produit garde le
 // Scanner plein : sa barre « Enregistrer » n'apparaît qu'après une modification).
 export function hasOwnPrimary(pathname: string): boolean {
-  return /^\/(enfants|reglages)(\/|$)/.test(pathname)
+  return /^\/(enfants|reglages|plannings)(\/|$)/.test(pathname)
 }
 
 // Mobile (< 900 px) : barre d'onglets en bas, Scanner en rond central.
@@ -64,7 +64,7 @@ export function TabBar() {
 export function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   // Les Réglages et les profils s'ouvrent depuis le Menu (retour « ‹ Menu »)
-  const menuActive = pathname === '/' || /^\/(enfants|reglages)(\/|$)/.test(pathname)
+  const menuActive = pathname === '/' || /^\/(enfants|reglages|plannings)(\/|$)/.test(pathname)
   // La mire est elle-même le choix de l'enfant : pas de pilule par-dessus
   const showChild = !/^\/enfants\/?$/.test(pathname)
   const stockActive = pathname.startsWith('/stock') || pathname.startsWith('/produit/')

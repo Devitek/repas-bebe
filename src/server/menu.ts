@@ -386,7 +386,15 @@ function dayIndexFrom(weekStart: string, today: string): number {
  * qui sort perd son pot (remis en stock si le menu est validé), une case qui
  * revient reçoit le meilleur pot disponible (décompté si le menu est validé).
  */
-async function reconcileMenu(childId: number, weekStart: string, before: number, after: number, ageMonths: number | null) {
+async function reconcileMenu(
+  childId: number,
+  weekStart: string,
+  before: number,
+  after: number,
+  ageMonths: number | null,
+  // Pot à remettre de préférence (annulation d'un « Pas à la maison »)
+  preferProductId?: number,
+) {
   const menu = await db.query.menus.findFirst({
     where: and(eq(menus.childId, childId), eq(menus.weekStart, weekStart)),
     orderBy: (m, { desc }) => [desc(m.createdAt)],
@@ -414,14 +422,16 @@ async function reconcileMenu(childId: number, weekStart: string, before: number,
       // Case réintégrée : même choix que « Remplacer » (meilleure suggestion
       // adaptée à l'enfant), remplaçable ensuite
       const ctx = await loadEntryContext(i18n, entry.id)
-      const best = rankAlternatives({
+      const ranked = rankAlternatives({
         slot,
         dayIndex: ctx.dayIndex,
         plan: ctx.plan,
         candidates: ctx.candidates,
         currentId: null,
         ageMonths,
-      }).find((a) => !a.tooYoung && a.product.inMenus)
+      })
+      const best =
+        ranked.find((a) => a.product.id === preferProductId) ?? ranked.find((a) => !a.tooYoung && a.product.inMenus)
       if (!best) continue
       await db.transaction(async (tx) => {
         if (menu.status === 'validated') {
@@ -460,7 +470,10 @@ export const setWeekPlanning = createServerFn({ method: 'POST' })
 
 /** Ajuste une case de la semaine : « Pas à la maison » ou « Réintégrer ce repas ». */
 export const setMealHome = createServerFn({ method: 'POST' })
-  .validator((data: { weekStart: string; day: string; slot: Slot; home: boolean; today: string } & AgeInput) => data)
+  .validator(
+    (data: { weekStart: string; day: string; slot: Slot; home: boolean; today: string; productId?: number } & AgeInput) =>
+      data,
+  )
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
@@ -471,6 +484,6 @@ export const setMealHome = createServerFn({ method: 'POST' })
     const current = await weekHome(child.id, weekStart)
     const after = setHome(current.mask, dayIndex, data.slot, data.home)
     await saveWeekHome(child.id, weekStart, current.planningId, after)
-    await reconcileMenu(child.id, weekStart, current.mask, after, ageOf(data))
+    await reconcileMenu(child.id, weekStart, current.mask, after, ageOf(data), data.productId)
     return { ok: true }
   })

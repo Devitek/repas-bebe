@@ -3,9 +3,10 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { BottomSheet, Banner, CategoryBadge, RemarkTag, SkeletonRows, StatusBadge, Thumb } from '../ui'
 import { getAlternatives } from '../../server/menu'
 import { RatingTag } from '../rating/Rating'
-import { dayName } from '../../lib/dates'
+import { dayLabel } from '../../lib/dates'
 import { ageLabel } from '../../lib/child'
 import type { Alternative, MenuEntry } from './types'
+import { MenuIcon } from './icons'
 
 const VISIBLE = 5
 
@@ -13,12 +14,17 @@ const VISIBLE = 5
 // étiquettes, 5 lignes puis « Voir les N pots disponibles ». Si l'âge de
 // l'enfant est connu, les pots trop grands viennent après une séparation
 // « Pas adaptés à … » (33a du brief n° 3).
+// C'est aussi la feuille du repas (32a) : en haut, les actions du repas
+// (« Pas à la maison » pour aujourd'hui et les jours à venir ; « Pas servi »
+// viendra à côté dans la même grille), puis « Remplacer par… ».
 export function ReplaceSheet({
   entry,
   validated,
   busy,
   ageMonths,
   childName,
+  today = null,
+  onAway,
   onPick,
   onClose,
 }: {
@@ -28,6 +34,10 @@ export function ReplaceSheet({
   /** Âge de l'enfant en mois, calculé sur le téléphone (null : inconnu, pas de filtre). */
   ageMonths: number | null
   childName: string
+  /** Date du jour (AAAA-MM-JJ) : « aujourd'hui » dans le surtitre. */
+  today?: string | null
+  /** Action « Pas à la maison » (absente pour un repas passé). */
+  onAway?: () => void
   onPick: (alt: Alternative) => void
   onClose: () => void
 }) {
@@ -57,11 +67,17 @@ export function ReplaceSheet({
   if (!e) return null
   const slot = e.slot === 'midi' ? 'midi' : 'soir'
   const productName = e.productName
-  const title = productName
-    ? t`Remplacer « ${productName} »`
-    : slot === 'midi'
-      ? t`Remplacer le midi`
-      : t`Remplacer le soir`
+  const title = productName ?? (slot === 'midi' ? t`Remplacer le midi` : t`Remplacer le soir`)
+  const dayText = dayLabel(i18n, e.day)
+  const eyebrow =
+    e.day === today
+      ? slot === 'midi'
+        ? t`${dayText} · midi · aujourd'hui`
+        : t`${dayText} · soir · aujourd'hui`
+      : slot === 'midi'
+        ? t`${dayText} · midi`
+        : t`${dayText} · soir`
+  const hasActions = !!onAway
   // Pots adaptés à l'âge d'abord (suggestion en tête), puis les pots trop
   // grands non autorisés (le serveur les met en fin de liste), choisissables.
   const suited = alts?.filter((a) => !a.tooYoung) ?? []
@@ -112,10 +128,34 @@ export function ReplaceSheet({
     <BottomSheet
       open={!!entry}
       onClose={onClose}
-      eyebrow={`${dayName(i18n, e.day)} · ${slot === 'midi' ? t`midi` : t`soir`}`}
+      eyebrow={eyebrow}
       title={title}
+      media={productName ? <Thumb src={e.productImage} alt="" size={52} /> : undefined}
       inlineDesktop
     >
+      {hasActions && (
+        <>
+          {/* Une action : pleine largeur ; « Pas servi » s'ajoutera à côté */}
+          <div className="act-grid">
+            {onAway && (
+              <button type="button" className="act" onClick={onAway} disabled={busy}>
+                <MenuIcon name="away" size={22} />
+                <span className="act__text">
+                  <span className="act__title">
+                    <Trans>Pas à la maison</Trans>
+                  </span>
+                  <span className="act__sub">
+                    <Trans>pas de pot ce jour-là</Trans>
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
+          <h3 className="meal-label">
+            <Trans>Remplacer par…</Trans>
+          </h3>
+        </>
+      )}
       {validated && (
         <Banner kind="info">
           <Trans>Menu validé : l'ancien pot sera remis en stock et le nouveau décompté.</Trans>

@@ -52,13 +52,25 @@ n'envoie que l'âge en mois, pour ce calcul, et le serveur ne le garde pas.
 
 ## Supprimer un profil
 
-Sur la page du profil, **Supprimer le profil** efface ses menus et ses notes sur tous les appareils. Le
+Sur la page du profil, **Supprimer le profil** efface ses menus, ses notes et ses plannings sur tous les
+appareils. Le
 stock ne bouge pas : les pots déjà décomptés pour ses repas à venir (menus validés) reviennent dans le
 stock. Le dernier profil ne peut pas être supprimé.
+
+## Plannings
+
+Un **planning** est une grille nommée des 14 repas de la semaine, chacun à la maison ou non : « Semaine
+nounou » (midis de la semaine dehors), « Vacances » (tout à la maison)… Chaque enfant commence avec
+**Tous les repas**. Dans **Réglages → Plannings de {prénom}**, crée un planning, coche les repas avec les
+raccourcis (tout à la maison, midis du lundi au vendredi dehors, tous les soirs) ou repas par repas, et
+choisis celui **par défaut**, suivi par chaque nouvelle semaine. Le planning par défaut ne peut pas être
+supprimé. Chaque semaine peut ensuite suivre un autre planning, depuis le menu (voir
+[Menu de la semaine](/repas-bebe/fr/guides/menu/)).
 
 ## Réglages
 
 - **Enfants** : modifier ou ajouter des profils.
+- **Plannings** de l'enfant courant.
 - **Langue** : langue du navigateur, français ou anglais, mémorisée sur cet appareil.
 - **Base partagée** : voir [Base partagée](/repas-bebe/fr/shared-data/).
 - **À propos** : version, documentation et code source.
