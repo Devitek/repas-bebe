@@ -13,10 +13,6 @@ import { lookupShared } from './shared-store'
 // (https://openfoodfacts.github.io/openfoodfacts-server/api/).
 const OFF_USER_AGENT = 'repas-bebe (+https://github.com/Devitek/repas-bebe)'
 
-// Open Food Facts demande un User-Agent identifiant l'application
-// (https://openfoodfacts.github.io/openfoodfacts-server/api/).
-const OFF_USER_AGENT = 'repas-bebe (+https://github.com/Devitek/repas-bebe)'
-
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
     .select({
