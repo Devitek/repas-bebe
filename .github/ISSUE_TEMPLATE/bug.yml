@@ -1,0 +1,52 @@
+name: Bug / Problème
+description: Something does not work as expected. / Quelque chose ne marche pas comme prévu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! For a **security** problem, do not open an issue: see
+        [SECURITY.md](https://github.com/Devitek/repas-bebe/blob/main/SECURITY.md). For wrong product
+        data, use the **product correction** form instead.
+
+        Merci pour le signalement ! Pour une faille de **sécurité**, n'ouvre pas d'issue : voir
+        SECURITY.md. Pour des données produit fausses, utilise plutôt le formulaire **correction de
+        produit**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: What you did, what you expected, what happened instead. / Ce que tu as fait, ce que tu attendais, ce qui s'est passé.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Étapes pour reproduire
+      placeholder: |
+        1. Open the Menu tab
+        2. Tap « Régénérer »
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Image tag or release (e.g. 1.8.0). / Tag de l'image ou version.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device / Appareil
+      multiple: true
+      options:
+        - Android (Chrome)
+        - iPhone (Safari)
+        - Computer / Ordinateur
+        - Installed app / App installée
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots / Journaux ou captures
+      description: Server logs, browser console, screenshots. Remove any personal data. / Retire toute donnée personnelle.
+      render: text
