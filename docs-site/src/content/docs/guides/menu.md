@@ -57,6 +57,15 @@ hand.
 
 Tap the jar's picture to see it full size, with a link to its product page.
 
+## A jar that was not served
+
+The baby skipped a meal, or had something else (homemade purée, a meal out, another jar)? Tap the
+meal, then **Not served**, and choose **Meal skipped** or **Something else given**, with an optional
+note. If the menu was confirmed, the jar goes back to the stock; **Cancel** in the toast, or **Served
+after all** on the meal, undoes it. A meal that was not served no longer asks « Did they like it? ».
+It works for past meals and today's, including the previous week (dinner on Sunday, noted on
+Monday).
+
 ## Validate
 
 **Confirm · take out 14 jars** takes the planned jars out of the stock. A validated menu can no longer be

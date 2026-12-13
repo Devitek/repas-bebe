@@ -406,3 +406,43 @@ button.plan-pill:focus-visible { outline: none; box-shadow: var(--focus); }
   .week-grid .cell--away { height: 100%; }
   .week-grid .cell__main.away { min-height: 56px; align-self: stretch; }
 }
+
+/* ---------- Pot non servi (brief n° 3, 30a et 32) ---------- */
+/* Pastille neutre « ⊘ Pas servi » (maquette .ns-b) */
+.ns-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border-radius: var(--r-pill);
+  background: var(--sable); color: var(--texte);
+  font: var(--t-badge); white-space: nowrap;
+}
+/* Case non servie (maquette .meal.ns) : vignette à 50 % (Thumb dimmed), nom atténué */
+.cell--ns .cell__name { color: var(--texte-2); }
+.cell__why { font: 500 var(--fs-12-5)/1.35 var(--font); color: var(--texte-2); overflow-wrap: anywhere; }
+
+/* Feuille « Pas servi » (32b) */
+.ns-question { margin-top: 0; }
+.ns-opt { font-weight: 500; color: var(--texte-3); }
+.input.ns-note {
+  height: 88px; min-height: 88px;
+  padding: 12px 14px;
+  line-height: 1.4; font-weight: 500;
+  resize: vertical;
+}
+.input.ns-note::placeholder { color: var(--texte-3); }
+
+/* Feuille d'une case non servie (32d) */
+.ns-card {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--e-4);
+  background: var(--carte);
+  border: 1px solid var(--bord-doux); border-radius: var(--r-carte);
+}
+.ns-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.ns-card__reason { font: 800 var(--fs-15)/1.25 var(--font); }
+.ns-card__note { margin-top: 6px; font: var(--t-aide); color: var(--texte-2); overflow-wrap: anywhere; }
+.ns-card__stock { font: var(--t-aide); color: var(--texte-3); }
+.ns-edit__icon { display: flex; color: var(--texte); }
+.lrow:disabled { cursor: progress; opacity: .7; }
+
+/* Toast « Pot remis en stock » (32c) : deuxième ligne */
+.menu-toast__sub { display: block; font: 500 var(--fs-12)/1.3 var(--font); opacity: .85; }

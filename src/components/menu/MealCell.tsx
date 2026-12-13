@@ -5,12 +5,14 @@ import { isFallback } from './types'
 import { RatingPill } from '../rating/Rating'
 import type { MenuEntry } from './types'
 import { MenuIcon } from './icons'
+import { NotServedBadge, skipReasonLabel } from './NotServedSheet'
 
 // Case repas : trois cibles distinctes.
 //  - la vignette agrandit la photo ;
 //  - la pastille de note (à droite) ouvre « Il a aimé ? » ;
-//  - le reste de la case ouvre la feuille « Remplacer » (sauf semaine passée,
-//    en lecture seule : `onReplace` absent).
+//  - le reste de la case ouvre la feuille du repas (« Remplacer », ou celle
+//    d'un repas « Pas servi ») ; sauf semaine passée, en lecture seule :
+//    `onReplace` absent.
 // Repas pas à la maison (`away`) : un bloc calme remplace vignette et nom, sans
 // pastille de note ; le toucher ouvre la feuille « Pas à la maison » (`onAway`,
 // absent pour un repas passé).
@@ -83,6 +85,43 @@ export function MealCell({
     )
   }
   const productName = entry.productName
+  // Repas « Pas servi » (30a, lundi soir) : vignette atténuée, nom en
+  // --texte-2, pastille neutre, motif et note ; pas de pastille de note.
+  // Le toucher ouvre sa feuille (32d).
+  if (entry.skipReason && productName) {
+    const reason = skipReasonLabel(i18n, entry.skipReason)
+    const note = entry.skipNote
+    const why = note ? t`${reason} · « ${note} »` : reason
+    const content = (
+      <>
+        <span className="cell__name">{productName}</span>
+        <span className="cell__meta">
+          <NotServedBadge />
+        </span>
+        <span className="cell__why">{why}</span>
+      </>
+    )
+    return (
+      <div className={`cell cell--ns${selected ? ' is-selected' : ''}${onReplace ? '' : ' is-readonly'}`}>
+        {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? <Trans>Midi</Trans> : <Trans>Soir</Trans>}</span>}
+        <Thumb
+          src={entry.productImage}
+          alt={productName}
+          size={48}
+          dimmed
+          onZoom={onZoom}
+          zoomLabel={t`Agrandir la photo de ${productName}`}
+        />
+        {onReplace ? (
+          <button type="button" className="cell__main" onClick={onReplace}>
+            {content}
+          </button>
+        ) : (
+          <div className="cell__main">{content}</div>
+        )}
+      </div>
+    )
+  }
   const empty = !entry.productName
   // Pot plus grand que l'enfant mais autorisé sur sa fiche : l'étiquette
   // explique sa présence (seulement si l'âge de l'enfant est connu ici).
