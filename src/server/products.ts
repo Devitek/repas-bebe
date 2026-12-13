@@ -96,6 +96,11 @@ export const scanBarcode = createServerFn({ method: 'POST' })
       }
     }
 
+    return unknownResult(code)
+  })
+
+// Code inconnu : recherche Open Food Facts et rapprochements possibles.
+async function unknownResult(code: string): Promise<Extract<ScanResult, { status: 'unknown' }>> {
     // Lookup Open Food Facts
     let suggestion: Extract<ScanResult, { status: 'unknown' }>['suggestion'] = null
     try {
@@ -125,6 +130,31 @@ export const scanBarcode = createServerFn({ method: 'POST' })
     )
 
     return { status: 'unknown', barcode: code, suggestion, candidates }
+}
+
+// Lecture d'un code-barres SANS toucher au stock (inventaire) : produit et
+// nombre de pots du code, ou code inconnu (même réponse que le scan).
+export const lookupBarcode = createServerFn({ method: 'POST' })
+  .validator((data: { code: string }) => data)
+  .handler(async ({ data }): Promise<ScanResult> => {
+    const code = data.code.trim()
+    const existing = await db.query.barcodes.findFirst({ where: eq(barcodes.code, code) })
+    if (!existing) return unknownResult(code)
+    const [p] = await db.select().from(products).where(eq(products.id, existing.productId))
+    return {
+      status: 'known',
+      product: {
+        id: p.id,
+        name: p.name,
+        stock: p.stock,
+        category: p.category,
+        slot: p.slot,
+        brand: p.brand,
+        imageUrl: p.imageUrl,
+        unitSize: p.unitSize,
+      },
+      added: existing.unitsPerPack,
+    }
   })
 
 // Enregistre un code-barres inconnu :

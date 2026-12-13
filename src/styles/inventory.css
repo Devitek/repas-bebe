@@ -1,0 +1,66 @@
+/* Inventaire (Stock → « Inventaire ») — reprend les styles du Scanner et du
+   Stock ; page de détail, donc sans barre d'onglets. */
+
+.stock__inv { flex: none; }
+.banner__link { font-weight: 800; color: inherit; text-decoration: underline; min-height: var(--cible); display: inline-flex; align-items: center; }
+
+.inv { display: flex; flex-direction: column; padding-bottom: 120px; }
+.inv__abandon {
+  min-height: var(--cible); padding: 0 var(--e-2);
+  border: none; background: transparent; border-radius: var(--r-s);
+  color: var(--erreur); font-size: var(--fs-14); font-weight: 700;
+}
+.inv__head { padding: 0 var(--e-4); display: flex; flex-direction: column; gap: var(--e-1); }
+.inv__head .page__title { font: var(--t-titre); }
+.inv__sub { font-size: var(--fs-14); color: var(--texte-2); line-height: 1.45; text-wrap: pretty; }
+.inv__sub b { color: var(--texte); white-space: nowrap; }
+
+.inv__count { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.inv__nocode { align-self: flex-start; margin-left: calc(-1 * var(--e-2)); }
+
+.inv__list { margin: var(--e-5) var(--e-4) 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.inv .srow { min-height: 64px; }
+.inv .srow__link::before { display: none; }
+
+/* Récapitulatif */
+.inv--recap { gap: var(--e-3); }
+.inv--recap > :not(.product__top):not(.inv__head):not(.inv-actions) { margin: 0 var(--e-4); }
+.inv__served { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+.inv__chip {
+  min-height: var(--cible); padding: 0 var(--e-4);
+  border: 1.5px solid var(--bord); border-radius: var(--r-pill);
+  background: var(--carte); color: var(--texte-2);
+  font-size: var(--fs-14); font-weight: 700;
+}
+.inv__chip.is-on { background: var(--succes-doux); color: var(--succes-texte); border-color: var(--succes-bord); }
+.inv__none { padding: var(--e-2) 2px; }
+.inv__delta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.inv__stock { font-size: var(--fs-14); color: var(--texte-2); white-space: nowrap; }
+.inv__stock b { color: var(--texte); font-size: var(--fs-16); }
+.inv__diff { font-size: var(--fs-12-5); font-weight: 800; padding: 0 var(--e-2); border-radius: var(--r-pill); }
+.inv__diff.is-plus { background: var(--succes-doux); color: var(--succes-texte); }
+.inv__diff.is-minus { background: var(--erreur-doux); color: var(--erreur); }
+.inv__nf { cursor: pointer; }
+.inv__nf.is-kept .srow__name { color: var(--texte-2); }
+.inv__check { width: 22px; height: 22px; flex: none; accent-color: var(--accent); margin: 0 var(--e-1) 0 0; }
+.inv__help { padding: var(--e-1) 2px 0; }
+.inv__right { font-size: var(--fs-14); font-weight: 700; color: var(--succes); padding: 0 2px; }
+
+/* Actions au pouce (pas de barre d'onglets sur cette page) */
+.inv-actions {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; gap: 10px;
+  padding: 20px var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--fond) 35%);
+}
+.inv-actions__finish { flex: none; padding: 0 18px; }
+.inv-actions__next { flex: 1; }
+
+@media (min-width: 900px) {
+  .inv { max-width: 560px; margin: 0 auto; padding: var(--e-3) 0 var(--e-6); }
+  .inv .product__top { padding: 0 var(--e-4); }
+  .inv__head .page__title { font-size: var(--fs-26); }
+  .inv .cam--live, .inv .cam--starting, .inv .cam--paused { margin: var(--e-4) var(--e-4) 0; border-radius: var(--r-photo); height: 380px; }
+  .inv-actions { position: sticky; bottom: 0; padding: 20px var(--e-4) var(--e-4); }
+
+}

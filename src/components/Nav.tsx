@@ -3,7 +3,7 @@ import { IconMenu, IconScan, IconStock } from './ui'
 
 // Pages de détail : pas de barre d'onglets sur mobile (bouton retour à la place).
 export function isDetailPath(pathname: string): boolean {
-  return pathname.startsWith('/produit/')
+  return pathname.startsWith('/produit/') || pathname.startsWith('/stock/inventaire')
 }
 
 // Mobile (< 900 px) : barre d'onglets en bas, Scanner en rond central.

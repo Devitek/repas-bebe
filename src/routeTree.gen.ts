@@ -15,6 +15,7 @@ import { Route as StockRouteImport } from './routes/stock'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiReadyRouteImport } from './routes/api/ready'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
+import { Route as StockInventaireRouteImport } from './routes/stock_.inventaire'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const ProduitIdRoute = ProduitIdRouteImport.update({
   path: '/produit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StockInventaireRoute = StockInventaireRouteImport.update({
+  id: '/stock_/inventaire',
+  path: '/stock/inventaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/stock/inventaire': typeof StockInventaireRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/stock/inventaire': typeof StockInventaireRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/stock_/inventaire': typeof StockInventaireRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/scan' | '/stock' | '/api/health' | '/api/ready' | '/produit/$id'
+    | '/'
+    | '/scan'
+    | '/stock'
+    | '/api/health'
+    | '/api/ready'
+    | '/produit/$id'
+    | '/stock/inventaire'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/scan' | '/stock' | '/api/health' | '/api/ready' | '/produit/$id'
+  to:
+    | '/'
+    | '/scan'
+    | '/stock'
+    | '/api/health'
+    | '/api/ready'
+    | '/produit/$id'
+    | '/stock/inventaire'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/ready'
     | '/produit/$id'
+    | '/stock_/inventaire'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
   ProduitIdRoute: typeof ProduitIdRoute
+  StockInventaireRoute: typeof StockInventaireRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProduitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stock_/inventaire': {
+      id: '/stock_/inventaire'
+      path: '/stock/inventaire'
+      fullPath: '/stock/inventaire'
+      preLoaderRoute: typeof StockInventaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
   ProduitIdRoute: ProduitIdRoute,
+  StockInventaireRoute: StockInventaireRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

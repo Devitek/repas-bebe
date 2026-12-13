@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   listProducts,
   adjustStock,
@@ -8,7 +8,7 @@ import {
   dismissDuplicate,
   clearDismissedDuplicates,
 } from '../server/products'
-import { Button, EmptyState, useToast } from '../components/ui'
+import { Banner, Button, EmptyState, useToast } from '../components/ui'
 import { buttonClass } from '../components/ui/Button'
 import { ConfirmSheet } from '../components/ConfirmSheet'
 import { MergeSheet } from '../components/MergeSheet'
@@ -16,6 +16,7 @@ import { StockRow } from '../components/stock/StockRow'
 import type { StockProduct } from '../components/stock/StockRow'
 import { normalize } from '../lib/suggest'
 import { isNetworkError } from '../lib/errors'
+import { potTotal, readSession } from '../lib/inventorySession'
 
 export const Route = createFileRoute('/stock')({
   loader: async () => {
@@ -41,6 +42,12 @@ function StockPage() {
   const [mergePair, setMergePair] = useState<Pair | null>(null)
   const [confirmRestore, setConfirmRestore] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Inventaire en cours sur ce téléphone (lu après hydratation)
+  const [invPots, setInvPots] = useState<number | null>(null)
+  useEffect(() => {
+    const s = readSession()
+    setInvPots(s ? potTotal(s) : null)
+  }, [])
 
   const stockOf = (p: StockProduct) => p.stock + (pending[p.id] ?? 0)
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
@@ -141,6 +148,9 @@ function StockPage() {
         <span className="stock__count">
           {plural(totalPots, 'pot')} · {plural(products.length, 'produit')}
         </span>
+        <Link to="/stock/inventaire" className={buttonClass('secondary', 'sm', false, 'stock__inv')}>
+          Inventaire
+        </Link>
         <label className="search">
           <span className="search__icon" aria-hidden="true" />
           <span className="sr-only">Chercher un pot</span>
@@ -166,6 +176,20 @@ function StockPage() {
           ))}
         </div>
       </header>
+
+      {invPots !== null && (
+        <Banner
+          kind="info"
+          lead="Inventaire en cours :"
+          action={
+            <Link to="/stock/inventaire" className="banner__link">
+              Reprendre l'inventaire
+            </Link>
+          }
+        >
+          {invPots} pot{invPots > 1 ? 's' : ''} déjà compté{invPots > 1 ? 's' : ''} sur ce téléphone.
+        </Banner>
+      )}
 
       {(duplicates.pairs.length > 0 || duplicates.dismissedCount > 0) && (
         <section className="dups" aria-label="Doublons probables">
