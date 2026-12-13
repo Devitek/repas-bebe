@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/Devitek/repas-bebe/compare/v1.10.0...v1.10.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* roue crantée pour l'icône des Réglages ([#54](https://github.com/Devitek/repas-bebe/issues/54)) ([2a1dde1](https://github.com/Devitek/repas-bebe/commit/2a1dde1effb28f7344f1532f2ca7169c9dc43d28))
+
 ## [1.10.0](https://github.com/Devitek/repas-bebe/compare/v1.9.0...v1.10.0) (2026-12-13)
 
 
