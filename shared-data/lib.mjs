@@ -256,14 +256,17 @@ export function applyLot(data, entries, offByCode = new Map()) {
     const current = products[i]
     const next = { ...current, codes: [...current.codes], off: current.off ? { ...current.off } : undefined }
     const conflicts = []
-    let completed = false
+    const additions = []
+    // Confirmation : au moins une valeur identique à la base, et aucun conflit
+    let agreed = false
     for (const k of FIELDS) {
       if (entry[k] === undefined) continue
+      if (same(current[k], entry[k])) agreed = true
       if (current[k] === undefined) {
         next[k] = entry[k]
         const snap = snapshotFor({ codes: entry.codes, [k]: entry[k] }, offByCode)
         if (snap && k in snap) next.off = { ...(next.off ?? {}), [k]: snap[k] }
-        completed = true
+        additions.push(`${k} = ${JSON.stringify(entry[k])}`)
       } else if (!same(current[k], entry[k])) {
         conflicts.push({ field: k, current: current[k], proposed: entry[k] })
       }
@@ -272,7 +275,9 @@ export function applyLot(data, entries, offByCode = new Map()) {
       const known = next.codes.find((x) => x.code === c.code)
       if (!known) {
         next.codes.push(c)
-        completed = true
+        additions.push(`code ${c.code} (${c.units})`)
+      } else if (known.units === c.units && (c.units > 1 || entry.codes.length > 1)) {
+        agreed = true
       } else if (known.units !== c.units) {
         conflicts.push({ field: `units ${c.code}`, current: known.units, proposed: c.units })
       }
@@ -281,11 +286,11 @@ export function applyLot(data, entries, offByCode = new Map()) {
     if (next.off === undefined) delete next.off
     if (conflicts.length) {
       report.conflicts.push({ label, codes: current.codes.map((c) => c.code), conflicts })
-    } else {
+    } else if (agreed) {
       next.confirmations = (current.confirmations ?? 1) + 1
       report.confirmed.push(label)
     }
-    if (completed) report.completed.push(label)
+    if (additions.length) report.completed.push(`${label} : ${additions.join(', ')}`)
     products[i] = next
   }
   products = products.sort((a, b) => a.codes[0].code.localeCompare(b.codes[0].code))
@@ -307,6 +312,13 @@ export function parseLot(text) {
   return entries
 }
 
+/** Corps d'issue → lot (null : formulaire « une correction »). */
+export function lotFromIssue(body) {
+  const parts = body.replace(/\r/g, '').split(/^### /m).slice(1)
+  const part = parts.find((p) => p.slice(0, p.indexOf('\n')).trim() === 'Lot de corrections / Corrections batch')
+  return part ? parseLot(part.slice(part.indexOf('\n') + 1).trim()) : null
+}
+
 /** Rapport d'un lot en Markdown (corps de la PR). */
 export function lotReport(report) {
   const lines = []
@@ -315,7 +327,11 @@ export function lotReport(report) {
   }
   list('Ajoutés', report.added)
   list('Confirmés', report.confirmed)
-  list('Complétés', report.completed)
+  if (report.completed.length) {
+    lines.push(`**Complétés** (${report.completed.length}) : valeurs ajoutées à des produits déjà présents, à vérifier.`, '')
+    for (const c of report.completed) lines.push(`- ${c}`)
+    lines.push('')
+  }
   if (report.conflicts.length) {
     lines.push(`**Conflits** (${report.conflicts.length}) : la base garde sa valeur, à trancher avant de fusionner.`, '')
     lines.push('| Produit | Champ | Base | Proposé |', '| --- | --- | --- | --- |')

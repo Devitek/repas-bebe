@@ -57,15 +57,17 @@ l'utilisent.
 
 ## Le parcours d'une correction
 
-1. Un mainteneur vérifie l'issue et ajoute le label `correction-acceptée`.
-2. Une GitHub Action la valide, enregistre ce que disait Open Food Facts à ce moment, et ouvre une pull
+1. Une GitHub Action commente l'issue avec un **aperçu** : ce qui serait ajouté, confirmé ou complété, et
+   les éventuels conflits. Rien ne change encore ; modifier l'issue met l'aperçu à jour.
+2. Un mainteneur vérifie l'issue et l'aperçu, puis ajoute le label `correction-acceptée`.
+3. Une GitHub Action la valide, enregistre ce que disait Open Food Facts à ce moment, et ouvre une pull
    request qui l'ajoute à
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
    Si la proposition n'est pas valable, l'action explique pourquoi dans l'issue. Pour un lot, chaque
    correction déjà présente avec la même valeur compte comme une **confirmation** ; une valeur
    différente est listée comme conflit dans la pull request, et la base garde sa valeur jusqu'à ce qu'un
    mainteneur tranche.
-3. Un mainteneur relit et fusionne la pull request ; le site de documentation publie le nouveau
+4. Un mainteneur relit et fusionne la pull request ; le site de documentation publie le nouveau
    fichier.
 
 Chaque changement est un commit relu : l'historique de la base est celui de ce fichier.
