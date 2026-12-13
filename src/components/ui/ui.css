@@ -364,7 +364,14 @@
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   padding: var(--e-3) var(--e-4) 28px;
   display: flex; flex-direction: column; gap: var(--e-3);
+  -webkit-overflow-scrolling: touch;
 }
+/* Le contenu garde sa taille : c'est le corps qui défile. Sans ça, une liste
+   au dépassement masqué (coins arrondis) est écrasée à la hauteur restante,
+   ses lignes se chevauchent ou disparaissent et rien ne défile. */
+.sheet__body > * { flex-shrink: 0; }
+/* En-tête et pied restent visibles ; seul le corps défile */
+.sheet__grip-zone, .sheet__footer { flex-shrink: 0; }
 .sheet__footer {
   display: flex; gap: 10px;
   padding: var(--e-3) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom));
