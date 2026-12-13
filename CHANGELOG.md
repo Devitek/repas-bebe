@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.11.0](https://github.com/Devitek/repas-bebe/compare/v1.10.1...v1.11.0) (2026-12-13)
+
+
+### Features
+
+* **fiche:** voir et modifier la contenance d'un pot ([#60](https://github.com/Devitek/repas-bebe/issues/60)) ([11e7a41](https://github.com/Devitek/repas-bebe/commit/11e7a41f74e5d62b1f410275b81272f2a9c13b8f))
+* **scan:** saisir la contenance d'un nouveau pot ([#61](https://github.com/Devitek/repas-bebe/issues/61)) ([9d34ccb](https://github.com/Devitek/repas-bebe/commit/9d34ccbfeecf4fbdaa1228d436ac9c3feb57f2fe))
+* **shared-data:** aperçu automatique des propositions, confirmations plus strictes ([#56](https://github.com/Devitek/repas-bebe/issues/56)) ([294127d](https://github.com/Devitek/repas-bebe/commit/294127dfeccfe878da8d498d13f4bcba6a3b5c4d))
+* **shared-data:** labels « analyse-correction » et « correction-acceptée » réservés aux mainteneurs ([#58](https://github.com/Devitek/repas-bebe/issues/58)) ([a97214d](https://github.com/Devitek/repas-bebe/commit/a97214d0aa8f92eb810908b1dda60b4afa3ddba2))
+
 ## [1.10.1](https://github.com/Devitek/repas-bebe/compare/v1.10.0...v1.10.1) (2026-12-13)
 
 

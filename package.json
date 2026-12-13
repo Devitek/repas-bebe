@@ -1,6 +1,6 @@
 {
   "name": "repas-bebe",
-  "version": "1.10.1",
+  "version": "1.11.0",
   "private": true,
   "description": "Self-hosted baby food planner: scan jars, track stock, plan varied weekly menus.",
   "license": "MIT",
