@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.0](https://github.com/Devitek/repas-bebe/compare/v1.9.0...v1.10.0) (2026-12-13)
+
+
+### Features
+
+* **shared-data:** partager ses corrections depuis l'app et explorateur sur le site ([#52](https://github.com/Devitek/repas-bebe/issues/52)) ([9f0b1b4](https://github.com/Devitek/repas-bebe/commit/9f0b1b4f3ecbba4a03b8fa99afc92fe2d28bbc25)), closes [#41](https://github.com/Devitek/repas-bebe/issues/41)
+
+
+### Bug Fixes
+
+* **scan:** lire « 400 g (2 x 200 g) » comme un pack de 2 pots de 200 g ([#48](https://github.com/Devitek/repas-bebe/issues/48)) ([5ca40ef](https://github.com/Devitek/repas-bebe/commit/5ca40ef1c323604794f6e6464ba3e317814e4282)), closes [#38](https://github.com/Devitek/repas-bebe/issues/38)
+
 ## [1.9.0](https://github.com/Devitek/repas-bebe/compare/v1.8.0...v1.9.0) (2026-12-13)
 
 
