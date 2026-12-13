@@ -64,7 +64,7 @@ l'utilisent.
    peuvent utiliser ces deux labels.
 3. L'action enregistre ce que disait Open Food Facts à ce moment, ajoute la correction à
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json)
-   par une pull request qu'elle valide et fusionne, republie le site, remercie le contributeur et ferme
+   par une pull request qu'elle fusionne une fois sa CI verte, republie le site, remercie le contributeur et ferme
    l'issue. Pour un lot, chaque correction déjà présente avec la même valeur compte comme une
    **confirmation** ; un lot qui contient une valeur différente (un conflit) n'est pas intégré : les
    conflits sont listés dans l'issue, à trancher d'abord.

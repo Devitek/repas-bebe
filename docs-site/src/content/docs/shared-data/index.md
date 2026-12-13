@@ -60,7 +60,7 @@ You can also fix the product on Open Food Facts itself: it helps every app that 
    repository can use these two labels.
 3. The action records what Open Food Facts said at that time, adds the correction to
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json)
-   through a pull request that it validates and merges, republishes the site, thanks the contributor
+   through a pull request that it merges once its CI is green, republishes the site, thanks the contributor
    and closes the issue. For a batch, each correction already in the database with the same value
    counts as a **confirmation**; a batch with a different value (a conflict) is not applied: the
    conflicts are listed in the issue, to settle first.
