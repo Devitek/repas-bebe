@@ -57,6 +57,13 @@
       "when": 1797184158266,
       "tag": "0007_illegal_silver_samurai",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797185147587,
+      "tag": "0008_black_deadpool",
+      "breakpoints": true
     }
   ]
 }
