@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repas Bébé · maquette</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tokens-extra.css">
+<link rel="stylesheet" href="tokens-profils.css">
+<link rel="stylesheet" href="app.css">
+<script src="avatars.js"></script>
+<script src="lib.js"></script>
+<script src="screens-b2.js"></script>
+<script src="screens-b3.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('id') || '20a';
+  const s = SCREENS[id];
+  document.title = id + ' · ' + s.slug;
+  if (q.get('full')) document.body.classList.add('full');
+  document.getElementById('app').innerHTML = s.render();
+  if (s.scroll) { const el = document.querySelector(isDesk() && s.scrollDesk !== undefined ? s.scrollDesk : s.scroll); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (s.scrollOffset || 8)); }
+  document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body>
+</html>

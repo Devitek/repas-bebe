@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Grenouille"><rect width="120" height="120" fill="#fdf0d8"/>
+      <circle cx="38" cy="44" r="16" fill="#35611a"/><circle cx="82" cy="44" r="16" fill="#35611a"/>
+      <ellipse cx="60" cy="74" rx="44" ry="32" fill="#35611a"/>
+      <circle cx="38" cy="43" r="10" fill="#ffffff"/><circle cx="82" cy="43" r="10" fill="#ffffff"/>
+      <circle cx="39" cy="44" r="5" fill="#3a302c"/><circle cx="81" cy="44" r="5" fill="#3a302c"/>
+      <path d="M38 80 Q60 96 82 80" stroke="#e3efd5" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="72" r="6" fill="#e3efd5" opacity=".55"/><circle cx="90" cy="72" r="6" fill="#e3efd5" opacity=".55"/></svg>
