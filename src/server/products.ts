@@ -2,15 +2,21 @@ import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
 import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes, menus, menuEntries, dismissedDuplicates, children } from '../db/schema'
+import { products, barcodes, menus, menuEntries, dismissedDuplicates, children, childProducts } from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
+import { suggestMinAge } from '../lib/suggest'
 import type { Candidate, CodeRef } from '../lib/match'
 import { digitsOnly, isValidEan } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
 import { serverI18n } from './i18n-server'
 import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './children-store'
+
+// Âge recommandé saisi : 1 à 48 mois, sinon inconnu.
+function cleanAge(n: number | null | undefined): number | null {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 48 ? n : null
+}
 
 // Open Food Facts demande un User-Agent identifiant l'application
 // (https://openfoodfacts.github.io/openfoodfacts-server/api/).
@@ -66,7 +72,14 @@ export type ScanResult =
   | {
       status: 'unknown'
       barcode: string
-      suggestion: { name: string | null; brand: string | null; imageUrl: string | null; quantity: string | null } | null
+      suggestion: {
+        name: string | null
+        brand: string | null
+        imageUrl: string | null
+        quantity: string | null
+        // Âge recommandé lu sur Open Food Facts (catégorie ou nom), en mois
+        minAgeMonths: number | null
+      } | null
       // Produits déjà en stock qui sont probablement le même produit
       // (pot unitaire ⇄ pack) : à rattacher plutôt que dupliquer.
       candidates: Candidate[]
@@ -78,6 +91,7 @@ export type ScanResult =
         category: Category | null
         slot: 'midi' | 'soir' | null
         unitSize: string | null
+        minAgeMonths: number | null
         units: number
       } | null
     }
@@ -123,18 +137,23 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
     let suggestion: Extract<ScanResult, { status: 'unknown' }>['suggestion'] = null
     try {
       const res = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,image_front_url,quantity`,
+        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_fr,brands,image_front_url,quantity,categories_tags`,
         // OFF lent ou indisponible : on n'attend pas plus de 5 s (→ « inconnu »)
         { headers: { 'User-Agent': OFF_USER_AGENT }, signal: AbortSignal.timeout(5000) },
       )
       if (res.ok) {
         const json = (await res.json()) as any
         if (json.status === 1 && json.product) {
+          const name = json.product.product_name_fr || json.product.product_name || null
           suggestion = {
-            name: json.product.product_name_fr || json.product.product_name || null,
+            name,
             brand: json.product.brands || null,
             imageUrl: json.product.image_front_url || null,
             quantity: json.product.quantity || null,
+            minAgeMonths: suggestMinAge(
+              name,
+              Array.isArray(json.product.categories_tags) ? (json.product.categories_tags as string[]) : [],
+            ),
           }
         }
       }
@@ -150,6 +169,7 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
           category: (match.entry.category as Category | undefined) ?? null,
           slot: match.entry.slot ?? null,
           unitSize: match.entry.unitSize ?? null,
+          minAgeMonths: match.entry.minAgeMonths ?? null,
           units: match.units,
         }
       : null
@@ -235,6 +255,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
         unitSize?: string
         category: Category
         slot: 'midi' | 'soir'
+        minAgeMonths?: number | null
       }
     }) => data,
   )
@@ -265,6 +286,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
           // Les pots du soir sont toujours végé
           category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
           slot: data.newProduct.slot,
+          minAgeMonths: cleanAge(data.newProduct.minAgeMonths),
           stock: 0,
         })
         .returning()
@@ -301,7 +323,7 @@ export const listProducts = createServerFn().handler(async () => {
   ])
   const rows = current
     ? await withChildPrefs(current.id, plain)
-    : plain.map((p) => ({ ...p, rating: null, inMenus: true }))
+    : plain.map((p) => ({ ...p, rating: null, inMenus: true, ageAllowed: false }))
   return rows.map((p) => ({
     ...p,
     codes: codes.filter((c) => c.productId === p.id).map(({ code, unitsPerPack }) => ({ code, unitsPerPack })),
@@ -419,7 +441,7 @@ export const getProductDetail = createServerFn()
     if (!plain) return null
     // Note et « Proposer dans les menus » : ceux de l'enfant courant
     const { current } = await resolveChild()
-    const [product] = current ? await withChildPrefs(current.id, [plain]) : [{ ...plain, rating: null, inMenus: true }]
+    const [product] = current ? await withChildPrefs(current.id, [plain]) : [{ ...plain, rating: null, inMenus: true, ageAllowed: false }]
 
     const codes = await db
       .select({ code: barcodes.code, unitsPerPack: barcodes.unitsPerPack })
@@ -459,7 +481,15 @@ export const getProductDetail = createServerFn()
       .where(and(eq(menus.weekStart, weekStart), eq(menuEntries.productId, data.id)))
       .orderBy(asc(children.createdAt), asc(menuEntries.day), asc(menuEntries.slot))
 
-    return { product, codes, duplicates, menuSlots, childId: current?.id ?? null }
+    // Autorisations d'âge de chaque enfant (la fiche montre tout le foyer)
+    const ageAllowedFor = (
+      await db
+        .select({ childId: childProducts.childId })
+        .from(childProducts)
+        .where(and(eq(childProducts.productId, data.id), eq(childProducts.ageAllowed, true)))
+    ).map((r) => r.childId)
+
+    return { product, codes, duplicates, menuSlots, childId: current?.id ?? null, ageAllowedFor }
   })
 
 // Enregistre le brouillon de la fiche : nom, marque, créneau, catégorie,
@@ -476,6 +506,9 @@ export const saveProduct = createServerFn({ method: 'POST' })
       codes: { code: string; unitsPerPack: number }[]
       rating?: Rating | null
       inMenus?: boolean
+      // Âge recommandé (mois, null = inconnu) et autorisations de chaque enfant
+      minAgeMonths?: number | null
+      ageAllowed?: { childId: number; allowed: boolean }[]
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -493,8 +526,12 @@ export const saveProduct = createServerFn({ method: 'POST' })
           // Les pots du soir sont toujours végé
           category: data.slot === 'soir' ? 'vege' : data.category,
           stock: Math.max(0, Math.round(data.stock)),
+          ...(data.minAgeMonths !== undefined ? { minAgeMonths: cleanAge(data.minAgeMonths) } : {}),
         })
         .where(eq(products.id, data.productId))
+      for (const a of data.ageAllowed ?? []) {
+        await setChildPrefs(a.childId, data.productId, { ageAllowed: a.allowed }, tx)
+      }
       if (child) await setChildPrefs(child.id, data.productId, { rating: data.rating, inMenus: data.inMenus }, tx)
       for (const c of data.codes) {
         await tx

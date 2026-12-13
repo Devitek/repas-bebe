@@ -7,7 +7,7 @@
 
 export const CATEGORIES = ['vege', 'poisson', 'boeuf', 'veau', 'agneau', 'poulet', 'dinde', 'porc', 'canard', 'autre']
 export const SLOTS = ['midi', 'soir']
-const FIELDS = ['name', 'brand', 'category', 'slot', 'unitSize']
+const FIELDS = ['name', 'brand', 'category', 'slot', 'unitSize', 'minAgeMonths']
 
 export function isValidEan(code) {
   if (typeof code !== 'string' || !/^(\d{8}|\d{13})$/.test(code)) return false
@@ -39,6 +39,9 @@ export function validate(data) {
     if (p.category !== undefined && !CATEGORIES.includes(p.category)) errors.push(`${at} : catégorie inconnue ${p.category}`)
     if (p.slot !== undefined && !SLOTS.includes(p.slot)) errors.push(`${at} : créneau inconnu ${p.slot}`)
     if (p.slot === 'soir' && p.category !== undefined && p.category !== 'vege') errors.push(`${at} : un pot du soir est végétarien`)
+    if (p.minAgeMonths !== undefined && !(Number.isInteger(p.minAgeMonths) && p.minAgeMonths >= 1 && p.minAgeMonths <= 48)) {
+      errors.push(`${at} : minAgeMonths 1 à 48`)
+    }
     for (const k of ['name', 'brand', 'unitSize']) {
       if (p[k] !== undefined && (typeof p[k] !== 'string' || !p[k].trim() || p[k].length > 120)) errors.push(`${at} : ${k} invalide`)
     }
@@ -79,6 +82,7 @@ const LABELS = {
   category: 'Catégorie / Category',
   slot: 'Créneau / Meal slot',
   unitSize: 'Contenance d’un pot / Jar size',
+  minAgeMonths: 'Âge recommandé (mois) / Recommended age (months)',
 }
 
 const CATEGORY_CHOICES = {
@@ -118,6 +122,12 @@ export function parseIssue(body) {
   if (text('name')) entry.name = text('name')
   if (text('brand')) entry.brand = text('brand')
   if (text('unitSize')) entry.unitSize = text('unitSize')
+  const age = text('minAgeMonths')
+  if (age) {
+    const m = age.match(/^(?:dès|des|from)?\s*(\d{1,2})\s*(?:mois|months?|m\+?)?$/i)
+    if (!m || Number(m[1]) < 1 || Number(m[1]) > 48) throw new Error(`âge illisible : « ${age} » (attendu : 8, ou « dès 8 mois »)`)
+    entry.minAgeMonths = Number(m[1])
+  }
   const cat = text('category')
   if (cat && cat !== UNCHANGED) {
     if (!CATEGORY_CHOICES[cat]) throw new Error(`catégorie inconnue : ${cat}`)

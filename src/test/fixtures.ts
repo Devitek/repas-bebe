@@ -13,6 +13,8 @@ export function product(over: Partial<ChildProduct> & Pick<ChildProduct, 'name' 
     stock: 3,
     rating: null,
     inMenus: true,
+    ageAllowed: false,
+    minAgeMonths: null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     ...over,
   }

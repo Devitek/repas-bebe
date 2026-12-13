@@ -67,6 +67,8 @@ export const products = pgTable('products', {
   category: categoryEnum('category').notNull(),
   slot: slotEnum('slot').notNull(),
   stock: integer('stock').notNull().default(0),
+  // Âge recommandé (« dès 8 mois ») : null = inconnu, le pot reste proposé
+  minAgeMonths: integer('min_age_months'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -94,6 +96,8 @@ export const childProducts = pgTable(
     rating: ratingEnum('rating'),
     // false : jamais tiré au sort dans ses menus, mais proposé dans « Remplacer »
     inMenus: boolean('in_menus').notNull().default(true),
+    // true : tiré au sort même si l'enfant est plus jeune que l'âge du pot
+    ageAllowed: boolean('age_allowed').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.childId, t.productId] })],
 )
@@ -149,5 +153,5 @@ export type Rating = (typeof ratingEnum.enumValues)[number]
 export type Avatar = (typeof AVATARS)[number]
 export type Child = typeof children.$inferSelect
 
-/** Produit vu par un enfant : sa note et son choix « Proposer dans les menus ». */
-export type ChildProduct = Product & { rating: Rating | null; inMenus: boolean }
+/** Produit vu par un enfant : sa note, « Proposer dans les menus », l'autorisation d'âge. */
+export type ChildProduct = Product & { rating: Rating | null; inMenus: boolean; ageAllowed: boolean }

@@ -50,6 +50,13 @@
       "when": 1797181977528,
       "tag": "0006_eminent_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797184158266,
+      "tag": "0007_illegal_silver_samurai",
+      "breakpoints": true
     }
   ]
 }
