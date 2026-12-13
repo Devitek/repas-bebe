@@ -3,12 +3,25 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { msg, plural } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
-import { generateMenu, getMenuForWeek, getWeekInfo, replaceEntry, validateMenu } from '../server/menu'
+import {
+  generateMenu,
+  getMenuForWeek,
+  getWeekInfo,
+  replaceEntry,
+  setMealHome,
+  setWeekPlanning,
+  validateMenu,
+} from '../server/menu'
 import { Banner, Button, EmptyState, StatusBadge, useToast } from '../components/ui'
 import { MealCell } from '../components/menu/MealCell'
 import { ChildSwitcher } from '../components/profile/ChildSwitcher'
 import { ReplaceSheet } from '../components/menu/ReplaceSheet'
 import { PhotoLightbox } from '../components/menu/PhotoLightbox'
+import { AwaySheet } from '../components/menu/AwaySheet'
+import type { AwayCell } from '../components/menu/AwaySheet'
+import { PlanningSheet } from '../components/menu/PlanningSheet'
+import { MenuIcon } from '../components/menu/icons'
+import { cellHome, firstEditableDay } from '../components/menu/home'
 import { RatingSheet } from '../components/rating/RatingSheet'
 import { RatePrompt, useRatePrompt } from '../components/rating/RatePrompt'
 import { useRate } from '../components/rating/useRate'
@@ -19,6 +32,8 @@ import { errorText, isNetworkError } from '../lib/errors'
 import { useToday } from '../lib/useToday'
 import { useProfile } from '../lib/useProfile'
 import { ageInMonths, useChildrenLocal } from '../lib/child'
+import { adjustedCount, homeCount } from '../lib/planning'
+import type { Slot } from '../lib/planning'
 
 // Semaine affichée dans l'URL (« ?semaine=2026-11-16 », un lundi) ;
 // absente : la semaine en cours.
@@ -47,11 +62,13 @@ function MenuPage() {
   const router = useRouter()
   const toast = useToast()
   const today = useToday()
-  const [busy, setBusy] = useState<null | 'generate' | 'validate' | 'replace'>(null)
+  const [busy, setBusy] = useState<null | 'generate' | 'validate' | 'replace' | 'home' | 'planning'>(null)
   const [error, setError] = useState<BannerState>(null)
   const [sheetId, setSheetId] = useState<number | null>(null)
   const [photoId, setPhotoId] = useState<number | null>(null)
   const [rateId, setRateId] = useState<number | null>(null)
+  const [awayCell, setAwayCell] = useState<AwayCell | null>(null)
+  const [planningOpen, setPlanningOpen] = useState(false)
   const { rate, busy: rating } = useRate()
   // Âge de l'enfant courant, calculé sur le téléphone (la date de naissance
   // n'en sort pas) et envoyé seulement pour le tirage et « Remplacer ».
@@ -71,7 +88,17 @@ function MenuPage() {
   const weekStart = week.weekStart
   const readOnly = week.isPast
   const isCurrent = weekStart === week.currentWeekStart
-  const potCount = entries.filter((e) => e.productId).length
+  // Repas à la maison cette semaine (planning + ajustements) : les autres
+  // cases sont « Pas à la maison », sans pot
+  const home = week.home
+  const allAway = homeCount(home.mask) === 0
+  const homeMeals = homeCount(home.mask)
+  const adjusted = adjustedCount(home.mask, home.planningMask)
+  const homeOf = (e: MenuEntry) => cellHome(home, weekStart, e.day, e.slot)
+  const potCount = entries.filter((e) => e.productId && homeOf(e).home).length
+  // Aujourd'hui et les jours à venir (semaine non passée) se changent encore
+  const fromDay = readOnly ? 7 : firstEditableDay(weekStart, today)
+  const editableDay = (day: string) => !readOnly && !!today && day >= today
   const { stockTotal, reserved: reservedStock } = week
 
   // Changement de semaine : on referme feuilles et bandeau d'erreur
@@ -80,6 +107,8 @@ function MenuPage() {
     setSheetId(null)
     setPhotoId(null)
     setRateId(null)
+    setAwayCell(null)
+    setPlanningOpen(false)
   }, [weekStart])
 
   // Lien vers une autre semaine (la semaine en cours = URL sans paramètre)
@@ -209,8 +238,168 @@ function MenuPage() {
     })
   }
 
+  // « Pas à la maison » (feuille du repas) ou « Réintégrer ce repas »
+  // productId : pot à remettre en réintégrant (« Annuler »)
+  const setHomeMeal = (day: string, slot: Slot, isHome: boolean, productId?: number) =>
+    run(
+      'home',
+      () =>
+        setMealHome({
+          data: {
+            weekStart,
+            day,
+            slot,
+            home: isHome,
+            today: isoLocal(new Date()),
+            ageMonths: ageMonths ?? undefined,
+            productId,
+          },
+        }),
+      isHome
+        ? t`Le repas n'a pas pu être réintégré, réessaie dans un instant.`
+        : t`Le repas n'a pas pu être retiré, réessaie dans un instant.`,
+    )
+
+  const reintegrate = async (day: string, slot: Slot) => {
+    const ok = await setHomeMeal(day, slot, true)
+    if (!ok) {
+      toast({
+        kind: 'erreur',
+        message: t`Le repas n'a pas pu être réintégré`,
+        action: { label: t`Réessayer`, onClick: () => void reintegrate(day, slot) },
+      })
+      return
+    }
+    setAwayCell(null)
+    toast({ kind: 'succes', message: t`↺ Repas réintégré` })
+  }
+
+  const markAway = async (entry: MenuEntry) => {
+    const hadPot = !!entry.productId && status === 'validated'
+    const ok = await setHomeMeal(entry.day, entry.slot, false)
+    if (!ok) {
+      toast({
+        kind: 'erreur',
+        message: t`Le repas n'a pas pu être retiré`,
+        action: { label: t`Réessayer`, onClick: () => void markAway(entry) },
+      })
+      return
+    }
+    setSheetId(null)
+    toast({
+      kind: 'neutre',
+      message: hadPot ? t`Pas à la maison · pot remis en stock` : t`Repas marqué « Pas à la maison »`,
+      action: {
+        label: t`Annuler`,
+        onClick: () => void setHomeMeal(entry.day, entry.slot, true, entry.productId ?? undefined),
+      },
+    })
+  }
+
+  const applyPlanning = async (planningId: number) => {
+    const name = week.plannings.find((p) => p.id === planningId)?.name ?? ''
+    const ok = await run(
+      'planning',
+      () =>
+        setWeekPlanning({
+          data: { weekStart, planningId, today: isoLocal(new Date()), ageMonths: ageMonths ?? undefined },
+        }),
+      t`Le planning n'a pas pu être changé, réessaie dans un instant.`,
+    )
+    if (!ok) {
+      toast({
+        kind: 'erreur',
+        message: t`Le planning n'a pas pu être changé`,
+        action: { label: t`Réessayer`, onClick: () => void applyPlanning(planningId) },
+      })
+      return
+    }
+    setPlanningOpen(false)
+    toast({ kind: 'succes', message: t`✓ Planning « ${name} » appliqué` })
+  }
+
+  // Une seule feuille à la fois
+  const openSheet = (id: number) => {
+    setAwayCell(null)
+    setPlanningOpen(false)
+    setSheetId(id)
+  }
+  const openAway = (cell: AwayCell) => {
+    setSheetId(null)
+    setPlanningOpen(false)
+    setAwayCell(cell)
+  }
+  const openPlanning = () => {
+    setSheetId(null)
+    setAwayCell(null)
+    setPlanningOpen(true)
+  }
+  // « Réintégrer un repas » (semaine sans repas à la maison) : premier repas à venir
+  const firstUpcoming = () => {
+    if (!today) return
+    const day = today > weekStart ? today : weekStart
+    openAway({ day, slot: 'midi', adjusted: false, editable: true })
+  }
+
+  // Pastille du planning de la semaine (non cliquable sur une semaine passée)
+  const planningLabel = home.planningName ?? t`Planning supprimé`
+  const planningPill = (className = '') => {
+    const content = (
+      <>
+        <MenuIcon name="home" size={16} />
+        <span className="sr-only">
+          <Trans>Planning de la semaine :</Trans>
+        </span>
+        <span className="plan-pill__name">{planningLabel}</span>
+        {adjusted > 0 && (
+          <span className="plan-pill__adj">
+            <Plural value={adjusted} one="· # ajustement" other="· # ajustements" />
+          </span>
+        )}
+        {!readOnly && <MenuIcon name="down" size={16} />}
+      </>
+    )
+    return readOnly ? (
+      <span className={`plan-pill is-static ${className}`}>{content}</span>
+    ) : (
+      <button
+        type="button"
+        className={`plan-pill${planningOpen ? ' is-open' : ''} ${className}`}
+        onClick={openPlanning}
+        aria-haspopup="dialog"
+      >
+        {content}
+      </button>
+    )
+  }
+
+  // Case repas : « Pas à la maison » (planning ou exclu cette semaine), réintégrée, ou normale
+  const mealCell = (e: MenuEntry, desktop: boolean) => {
+    const h = homeOf(e)
+    const editable = editableDay(e.day)
+    const away = h.home ? null : { adjusted: h.planned, planningName: home.planningName }
+    const selected = away ? awayCell?.day === e.day && awayCell.slot === e.slot : sheetId === e.id
+    return (
+      <MealCell
+        key={e.id}
+        entry={e}
+        selected={selected}
+        showSlotLabel={!desktop}
+        childAgeMonths={ageMonths}
+        away={away}
+        reintegrated={h.home && !h.planned}
+        onAway={
+          away && editable ? () => openAway({ day: e.day, slot: e.slot, adjusted: h.planned, editable }) : undefined
+        }
+        onReplace={readOnly ? undefined : () => openSheet(e.id)}
+        onZoom={() => setPhotoId(e.id)}
+        onRate={() => setRateId(e.id)}
+      />
+    )
+  }
+
   const actions = (desktop: boolean) =>
-    readOnly ? null : status === 'draft' ? (
+    readOnly || allAway ? null : status === 'draft' ? (
       <>
         <Button
           variant="secondary"
@@ -247,7 +436,7 @@ function MenuPage() {
     ) : null
 
   return (
-    <div className={`menu-page${sheetEntry ? ' has-panel' : ''}`}>
+    <div className={`menu-page${sheetEntry || awayCell || planningOpen ? ' has-panel' : ''}`}>
       <div className="menu-main">
         <header className="menu-head">
           {/* Mobile : enfant courant au-dessus des flèches (sur ordinateur, dans la barre du haut) */}
@@ -284,6 +473,7 @@ function MenuPage() {
             ) : (
               status !== 'none' && <StatePill status={status} className="menu-head__pill-desk" />
             )}
+            {planningPill('plan-pill--desk')}
             {!isCurrent && (
               <Link to="/" search={{}} className="weeknav__today weeknav__today--desk">
                 <Trans>Revenir à cette semaine</Trans>
@@ -291,22 +481,21 @@ function MenuPage() {
             )}
             <div className="menu-head__actions">{actions(true)}</div>
           </div>
-          {(status !== 'none' || !isCurrent) && (
-            <div className="menu-head__status">
-              {readOnly ? (
-                <span className="state-pill state-pill--past">
-                  <Trans>Semaine passée</Trans>
-                </span>
-              ) : (
-                status !== 'none' && <StatePill status={status} />
-              )}
-              {status !== 'none' && readOnly && (
-                <span>
-                  <Trans>Lecture seule</Trans>
-                </span>
-              )}
-            </div>
-          )}
+          <div className="menu-head__status">
+            {readOnly ? (
+              <span className="state-pill state-pill--past">
+                <Trans>Semaine passée</Trans>
+              </span>
+            ) : (
+              status !== 'none' && <StatePill status={status} />
+            )}
+            {status !== 'none' && readOnly && (
+              <span>
+                <Trans>Lecture seule</Trans>
+              </span>
+            )}
+            {planningPill()}
+          </div>
           {!isCurrent && (
             <Link to="/" search={{}} className="weeknav__today weeknav__today--mobile">
               <Trans>Revenir à cette semaine</Trans>
@@ -402,6 +591,28 @@ function MenuPage() {
               <Trans>Aucun menu n'a été préparé pour la {weekLabel}.</Trans>
             </EmptyState>
           </div>
+        ) : allAway && !readOnly ? (
+          <div className="menu-empty">
+            <EmptyState
+              illustration="menu"
+              title={t`Aucun repas à la maison cette semaine`}
+              action={
+                <Button size="xl" block icon={<MenuIcon name="home" size={20} />} onClick={openPlanning}>
+                  <Trans>Changer le planning</Trans>
+                </Button>
+              }
+              secondary={
+                <Button variant="link" className="menu-empty__link" onClick={firstUpcoming} disabled={!today}>
+                  <Trans>Réintégrer un repas</Trans>
+                </Button>
+              }
+            >
+              <Trans>
+                Les 14 repas de {childName} sont marqués « Pas à la maison ». Aucun pot n'est prévu, rien n'est retiré du
+                stock.
+              </Trans>
+            </EmptyState>
+          </div>
         ) : status === 'none' ? (
           <div className="menu-empty">
             <EmptyState
@@ -416,13 +627,18 @@ function MenuPage() {
               {reservedStock > 0 ? (
                 <Trans>
                   Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock, dont{' '}
-                  <Plural value={reservedStock} one="# déjà prévu" other="# déjà prévus" /> dans un autre menu. Génère un
-                  menu : 14 pots, midi et soir, du lundi au dimanche.
+                  <Plural value={reservedStock} one="# déjà prévu" other="# déjà prévus" /> dans un autre menu.
                 </Trans>
               ) : (
                 <Trans>
-                  Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock. Génère un menu : 14 pots, midi
-                  et soir, du lundi au dimanche.
+                  Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock.
+                </Trans>
+              )}{' '}
+              {homeMeals === 14 ? (
+                <Trans>Génère un menu : 14 pots, midi et soir, du lundi au dimanche.</Trans>
+              ) : (
+                <Trans>
+                  Génère un menu : <Plural value={homeMeals} one="# pot" other="# pots" />, pour les repas à la maison.
                 </Trans>
               )}
             </EmptyState>
@@ -439,20 +655,7 @@ function MenuPage() {
                       {dayLabel(i18n, d.day)}
                       {isToday && <StatusBadge kind="aujourdhui" />}
                     </h2>
-                    {[d.midi, d.soir].map(
-                      (e) =>
-                        e && (
-                          <MealCell
-                            key={e.id}
-                            entry={e}
-                            selected={sheetId === e.id}
-                            childAgeMonths={ageMonths}
-                            onReplace={readOnly ? undefined : () => setSheetId(e.id)}
-                            onZoom={() => setPhotoId(e.id)}
-                            onRate={() => setRateId(e.id)}
-                          />
-                        ),
-                    )}
+                    {[d.midi, d.soir].map((e) => e && mealCell(e, false))}
                   </section>
                 )
               })}
@@ -479,17 +682,7 @@ function MenuPage() {
                     </div>
                     {[d.midi, d.soir].map((e, i) => (
                       <div role="cell" key={e?.id ?? i} className="week-grid__cell">
-                        {e && (
-                          <MealCell
-                            entry={e}
-                            selected={sheetId === e.id}
-                            showSlotLabel={false}
-                            childAgeMonths={ageMonths}
-                            onReplace={readOnly ? undefined : () => setSheetId(e.id)}
-                            onZoom={() => setPhotoId(e.id)}
-                            onRate={() => setRateId(e.id)}
-                          />
-                        )}
+                        {e && mealCell(e, true)}
                       </div>
                     ))}
                   </div>
@@ -505,11 +698,35 @@ function MenuPage() {
       <ReplaceSheet
         entry={sheetEntry}
         validated={status === 'validated'}
-        busy={busy === 'replace'}
+        busy={busy === 'replace' || busy === 'home'}
         ageMonths={ageMonths}
         childName={childName}
+        today={today}
+        onAway={sheetEntry && editableDay(sheetEntry.day) ? () => void markAway(sheetEntry) : undefined}
         onPick={(alt) => sheetEntry && void replace(sheetEntry, alt)}
         onClose={() => setSheetId(null)}
+      />
+      <AwaySheet
+        cell={awayCell}
+        planningName={home.planningName}
+        childName={childName}
+        menuStatus={status}
+        busy={busy === 'home'}
+        onReintegrate={() => awayCell && void reintegrate(awayCell.day, awayCell.slot)}
+        onClose={() => setAwayCell(null)}
+      />
+      <PlanningSheet
+        open={planningOpen}
+        onClose={() => setPlanningOpen(false)}
+        weekStart={weekStart}
+        childName={childName}
+        home={home}
+        plannings={week.plannings}
+        menuStatus={status}
+        entries={entries}
+        fromDay={fromDay}
+        busy={busy === 'planning'}
+        onApply={(id) => void applyPlanning(id)}
       />
       <RatingSheet
         target={
@@ -539,7 +756,7 @@ function MenuPage() {
             : () => {
                 const id = photoId
                 setPhotoId(null)
-                setSheetId(id)
+                if (id !== null) openSheet(id)
               }
         }
       />

@@ -51,13 +51,24 @@ for that calculation, and the server does not keep it.
 
 ## Deleting a profile
 
-On the profile page, **Delete the profile** removes the child's menus and ratings on all devices.
+On the profile page, **Delete the profile** removes the child's menus, ratings and schedules on all
+devices.
 The stock does not change: the jars already taken out for their upcoming meals (confirmed menus)
 go back to the stock. The last profile cannot be deleted.
+
+## Schedules
+
+A **schedule** is a named grid of the 14 meals of the week, each at home or not: « Childminder week »
+(weekday lunches away), « Holidays » (everything at home)… Each child gets **All meals** to start
+with. In **Settings → {name}'s schedules**, create a schedule, tick the meals with the shortcuts (all
+at home, weekday lunches away, every dinner) or meal by meal, and choose the **default** one, followed
+by every new week. The default schedule cannot be deleted. Each week can then use another schedule,
+from the menu (see [Weekly menu](/repas-bebe/guides/menu/)).
 
 ## Settings
 
 - **Children**: edit or add profiles.
+- **Schedules** of the current child.
 - **Language**: browser language, English or French, remembered on this device.
 - **Shared database**: see [Shared corrections](/repas-bebe/shared-data/).
 - **About**: version, documentation and source code.

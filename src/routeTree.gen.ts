@@ -19,6 +19,9 @@ import { Route as ApiReadyRouteImport } from './routes/api/ready'
 import { Route as EnfantsIndexRouteImport } from './routes/enfants.index'
 import { Route as EnfantsIdRouteImport } from './routes/enfants.$id'
 import { Route as EnfantsNouveauRouteImport } from './routes/enfants.nouveau'
+import { Route as PlanningsIndexRouteImport } from './routes/plannings.index'
+import { Route as PlanningsIdRouteImport } from './routes/plannings.$id'
+import { Route as PlanningsNouveauRouteImport } from './routes/plannings.nouveau'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
 import { Route as StockInventaireRouteImport } from './routes/stock_.inventaire'
 
@@ -72,6 +75,21 @@ const EnfantsNouveauRoute = EnfantsNouveauRouteImport.update({
   path: '/enfants/nouveau',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanningsIndexRoute = PlanningsIndexRouteImport.update({
+  id: '/plannings/',
+  path: '/plannings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanningsIdRoute = PlanningsIdRouteImport.update({
+  id: '/plannings/$id',
+  path: '/plannings/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanningsNouveauRoute = PlanningsNouveauRouteImport.update({
+  id: '/plannings/nouveau',
+  path: '/plannings/nouveau',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProduitIdRoute = ProduitIdRouteImport.update({
   id: '/produit/$id',
   path: '/produit/$id',
@@ -93,9 +111,12 @@ export interface FileRoutesByFullPath {
   '/api/ready': typeof ApiReadyRoute
   '/enfants/$id': typeof EnfantsIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
+  '/plannings/$id': typeof PlanningsIdRoute
+  '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock/inventaire': typeof StockInventaireRoute
   '/enfants/': typeof EnfantsIndexRoute
+  '/plannings/': typeof PlanningsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,9 +128,12 @@ export interface FileRoutesByTo {
   '/api/ready': typeof ApiReadyRoute
   '/enfants/$id': typeof EnfantsIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
+  '/plannings/$id': typeof PlanningsIdRoute
+  '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock/inventaire': typeof StockInventaireRoute
   '/enfants': typeof EnfantsIndexRoute
+  '/plannings': typeof PlanningsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,9 +146,12 @@ export interface FileRoutesById {
   '/api/ready': typeof ApiReadyRoute
   '/enfants/$id': typeof EnfantsIdRoute
   '/enfants/nouveau': typeof EnfantsNouveauRoute
+  '/plannings/$id': typeof PlanningsIdRoute
+  '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
   '/stock_/inventaire': typeof StockInventaireRoute
   '/enfants/': typeof EnfantsIndexRoute
+  '/plannings/': typeof PlanningsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,9 +165,12 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/enfants/$id'
     | '/enfants/nouveau'
+    | '/plannings/$id'
+    | '/plannings/nouveau'
     | '/produit/$id'
     | '/stock/inventaire'
     | '/enfants/'
+    | '/plannings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,9 +182,12 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/enfants/$id'
     | '/enfants/nouveau'
+    | '/plannings/$id'
+    | '/plannings/nouveau'
     | '/produit/$id'
     | '/stock/inventaire'
     | '/enfants'
+    | '/plannings'
   id:
     | '__root__'
     | '/'
@@ -166,9 +199,12 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/enfants/$id'
     | '/enfants/nouveau'
+    | '/plannings/$id'
+    | '/plannings/nouveau'
     | '/produit/$id'
     | '/stock_/inventaire'
     | '/enfants/'
+    | '/plannings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,9 +217,12 @@ export interface RootRouteChildren {
   ApiReadyRoute: typeof ApiReadyRoute
   EnfantsIdRoute: typeof EnfantsIdRoute
   EnfantsNouveauRoute: typeof EnfantsNouveauRoute
+  PlanningsIdRoute: typeof PlanningsIdRoute
+  PlanningsNouveauRoute: typeof PlanningsNouveauRoute
   ProduitIdRoute: typeof ProduitIdRoute
   StockInventaireRoute: typeof StockInventaireRoute
   EnfantsIndexRoute: typeof EnfantsIndexRoute
+  PlanningsIndexRoute: typeof PlanningsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +297,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnfantsNouveauRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plannings/': {
+      id: '/plannings/'
+      path: '/plannings'
+      fullPath: '/plannings/'
+      preLoaderRoute: typeof PlanningsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plannings/$id': {
+      id: '/plannings/$id'
+      path: '/plannings/$id'
+      fullPath: '/plannings/$id'
+      preLoaderRoute: typeof PlanningsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plannings/nouveau': {
+      id: '/plannings/nouveau'
+      path: '/plannings/nouveau'
+      fullPath: '/plannings/nouveau'
+      preLoaderRoute: typeof PlanningsNouveauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produit/$id': {
       id: '/produit/$id'
       path: '/produit/$id'
@@ -285,9 +345,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReadyRoute: ApiReadyRoute,
   EnfantsIdRoute: EnfantsIdRoute,
   EnfantsNouveauRoute: EnfantsNouveauRoute,
+  PlanningsIdRoute: PlanningsIdRoute,
+  PlanningsNouveauRoute: PlanningsNouveauRoute,
   ProduitIdRoute: ProduitIdRoute,
   StockInventaireRoute: StockInventaireRoute,
   EnfantsIndexRoute: EnfantsIndexRoute,
+  PlanningsIndexRoute: PlanningsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

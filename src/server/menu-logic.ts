@@ -73,6 +73,19 @@ function groupClash(p: ChildProduct, q: ChildProduct | null | undefined): boolea
   return g !== 'viande' || p.category === q.category
 }
 
+// Repas pris à la maison, jour par jour (lundi = 0). Un repas « pas à la
+// maison » (planning, assistante maternelle…) n'a pas de pot.
+export type HomeDays = { midi: boolean[]; soir: boolean[] }
+export const ALL_HOME: HomeDays = { midi: Array(7).fill(true), soir: Array(7).fill(true) }
+
+// Rotation du midi ramenée au nombre de midis à la maison : 3 viandes,
+// 2 poissons, 2 végé pour 7 midis, proportionnellement sinon.
+export function lunchTargets(lunches: number): Record<Group, number> {
+  const viande = Math.round((lunches * 3) / 7)
+  const poisson = Math.round((lunches * 2) / 7)
+  return { viande, poisson, vege: Math.max(0, lunches - viande - poisson), autre: 0 }
+}
+
 // Choisit le meilleur candidat en relâchant progressivement les contraintes.
 function pickBest(
   pool: ChildProduct[],
@@ -104,14 +117,19 @@ export function generateLunchPlan(
   available: ChildProduct[],
   sharedStock?: Map<number, number>,
   rng: Rng = Math.random,
+  home: boolean[] = ALL_HOME.midi,
 ): (ChildProduct | null)[] {
   const stock = sharedStock ?? new Map<number, number>(available.map((p) => [p.id, p.stock]))
-  const quotas: Record<Group, number> = { viande: 3, poisson: 2, vege: 2, autre: 0 }
+  const quotas = lunchTargets(home.filter(Boolean).length)
   const used = new Map<number, number>()
   const maxStock = Math.max(1, ...available.map((p) => p.stock))
   const plan: (ChildProduct | null)[] = []
 
   for (let day = 0; day < 7; day++) {
+    if (!home[day]) {
+      plan.push(null)
+      continue
+    }
     const prev = plan[day - 1] ?? null
     const pool = available.filter((p) => (stock.get(p.id) ?? 0) > 0)
     const notSimilar = (p: ChildProduct) => similarity(p, prev) < SIMILAR
@@ -151,6 +169,7 @@ export function generateDinnerPlan(
   fallbackVege: ChildProduct[] = [],
   rng: Rng = Math.random,
   lunch: (ChildProduct | null)[] = [],
+  home: boolean[] = ALL_HOME.soir,
 ): DinnerPick[] {
   const stock =
     sharedStock ??
@@ -161,6 +180,10 @@ export function generateDinnerPlan(
   const plan: DinnerPick[] = []
 
   for (let day = 0; day < 7; day++) {
+    if (!home[day]) {
+      plan.push({ product: null, fallback: false })
+      continue
+    }
     const prev = plan[day - 1]?.product ?? null
     const lunchToday = lunch[day] ?? null
     const pick = (pool: ChildProduct[]) =>
@@ -197,29 +220,33 @@ export function generateDinnerPlan(
 
 // Un essai : plan glouton (jour par jour) avec stock partagé midi/soir —
 // le fallback végé du soir ne pioche pas dans les pots déjà prévus le midi.
-function greedyWeekPlan(midi: ChildProduct[], soir: ChildProduct[], baseRng: Rng) {
+function greedyWeekPlan(midi: ChildProduct[], soir: ChildProduct[], baseRng: Rng, home: HomeDays) {
   // Intensité de l'aléatoire variable d'un essai à l'autre : certains essais
   // suivent les préférences (quotas, stock), d'autres explorent davantage.
   const temperature = 1 + baseRng() * 4
   const rng: Rng = () => baseRng() * temperature
   const stock = new Map<number, number>([...midi, ...soir].map((p) => [p.id, p.stock]))
-  const lunch = generateLunchPlan(midi, stock, rng)
+  const lunch = generateLunchPlan(midi, stock, rng, home.midi)
   const dinner = generateDinnerPlan(
     soir,
     stock,
     midi.filter((p) => p.category === 'vege'),
     rng,
     lunch,
+    home.soir,
   )
   return { lunch, dinner }
 }
 
-// Coût global d'une semaine (plus bas = mieux).
-export function planCost(lunch: (ChildProduct | null)[], dinner: DinnerPick[]): number {
+// Coût global d'une semaine (plus bas = mieux). Un repas pas à la maison
+// n'est pas un repas manqué.
+export function planCost(lunch: (ChildProduct | null)[], dinner: DinnerPick[], home: HomeDays = ALL_HOME): number {
   let cost = 0
+  const targets = lunchTargets(home.midi.filter(Boolean).length)
   const counts = new Map<number, number>()
   const groups: Record<Group, number> = { viande: 0, poisson: 0, vege: 0, autre: 0 }
   lunch.forEach((p, d) => {
+    if (!home.midi[d]) return
     if (!p) return void (cost += 100)
     counts.set(p.id, (counts.get(p.id) ?? 0) + 1)
     groups[groupOf(p.category)]++
@@ -229,8 +256,12 @@ export function planCost(lunch: (ChildProduct | null)[], dinner: DinnerPick[]): 
       if (groupClash(p, prev)) cost += 6 // végé puis végé, bœuf puis bœuf
     }
   })
-  cost += Math.abs(groups.viande - 3) + Math.abs(groups.poisson - 2) + Math.abs(groups.vege - 2)
+  cost +=
+    Math.abs(groups.viande - targets.viande) +
+    Math.abs(groups.poisson - targets.poisson) +
+    Math.abs(groups.vege - targets.vege)
   dinner.forEach(({ product: p, fallback }, d) => {
+    if (!home.soir[d]) return
     if (!p) return void (cost += 100)
     counts.set(p.id, (counts.get(p.id) ?? 0) + 1)
     if (fallback) cost += 5
@@ -254,10 +285,11 @@ export function generateWeekPlan(
   soir: ChildProduct[],
   rng: Rng = Math.random,
   attempts = 300,
+  home: HomeDays = ALL_HOME,
 ) {
   const tries = Array.from({ length: attempts }, () => {
-    const plan = greedyWeekPlan(midi, soir, rng)
-    return { plan, cost: planCost(plan.lunch, plan.dinner) }
+    const plan = greedyWeekPlan(midi, soir, rng, home)
+    return { plan, cost: planCost(plan.lunch, plan.dinner, home) }
   })
   const best = Math.min(...tries.map((t) => t.cost))
   const top = tries.filter((t) => t.cost <= best + 1)

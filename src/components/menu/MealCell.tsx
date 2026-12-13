@@ -4,12 +4,16 @@ import { dayName } from '../../lib/dates'
 import { isFallback } from './types'
 import { RatingPill } from '../rating/Rating'
 import type { MenuEntry } from './types'
+import { MenuIcon } from './icons'
 
 // Case repas : trois cibles distinctes.
 //  - la vignette agrandit la photo ;
 //  - la pastille de note (à droite) ouvre « Il a aimé ? » ;
 //  - le reste de la case ouvre la feuille « Remplacer » (sauf semaine passée,
 //    en lecture seule : `onReplace` absent).
+// Repas pas à la maison (`away`) : un bloc calme remplace vignette et nom, sans
+// pastille de note ; le toucher ouvre la feuille « Pas à la maison » (`onAway`,
+// absent pour un repas passé).
 // Le bouton principal couvre toute la case (::before), la vignette passe
 // au-dessus.
 export function MealCell({
@@ -17,6 +21,9 @@ export function MealCell({
   selected,
   showSlotLabel = true,
   childAgeMonths = null,
+  away = null,
+  reintegrated = false,
+  onAway,
   onReplace,
   onZoom,
   onRate,
@@ -26,6 +33,11 @@ export function MealCell({
   showSlotLabel?: boolean
   /** Âge de l'enfant en mois (null : inconnu sur ce téléphone). */
   childAgeMonths?: number | null
+  /** Pas à la maison : exclu cette semaine (`adjusted`) ou d'après le planning (son nom, null s'il a été supprimé). */
+  away?: { adjusted: boolean; planningName: string | null } | null
+  /** À la maison cette semaine alors que le planning le met dehors. */
+  reintegrated?: boolean
+  onAway?: () => void
   onReplace?: () => void
   onZoom: () => void
   onRate: () => void
@@ -34,6 +46,42 @@ export function MealCell({
   const slot = entry.slot === 'midi' ? 'midi' : 'soir'
   const day = dayName(i18n, entry.day)
   const replaceLabel = slot === 'midi' ? t`Remplacer le midi de ${day}` : t`Remplacer le soir de ${day}`
+  if (away) {
+    const planningName = away.planningName
+    const content = (
+      <>
+        <MenuIcon name="away" />
+        <span className="away__text">
+          <span>
+            <Trans>Pas à la maison</Trans>
+          </span>
+          <span className="away__sub">
+            {away.adjusted ? (
+              <Trans>exclu cette semaine</Trans>
+            ) : planningName ? (
+              <Trans>planning « {planningName} »</Trans>
+            ) : (
+              <Trans>planning supprimé</Trans>
+            )}
+          </span>
+        </span>
+      </>
+    )
+    const awayLabel = slot === 'midi' ? t`Midi de ${day} : pas à la maison` : t`Soir de ${day} : pas à la maison`
+    const cls = `away${away.adjusted ? ' away--adj' : ''}`
+    return (
+      <div className={`cell cell--away${selected ? ' is-selected' : ''}${onAway ? '' : ' is-readonly'}`}>
+        {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? <Trans>Midi</Trans> : <Trans>Soir</Trans>}</span>}
+        {onAway ? (
+          <button type="button" className={`cell__main ${cls}`} onClick={onAway} aria-label={awayLabel}>
+            {content}
+          </button>
+        ) : (
+          <div className={`cell__main ${cls}`}>{content}</div>
+        )}
+      </div>
+    )
+  }
   const productName = entry.productName
   const empty = !entry.productName
   // Pot plus grand que l'enfant mais autorisé sur sa fiche : l'étiquette
@@ -71,6 +119,12 @@ export function MealCell({
                   {entry.productBrand && <span className="cell__brand">{entry.productBrand}</span>}
                   <CategoryBadge category={entry.productCategory} />
                   {isFallback(entry) && <StatusBadge kind="fallback" />}
+                  {reintegrated && (
+                    <span className="remark remark--adj">
+                      <MenuIcon name="undo" size={14} />
+                      <Trans>réintégré</Trans>
+                    </span>
+                  )}
                   {allowedAge !== null && <RemarkTag>{t`dès ${allowedAge} mois · autorisé`}</RemarkTag>}
                 </span>
               </>

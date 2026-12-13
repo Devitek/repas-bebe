@@ -7,6 +7,9 @@ import { products, menus, menuEntries, children, childProducts } from '../db/sch
 import type { ChildProduct } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { productsForChild, requireChild } from './children-store'
+import { ensurePlannings, saveWeekHome, weekHome } from './plannings-store'
+import { applyFrom, homeDays, isHome, setHome } from '../lib/planning'
+import type { Slot } from '../lib/planning'
 import { generateWeekPlan, mondayOf, addDays, rankAlternatives, groupOf, suitsAge } from './menu-logic'
 
 // ---------- Semaines ----------
@@ -113,7 +116,10 @@ export const generateMenu = createServerFn({ method: 'POST' })
     const lunchProducts = inStock.filter((p) => p.slot === 'midi')
     const dinnerProducts = inStock.filter((p) => p.slot === 'soir')
 
-    const { lunch: lunchPlan, dinner: dinnerPlan } = generateWeekPlan(lunchProducts, dinnerProducts)
+    // Repas pris à la maison cette semaine (planning + ajustements) : les autres
+    // n'ont pas de pot
+    const home = homeDays((await weekHome(child.id, weekStart)).mask)
+    const { lunch: lunchPlan, dinner: dinnerPlan } = generateWeekPlan(lunchProducts, dinnerProducts, undefined, undefined, home)
 
     // Remplace le menu brouillon existant pour cette semaine
     const existing = await db.query.menus.findFirst({
@@ -175,7 +181,9 @@ async function getMenuPayload(menuId: number) {
   // Pots réservés par les menus non validés des autres semaines (bandeau)
   const reservedWeeks =
     menu.status === 'draft' && !past ? (await reservedElsewhere(menu.childId, menu.weekStart)).weeks : []
-  return { menu, entries, missingLunchGroups: past ? [] : missingLunchGroups, isPast: past, reservedWeeks }
+  // Repas à la maison (les autres cases sont « Pas à la maison »)
+  const home = await weekHome(menu.childId, menu.weekStart)
+  return { menu, entries, missingLunchGroups: past ? [] : missingLunchGroups, isPast: past, reservedWeeks, home }
 }
 
 // Contexte de la semaine affichée (en-tête, navigation, état vide).
@@ -193,7 +201,12 @@ export const getWeekInfo = createServerFn()
       .select({ aged: sql<number>`count(*)::int` })
       .from(products)
       .where(and(sql`${products.stock} > 0`, isNotNull(products.minAgeMonths)))
+    const home = await weekHome(child.id, weekStart)
+    const { list, defaultId } = await ensurePlannings(child.id)
     return {
+      // Planning de la semaine et plannings de l'enfant (feuille « Planning de la semaine »)
+      home,
+      plannings: list.map((p) => ({ id: p.id, name: p.name, homeMask: p.homeMask, isDefault: p.id === defaultId })),
       agedProducts: aged,
       weekStart,
       currentWeekStart: currentWeek(),
@@ -356,4 +369,121 @@ export const validateMenu = createServerFn({ method: 'POST' })
     }
 
     return getMenuPayload(data.menuId)
+  })
+
+// ---------- Planning de la semaine ----------
+
+// Index du jour `today` dans la semaine (0 = lundi) : semaine à venir → 0,
+// semaine passée → 7 (plus rien à changer).
+function dayIndexFrom(weekStart: string, today: string): number {
+  if (today < weekStart) return 0
+  for (let d = 0; d < 7; d++) if (addDays(weekStart, d) === today) return d
+  return 7
+}
+
+/**
+ * Accorde le menu de la semaine (s'il existe) aux repas à la maison : une case
+ * qui sort perd son pot (remis en stock si le menu est validé), une case qui
+ * revient reçoit le meilleur pot disponible (décompté si le menu est validé).
+ */
+async function reconcileMenu(
+  childId: number,
+  weekStart: string,
+  before: number,
+  after: number,
+  ageMonths: number | null,
+  // Pot à remettre de préférence (annulation d'un « Pas à la maison »)
+  preferProductId?: number,
+) {
+  const menu = await db.query.menus.findFirst({
+    where: and(eq(menus.childId, childId), eq(menus.weekStart, weekStart)),
+    orderBy: (m, { desc }) => [desc(m.createdAt)],
+  })
+  if (!menu) return
+  const entries = await db.select().from(menuEntries).where(eq(menuEntries.menuId, menu.id))
+  const i18n = serverI18n()
+  for (let d = 0; d < 7; d++) {
+    for (const slot of ['midi', 'soir'] as const) {
+      const was = isHome(before, d, slot)
+      const now = isHome(after, d, slot)
+      if (was === now) continue
+      const entry = entries.find((e) => e.day === addDays(weekStart, d) && e.slot === slot)
+      if (!entry) continue
+      if (!now) {
+        if (!entry.productId) continue
+        await db.transaction(async (tx) => {
+          if (menu.status === 'validated') {
+            await tx.update(products).set({ stock: sql`${products.stock} + 1` }).where(eq(products.id, entry.productId!))
+          }
+          await tx.update(menuEntries).set({ productId: null }).where(eq(menuEntries.id, entry.id))
+        })
+        continue
+      }
+      // Case réintégrée : même choix que « Remplacer » (meilleure suggestion
+      // adaptée à l'enfant), remplaçable ensuite
+      const ctx = await loadEntryContext(i18n, entry.id)
+      const ranked = rankAlternatives({
+        slot,
+        dayIndex: ctx.dayIndex,
+        plan: ctx.plan,
+        candidates: ctx.candidates,
+        currentId: null,
+        ageMonths,
+      })
+      const best =
+        ranked.find((a) => a.product.id === preferProductId) ?? ranked.find((a) => !a.tooYoung && a.product.inMenus)
+      if (!best) continue
+      await db.transaction(async (tx) => {
+        if (menu.status === 'validated') {
+          await tx
+            .update(products)
+            .set({ stock: sql`GREATEST(${products.stock} - 1, 0)` })
+            .where(eq(products.id, best.product.id))
+        }
+        await tx.update(menuEntries).set({ productId: best.product.id }).where(eq(menuEntries.id, entry.id))
+      })
+    }
+  }
+}
+
+/**
+ * Choisit le planning d'une semaine. Seuls aujourd'hui et les jours à venir
+ * changent (leurs ajustements sont effacés) ; les repas passés ne bougent pas.
+ */
+export const setWeekPlanning = createServerFn({ method: 'POST' })
+  .validator((data: { weekStart: string; planningId: number; today: string } & AgeInput) => data)
+  .handler(async ({ data }) => {
+    const i18n = serverI18n()
+    const child = await requireChild()
+    const weekStart = normalizeWeek(data.weekStart)
+    const from = dayIndexFrom(weekStart, data.today)
+    if (from >= 7) throw new Error(i18n._(PAST_WEEK))
+    const { list } = await ensurePlannings(child.id)
+    const planning = list.find((p) => p.id === data.planningId)
+    if (!planning) throw new Error(t(i18n)`Ce planning n'existe plus.`)
+    const before = (await weekHome(child.id, weekStart)).mask
+    const after = applyFrom(before, planning.homeMask, from)
+    await saveWeekHome(child.id, weekStart, planning.id, after)
+    await reconcileMenu(child.id, weekStart, before, after, ageOf(data))
+    return { ok: true }
+  })
+
+/** Ajuste une case de la semaine : « Pas à la maison » ou « Réintégrer ce repas ». */
+export const setMealHome = createServerFn({ method: 'POST' })
+  .validator(
+    (data: { weekStart: string; day: string; slot: Slot; home: boolean; today: string; productId?: number } & AgeInput) =>
+      data,
+  )
+  .handler(async ({ data }) => {
+    const i18n = serverI18n()
+    const child = await requireChild()
+    const weekStart = normalizeWeek(data.weekStart)
+    const dayIndex = dayIndexFrom(weekStart, data.day)
+    if (dayIndex >= 7 || addDays(weekStart, dayIndex) !== data.day) throw new Error(t(i18n)`Date invalide`)
+    if (data.day < data.today) throw new Error(t(i18n)`Ce repas est passé : il ne peut plus être changé.`)
+    const current = await weekHome(child.id, weekStart)
+    const after = setHome(current.mask, dayIndex, data.slot, data.home)
+    await saveWeekHome(child.id, weekStart, current.planningId, after)
+    await reconcileMenu(child.id, weekStart, current.mask, after, ageOf(data), data.productId)
+    return { ok: true }
   })

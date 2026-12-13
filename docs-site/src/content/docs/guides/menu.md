@@ -28,6 +28,21 @@ and one for **Dinner**, Monday to Sunday, from the jars in stock.
 
 **Regenerate** draws another menu among the best ones.
 
+## Meals away from home
+
+Some meals are not eaten at home: the childminder makes lunch on weekdays, a weekend at the
+grandparents'… Each child has named **schedules** that tell which of the 14 meals of the week they
+have at home (see [Children and settings](/repas-bebe/guides/profiles/)). Meals away from home get no
+jar and show **Not at home**, with the schedule they come from.
+
+- The pill next to the menu status shows the week's schedule: tap it to switch to another one. Only
+  today and the coming days change; past meals never move.
+- Tap a meal at home, then **Not at home**, to take it out for this week only; tap a meal away from
+  home, then **Bring this meal back**, to add it back (the app picks the best jar, you can replace it).
+  Changed meals are marked, and the pill counts them.
+- If the menu was already confirmed, the jars are put back in or taken out of the stock accordingly.
+- The lunch rotation adapts to the number of lunches at home.
+
 ## Replace a jar
 
 Tap a meal to open **Replace**. The first suggestion (★) fits best; the others show why

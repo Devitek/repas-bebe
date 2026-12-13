@@ -9,6 +9,7 @@ import {
   pgEnum,
   primaryKey,
 } from 'drizzle-orm/pg-core'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 
 // Catégorie protéique du pot (pour la rotation du midi)
 export const categoryEnum = pgEnum('category', [
@@ -54,8 +55,41 @@ export const children = pgTable('children', {
   id: serial('id').primaryKey(),
   name: text('name').notNull(),
   avatar: avatarEnum('avatar').notNull().default('renard'),
+  // Planning suivi par chaque nouvelle semaine (null : tous les repas à la maison)
+  defaultPlanningId: integer('default_planning_id').references((): AnyPgColumn => plannings.id, {
+    onDelete: 'set null',
+  }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+// Plannings nommés d'un enfant (« Semaine nounou », « Vacances ») : quels
+// repas il prend à la maison. home_mask : 14 bits, bit (jour × 2 + créneau),
+// lundi = jour 0, midi = 0, soir = 1 (src/lib/planning.ts).
+export const plannings = pgTable('plannings', {
+  id: serial('id').primaryKey(),
+  childId: integer('child_id')
+    .notNull()
+    .references(() => children.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  homeMask: integer('home_mask').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Planning d'une semaine pour un enfant, et ses ajustements : home_mask est le
+// résultat (planning + cases réintégrées ou exclues cette semaine). Sans ligne,
+// la semaine suit le planning par défaut.
+export const weekPlans = pgTable(
+  'week_plans',
+  {
+    childId: integer('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    weekStart: date('week_start').notNull(),
+    planningId: integer('planning_id').references(() => plannings.id, { onDelete: 'set null' }),
+    homeMask: integer('home_mask').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.childId, t.weekStart] })],
+)
 
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
@@ -152,6 +186,7 @@ export type Category = Product['category']
 export type Rating = (typeof ratingEnum.enumValues)[number]
 export type Avatar = (typeof AVATARS)[number]
 export type Child = typeof children.$inferSelect
+export type Planning = typeof plannings.$inferSelect
 
 /** Produit vu par un enfant : sa note, « Proposer dans les menus », l'autorisation d'âge. */
 export type ChildProduct = Product & { rating: Rating | null; inMenus: boolean; ageAllowed: boolean }

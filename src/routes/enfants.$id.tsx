@@ -1,8 +1,8 @@
-import { createFileRoute, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
+import { createFileRoute, Link, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural } from '@lingui/core/macro'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { Button, useToast } from '../components/ui'
 import { BackLink } from '../components/Nav'
 import { ConfirmSheet } from '../components/ConfirmSheet'
@@ -13,6 +13,7 @@ import { ProfileIcon } from '../components/profile/icons'
 import { isFutureDate } from '../components/profile/draft'
 import type { ProfileDraft } from '../components/profile/draft'
 import { deleteChild, updateChild } from '../server/children'
+import { listPlannings } from '../server/plannings'
 import { useChildrenLocal, writeChildLocal } from '../lib/child'
 import { refreshProfile } from '../lib/profile'
 import { useProfile } from '../lib/useProfile'
@@ -21,7 +22,12 @@ import { errorText } from '../lib/errors'
 
 // Modifier un profil (21b, 21c, 21d), en brouillon comme la fiche produit :
 // la barre Annuler / Enregistrer n'apparaît qu'après une modification.
-export const Route = createFileRoute('/enfants/$id')({ component: EditChildPage })
+export const Route = createFileRoute('/enfants/$id')({
+  // Plannings de l'enfant courant (le serveur ne travaille que sur lui) ;
+  // sans enfant choisi, pas de ligne « Plannings ».
+  loader: async () => ({ plannings: await listPlannings().catch(() => null) }),
+  component: EditChildPage,
+})
 
 const FIELD_WORDS: Record<keyof ProfileDraft, MessageDescriptor> = {
   name: msg`le prénom`,
@@ -34,10 +40,18 @@ const FIELDS = ['name', 'avatar', 'photo', 'birthDate'] as const
 function EditChildPage() {
   const { id } = Route.useParams()
   const childId = Number(id)
-  const { children } = useProfile()
+  const { children, current } = useProfile()
+  const { plannings } = Route.useLoaderData()
   const child = children.find((c) => c.id === childId)
   if (!child) return <ChildNotFound />
-  return <EditChild key={child.id} child={child} onlyChild={children.length <= 1} />
+  return (
+    <EditChild
+      key={child.id}
+      child={child}
+      onlyChild={children.length <= 1}
+      plannings={child.id === current?.id ? plannings : null}
+    />
+  )
 }
 
 function ChildNotFound() {
@@ -61,9 +75,12 @@ function ChildNotFound() {
 function EditChild({
   child,
   onlyChild,
+  plannings,
 }: {
   child: { id: number; name: string; avatar: ProfileDraft['avatar'] }
   onlyChild: boolean
+  /** Plannings, seulement si ce profil est celui de l'enfant courant. */
+  plannings: { name: string; isDefault: boolean }[] | null
 }) {
   const { t, i18n } = useLingui()
   const router = useRouter()
@@ -234,6 +251,10 @@ function EditChild({
           </p>
         </div>
 
+        {plannings && plannings.length > 0 && (
+          <PlanningsLink childName={titleName} plannings={plannings} />
+        )}
+
         {onlyChild ? (
           <p className="profile__only">
             <Trans>C'est le seul profil : pour le supprimer, ajoute d'abord un autre enfant.</Trans>
@@ -276,6 +297,38 @@ function EditChild({
           <Trans>Tu as changé {changedWords} de ce profil. Si tu quittes maintenant, ces changements seront perdus.</Trans>
         </p>
       </ConfirmSheet>
+    </div>
+  )
+}
+
+// Ligne « Plannings de Lou · « Semaine nounou » par défaut · 2 plannings » (21b).
+function PlanningsLink({ childName, plannings }: { childName: string; plannings: { name: string; isDefault: boolean }[] }) {
+  const defaultName = (plannings.find((p) => p.isDefault) ?? plannings[0]).name
+  const count = plannings.length
+  return (
+    <div className="set-list">
+      <Link to="/plannings" className="lrow">
+        <span className="lrow__box">
+          <ProfileIcon name="calendar" size={20} />
+        </span>
+        <span className="lrow__text">
+          <span className="lrow__title">
+            <Trans>Plannings de {childName}</Trans>
+          </span>
+          <span className="lrow__sub">
+            <Plural
+              value={count}
+              one={`« ${defaultName} » par défaut · # planning`}
+              other={`« ${defaultName} » par défaut · # plannings`}
+            />
+          </span>
+        </span>
+        <span className="lrow__chev" aria-hidden="true">
+          <svg className="pico" viewBox="0 0 24 24" width={20} height={20} focusable="false">
+            <path d="M10 7l5 5-5 5" />
+          </svg>
+        </span>
+      </Link>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import {
   addDays,
   generateWeekPlan,
   groupOf,
+  lunchTargets,
   mondayOf,
   planCost,
   rankAlternatives,
@@ -171,5 +172,33 @@ describe('âge des pots', () => {
     expect(alts.map((a) => a.product.id)).toEqual([902, 901])
     expect(alts[1].tooYoung).toBe(true)
     expect(createI18n('fr')._(alts[1].notes[0])).toBe('dès 15 mois')
+  })
+})
+
+describe('repas pas à la maison', () => {
+  it('lunchTargets : rotation ramenée au nombre de midis', () => {
+    expect(lunchTargets(7)).toEqual({ viande: 3, poisson: 2, vege: 2, autre: 0 })
+    expect(lunchTargets(2)).toEqual({ viande: 1, poisson: 1, vege: 0, autre: 0 })
+    expect(lunchTargets(0)).toEqual({ viande: 0, poisson: 0, vege: 0, autre: 0 })
+  })
+
+  it('pas de pot pour les midis chez la nounou, la semaine reste équilibrée', () => {
+    const nounou = { midi: [false, false, false, false, false, true, true], soir: Array(7).fill(true) }
+    for (let seed = 1; seed <= 10; seed++) {
+      const { lunch, dinner } = generateWeekPlan(varied(), evening(), seededRng(seed), 60, nounou)
+      expect(lunch.slice(0, 5)).toEqual([null, null, null, null, null])
+      expect(lunch[5]).not.toBeNull()
+      expect(lunch[6]).not.toBeNull()
+      expect(dinner.every((d) => d.product)).toBe(true)
+      expect(groupOf(lunch[5]!.category)).not.toBe(groupOf(lunch[6]!.category))
+    }
+  })
+
+  it("planCost ne pénalise pas un repas pas à la maison", () => {
+    const away = { midi: Array(7).fill(false), soir: Array(7).fill(false) }
+    const empty = Array(7).fill(null)
+    const noDinner = Array(7).fill({ product: null, fallback: false })
+    expect(planCost(empty, noDinner, away)).toBe(0)
+    expect(planCost(empty, noDinner)).toBeGreaterThanOrEqual(1400)
   })
 })
