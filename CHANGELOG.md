@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/Devitek/repas-bebe/compare/v1.11.0...v1.11.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **shared-data:** fusionner la PR d'une correction seulement quand sa CI est verte ([#64](https://github.com/Devitek/repas-bebe/issues/64)) ([014ead1](https://github.com/Devitek/repas-bebe/commit/014ead1f25cfeb35e98b1427ac5c6c161f674f08))
+
 ## [1.11.0](https://github.com/Devitek/repas-bebe/compare/v1.10.1...v1.11.0) (2026-12-13)
 
 
