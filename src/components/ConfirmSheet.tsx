@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useLingui } from '@lingui/react/macro'
 import { BottomSheet, Button } from './ui'
 import type { ButtonVariant } from './ui'
 
@@ -7,7 +8,7 @@ export function ConfirmSheet({
   open,
   title,
   children,
-  cancelLabel = 'Annuler',
+  cancelLabel,
   confirmLabel,
   confirmVariant = 'primary',
   loading = false,
@@ -28,6 +29,7 @@ export function ConfirmSheet({
   /** Bouton d'annulation, si différent de la fermeture (ex. « Quitter sans enregistrer »). */
   onCancel?: () => void
 }) {
+  const { t } = useLingui()
   return (
     <BottomSheet
       open={open}
@@ -36,7 +38,7 @@ export function ConfirmSheet({
       footer={
         <>
           <Button variant="secondary" className="sheet__cancel" onClick={onCancel ?? onClose} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? t`Annuler`}
           </Button>
           <Button variant={confirmVariant} onClick={onConfirm} loading={loading}>
             {confirmLabel}

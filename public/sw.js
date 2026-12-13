@@ -8,7 +8,7 @@
 // - Icônes, manifeste, polices : copie locale, rafraîchie en arrière-plan.
 // - Écritures (POST) et /api/ : jamais interceptées.
 
-const VERSION = 'v2'
+const VERSION = 'v3'
 const PAGES = `rb-pages-${VERSION}`
 const ASSETS = `rb-assets-${VERSION}`
 const MAX_ASSETS = 150

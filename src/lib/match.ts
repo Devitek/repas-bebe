@@ -23,6 +23,7 @@ export type Candidate = {
   via: 'ean' | 'name' | 'shared'
   siblingCode: string | null
   siblingUnits: number | null
+  /** Diagnostic interne (journaux, tests) : jamais affiché tel quel, l'interface rédige son propre texte à partir de `via`. */
   reason: string
   score: number
 }

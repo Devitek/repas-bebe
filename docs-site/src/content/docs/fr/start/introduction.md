@@ -34,5 +34,7 @@ propre reverse proxy avec connexion. Voir [Installation](/repas-bebe/fr/start/in
 
 ## Langue
 
-L'interface est en français. Cette documentation existe en français et en anglais ; traduire
-l'interface est une contribution bienvenue.
+L'interface existe en français et en anglais : elle suit la langue du navigateur, et se change dans
+l'app (Scanner → Langue). Cette documentation existe en français et en anglais. Traduire l'app dans une
+autre langue est une [contribution](https://github.com/Devitek/repas-bebe/blob/main/CONTRIBUTING.md#traductions)
+bienvenue.

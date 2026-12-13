@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLingui } from '@lingui/react/macro'
 
 type Props = {
   value: number
@@ -31,6 +32,7 @@ export function Stepper({
   label,
   prefix,
 }: Props) {
+  const { t } = useLingui()
   const atMin = value <= min
   const atMax = value >= max
   const zero = value === 0 && min === 0
@@ -47,7 +49,7 @@ export function Stepper({
         className="stepper__btn"
         onClick={() => set(value - 1)}
         disabled={disabled || atMin}
-        aria-label={`Retirer un (${label})`}
+        aria-label={t`Retirer un (${label})`}
       >
         −
       </button>
@@ -70,7 +72,7 @@ export function Stepper({
         className="stepper__btn"
         onClick={() => set(value + 1)}
         disabled={disabled || atMax}
-        aria-label={`Ajouter un (${label})`}
+        aria-label={t`Ajouter un (${label})`}
       >
         +
       </button>

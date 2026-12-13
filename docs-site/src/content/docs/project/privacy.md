@@ -18,7 +18,7 @@ server collecting anything.
 | Open Food Facts API | An unknown barcode is scanned | The barcode |
 | Shared corrections | Only if enabled, at most once a day | Nothing but the request itself |
 | Product photos | When a page shows a photo (by the browser) | The image address |
-| GitHub | You click « Proposer une correction » | What you choose to submit |
+| GitHub | You click **Suggest a correction** | What you choose to submit |
 
 ## On the phone
 

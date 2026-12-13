@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useLingui } from '@lingui/react/macro'
 import { PotIcon } from './ui'
 
 // Photo en grand (voile sombre) : surtitre, nom, méta, puis deux actions.
@@ -21,6 +22,7 @@ export function PhotoZoom({
   actions?: ReactNode
   onClose: () => void
 }) {
+  const { t } = useLingui()
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -47,7 +49,7 @@ export function PhotoZoom({
       <div className="lightbox__veil" onClick={onClose} aria-hidden="true" />
       <div className="lightbox__panel">
         <div className="lightbox__top">
-          <button ref={closeRef} type="button" className="lightbox__close" onClick={onClose} aria-label="Fermer la photo">
+          <button ref={closeRef} type="button" className="lightbox__close" onClick={onClose} aria-label={t`Fermer la photo`}>
             ✕
           </button>
         </div>

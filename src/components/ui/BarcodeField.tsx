@@ -1,7 +1,6 @@
 import { useId } from 'react'
+import { useLingui } from '@lingui/react/macro'
 import { digitsOnly, eanStatus, formatTyping } from '../../lib/ean'
-
-const INVALID_MSG = "Le dernier chiffre ne correspond pas. Compare avec l'étiquette."
 
 // Champ code-barres : clavier numérique, groupage 1-6-6 à l'affichage
 // seulement, validation du chiffre de contrôle EAN-8 / EAN-13.
@@ -31,9 +30,11 @@ export function BarcodeField({
   highlight?: boolean
   onEnter?: () => void
 }) {
+  const { t } = useLingui()
   const id = useId()
   const status = eanStatus(value)
-  const message = error ?? (validate && status === 'invalid' ? INVALID_MSG : null)
+  const invalidMsg = t`Le dernier chiffre ne correspond pas. Compare avec l'étiquette.`
+  const message = error ?? (validate && status === 'invalid' ? invalidMsg : null)
   return (
     <div className="barcode-field">
       <label htmlFor={id} className={hideLabel ? 'sr-only' : 'field__label'}>

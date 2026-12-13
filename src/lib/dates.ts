@@ -1,10 +1,7 @@
 // Dates « locales » au format ISO (AAAA-MM-JJ), sans décalage UTC.
-
-const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
-const MONTHS = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-]
+// Les libellés suivent la langue de l'instance Lingui passée en paramètre.
+import type { I18n } from '@lingui/core'
+import { t } from '@lingui/core/macro'
 
 export function isoLocal(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0')
@@ -23,27 +20,37 @@ export function addDaysIso(iso: string, n: number): string {
   return isoLocal(d)
 }
 
-/** « mercredi » */
-export function dayName(iso: string): string {
-  return DAYS[(parse(iso).getDay() + 6) % 7]
+function capitalize(s: string): string {
+  return s ? `${s[0].toLocaleUpperCase()}${s.slice(1)}` : s
 }
 
-/** « Mercredi 11 » */
-export function dayLabel(iso: string): string {
-  const name = dayName(iso)
-  return `${name[0].toUpperCase()}${name.slice(1)} ${parse(iso).getDate()}`
+/** « mercredi » / « Wednesday » */
+export function dayName(i18n: I18n, iso: string): string {
+  return new Intl.DateTimeFormat(i18n.locale, { weekday: 'long' }).format(parse(iso))
+}
+
+/** « Mercredi 11 » / « Wednesday 11 » */
+export function dayLabel(i18n: I18n, iso: string): string {
+  // Un message plutôt qu'Intl { weekday, day } : en anglais, Intl donne « 7 Monday ».
+  const weekday = capitalize(dayName(i18n, iso))
+  const day = parse(iso).getDate()
+  return t(i18n)`${weekday} ${day}`
 }
 
 /** « Semaine du 9 au 15 novembre » / « du 27 octobre au 2 novembre » */
-export function weekRangeLabel(weekStart: string): string {
+export function weekRangeLabel(i18n: I18n, weekStart: string): string {
   const a = parse(weekStart)
   const b = parse(addDaysIso(weekStart, 6))
-  const from = a.getMonth() === b.getMonth() ? `${a.getDate()}` : `${a.getDate()} ${MONTHS[a.getMonth()]}`
-  return `Semaine du ${from} au ${b.getDate()} ${MONTHS[b.getMonth()]}`
+  const monthOf = (d: Date) => new Intl.DateTimeFormat(i18n.locale, { month: 'long' }).format(d)
+  const from = a.getDate()
+  const to = b.getDate()
+  const month = monthOf(b)
+  if (a.getMonth() === b.getMonth()) return t(i18n)`Semaine du ${from} au ${to} ${month}`
+  const fromMonth = monthOf(a)
+  return t(i18n)`Semaine du ${from} ${fromMonth} au ${to} ${month}`
 }
 
-/** « lundi, mardi et jeudi » */
-export function joinFr(items: string[]): string {
-  if (items.length <= 1) return items.join('')
-  return `${items.slice(0, -1).join(', ')} et ${items.at(-1)}`
+/** « lundi, mardi et jeudi » / « Monday, Tuesday, and Thursday » */
+export function joinList(i18n: I18n, items: string[]): string {
+  return new Intl.ListFormat(i18n.locale, { style: 'long', type: 'conjunction' }).format(items)
 }

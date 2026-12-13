@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ManifestDotjsonRouteImport } from './routes/manifest[.]json'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as StockRouteImport } from './routes/stock'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -20,6 +21,11 @@ import { Route as StockInventaireRouteImport } from './routes/stock_.inventaire'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManifestDotjsonRoute = ManifestDotjsonRouteImport.update({
+  id: '/manifest.json',
+  path: '/manifest.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScanRoute = ScanRouteImport.update({
@@ -55,6 +61,7 @@ const StockInventaireRoute = StockInventaireRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/manifest.json': typeof ManifestDotjsonRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/manifest.json': typeof ManifestDotjsonRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/manifest.json': typeof ManifestDotjsonRoute
   '/scan': typeof ScanRoute
   '/stock': typeof StockRoute
   '/api/health': typeof ApiHealthRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/manifest.json'
     | '/scan'
     | '/stock'
     | '/api/health'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/manifest.json'
     | '/scan'
     | '/stock'
     | '/api/health'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/manifest.json'
     | '/scan'
     | '/stock'
     | '/api/health'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ManifestDotjsonRoute: typeof ManifestDotjsonRoute
   ScanRoute: typeof ScanRoute
   StockRoute: typeof StockRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manifest.json': {
+      id: '/manifest.json'
+      path: '/manifest.json'
+      fullPath: '/manifest.json'
+      preLoaderRoute: typeof ManifestDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scan': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ManifestDotjsonRoute: ManifestDotjsonRoute,
   ScanRoute: ScanRoute,
   StockRoute: StockRoute,
   ApiHealthRoute: ApiHealthRoute,

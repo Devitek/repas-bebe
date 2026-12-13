@@ -28,6 +28,7 @@ L'intégration continue lance, et une pull request doit passer :
 ```sh
 pnpm typecheck
 node shared-data/cli.mjs validate
+pnpm i18n:check
 pnpm test
 pnpm build
 ```
@@ -47,7 +48,7 @@ deux. `node migrate.mjs` applique les migrations en attente.
 
 ## Premières contributions
 
-- **Traduire l'interface en anglais** (ou dans une autre langue) : l'app n'existe qu'en français
-  aujourd'hui.
+- **Traduire l'app dans une autre langue** : l'interface utilise des catalogues Lingui (fichiers `.po`),
+  voir [`CONTRIBUTING.md`](https://github.com/Devitek/repas-bebe/blob/main/CONTRIBUTING.md#traductions).
 - Améliorer la reconnaissance des catégories d'après le nom des produits (`src/lib/suggest.ts`).
 - Proposer des corrections pour les pots que tu as chez toi.

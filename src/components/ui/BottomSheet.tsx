@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useLingui } from '@lingui/react/macro'
 
 const ANIM_MS = 240
 const SWIPE_CLOSE_PX = 90
@@ -17,7 +18,7 @@ export function BottomSheet({
   children,
   footer,
   inlineDesktop = false,
-  closeLabel = 'Fermer',
+  closeLabel,
   media,
   subtitle,
 }: {
@@ -33,6 +34,7 @@ export function BottomSheet({
   inlineDesktop?: boolean
   closeLabel?: string
 }) {
+  const { t } = useLingui()
   const titleId = useId()
   const [mounted, setMounted] = useState(open)
   const [leaving, setLeaving] = useState(false)
@@ -55,12 +57,12 @@ export function BottomSheet({
     if (!mounted) return
     setLeaving(true)
     setDrag(0)
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       setMounted(false)
       setLeaving(false)
       returnFocus.current?.focus?.()
     }, ANIM_MS)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -151,7 +153,7 @@ export function BottomSheet({
               </h2>
               {subtitle && <span className="sheet__subtitle">{subtitle}</span>}
             </div>
-            <button type="button" className="sheet__close" onClick={onClose} aria-label={closeLabel}>
+            <button type="button" className="sheet__close" onClick={onClose} aria-label={closeLabel ?? t`Fermer`}>
               ✕
             </button>
           </div>

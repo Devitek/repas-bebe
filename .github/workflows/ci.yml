@@ -23,6 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: node shared-data/cli.mjs validate
+      - run: pnpm i18n:check
       - run: pnpm test
       - run: pnpm build
 

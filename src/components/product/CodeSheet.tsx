@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { BarcodeField, BottomSheet, Button, Stepper } from '../ui'
 import { useCamera } from '../scan/useCamera'
 import { addBarcode, moveBarcode, replaceBarcode } from '../../server/products'
@@ -8,8 +9,6 @@ import { isNetworkError } from '../../lib/errors'
 export type CodeSheetMode =
   | { kind: 'add' }
   | { kind: 'edit'; code: string; units: number; rescan?: boolean }
-
-const INVALID = "Ce code ne semble pas valide : le dernier chiffre ne correspond pas. Compare avec l'étiquette."
 
 // Ajouter / modifier / rescanner un code-barres. S'applique immédiatement
 // (hors brouillon). Erreurs : code invalide, code déjà utilisé par un autre
@@ -29,6 +28,8 @@ export function CodeSheet({
   onDone: (message: string) => void
   onMergeRequest: (other: { id: number; name: string }) => void
 }) {
+  const { t } = useLingui()
+  const INVALID = t`Ce code ne semble pas valide : le dernier chiffre ne correspond pas. Compare avec l'étiquette.`
   const camId = `code-cam-${useId().replace(/:/g, '')}`
   const [value, setValue] = useState('')
   const [units, setUnits] = useState(1)
@@ -55,17 +56,25 @@ export function CodeSheet({
     setTaken(null)
     if (mode.kind === 'edit' && mode.rescan) {
       // laisse la feuille se monter avant de lancer la caméra
-      const t = setTimeout(() => void camera.start(), 60)
-      return () => clearTimeout(t)
+      const timer = setTimeout(() => void camera.start(), 60)
+      return () => clearTimeout(timer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode])
 
   const m = mode ?? shown
   if (!m) return null
-  const kindLabel = m.kind === 'edit' ? (m.units > 1 ? 'du pack' : 'du pot unitaire') : ''
+  const isPack = m.kind === 'edit' && m.units > 1
   const title =
-    m.kind === 'add' ? 'Ajouter un code-barres' : m.rescan ? `Rescanner le code ${kindLabel}` : `Modifier le code ${kindLabel}`
+    m.kind === 'add'
+      ? t`Ajouter un code-barres`
+      : m.rescan
+        ? isPack
+          ? t`Rescanner le code du pack`
+          : t`Rescanner le code du pot unitaire`
+        : isPack
+          ? t`Modifier le code du pack`
+          : t`Modifier le code du pot unitaire`
   const status = eanStatus(value)
   const localError = status === 'invalid' ? INVALID : null
   const canSave = status === 'valid' && !busy
@@ -80,17 +89,18 @@ export function CodeSheet({
           : await replaceBarcode({ data: { productId, oldCode: m.code, newCode: value } })
       if (res.status === 'invalid') setError(INVALID)
       else if (res.status === 'taken') {
-        if (res.takenBy.id === productId) setError(`Ce code est déjà rattaché à « ${productName} ».`)
+        if (res.takenBy.id === productId) setError(t`Ce code est déjà rattaché à « ${productName} ».`)
         else {
           setTaken(res.takenBy)
-          setError(`Ce code appartient déjà à « ${res.takenBy.name} ». Tu veux le déplacer ici, ou fusionner les deux produits ?`)
+          const otherName = res.takenBy.name
+          setError(t`Ce code appartient déjà à « ${otherName} ». Tu veux le déplacer ici, ou fusionner les deux produits ?`)
         }
       } else {
         await camera.stop()
-        onDone(m.kind === 'add' ? 'Code-barres ajouté' : 'Code-barres modifié')
+        onDone(m.kind === 'add' ? t`Code-barres ajouté` : t`Code-barres modifié`)
       }
     } catch (e) {
-      setError(isNetworkError(e) ? 'Pas de connexion : réessaie dans un instant.' : "Le code n'a pas pu être enregistré.")
+      setError(isNetworkError(e) ? t`Pas de connexion : réessaie dans un instant.` : t`Le code n'a pas pu être enregistré.`)
     } finally {
       setBusy(false)
     }
@@ -108,9 +118,9 @@ export function CodeSheet({
         },
       })
       await camera.stop()
-      onDone('Code-barres déplacé ici')
+      onDone(t`Code-barres déplacé ici`)
     } catch {
-      setError('Pas de connexion : réessaie dans un instant.')
+      setError(t`Pas de connexion : réessaie dans un instant.`)
     } finally {
       setBusy(false)
     }
@@ -131,22 +141,22 @@ export function CodeSheet({
         taken ? (
           <div className="sheet__stack">
             <Button size="md" onClick={move} loading={busy}>
-              Déplacer le code ici
+              <Trans>Déplacer le code ici</Trans>
             </Button>
             <Button variant="confirm" onClick={() => onMergeRequest(taken)} disabled={busy}>
-              Fusionner les deux produits
+              <Trans>Fusionner les deux produits</Trans>
             </Button>
             <Button variant="link" onClick={close} disabled={busy}>
-              Annuler
+              <Trans>Annuler</Trans>
             </Button>
           </div>
         ) : (
           <>
             <Button variant="secondary" className="sheet__cancel" onClick={close}>
-              Annuler
+              <Trans>Annuler</Trans>
             </Button>
-            <Button onClick={save} disabled={!canSave} loading={busy} loadingLabel="Enregistrement…">
-              Enregistrer le code
+            <Button onClick={save} disabled={!canSave} loading={busy} loadingLabel={t`Enregistrement…`}>
+              <Trans>Enregistrer le code</Trans>
             </Button>
           </>
         )
@@ -156,13 +166,13 @@ export function CodeSheet({
         <div id={camId} className="cam__video" />
         {cam === 'idle' && (
           <Button variant="secondary" size="sm" onClick={() => void camera.start()}>
-            Scanner avec la caméra
+            <Trans>Scanner avec la caméra</Trans>
           </Button>
         )}
-        {cam === 'starting' && <span className="codecam__hint">Démarrage de la caméra…</span>}
+        {cam === 'starting' && <span className="codecam__hint"><Trans>Démarrage de la caméra…</Trans></span>}
         {cam === 'live' && <span className="codecam__frame" aria-hidden="true" />}
-        {cam === 'paused' && <span className="cam__tag">code lu · image figée</span>}
-        {cam === 'denied' && <span className="codecam__hint">Caméra indisponible : tape le code dessous.</span>}
+        {cam === 'paused' && <span className="cam__tag"><Trans>code lu · image figée</Trans></span>}
+        {cam === 'denied' && <span className="codecam__hint"><Trans>Caméra indisponible : tape le code dessous.</Trans></span>}
       </div>
       <BarcodeField
         value={value}
@@ -171,7 +181,7 @@ export function CodeSheet({
           setError(null)
           setTaken(null)
         }}
-        label="Code-barres"
+        label={t`Code-barres`}
         hideLabel
         validate={false}
         error={error ?? localError}
@@ -180,8 +190,8 @@ export function CodeSheet({
       />
       {m.kind === 'add' && (
         <div className="codecount">
-          <span className="field__label">Pots avec ce code</span>
-          <Stepper value={units} onChange={setUnits} min={1} max={12} prefix="×" label="Pots avec ce code" />
+          <span className="field__label"><Trans>Pots avec ce code</Trans></span>
+          <Stepper value={units} onChange={setUnits} min={1} max={12} prefix="×" label={t`Pots avec ce code`} />
         </div>
       )}
     </BottomSheet>

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { CATEGORY, CATEGORY_ORDER } from '../../lib/categories'
 import type { Category } from '../../db/schema'
 import { CategoryBadge } from './Badges'
@@ -11,7 +12,7 @@ export function CategorySelect({
   onChange,
   locked = false,
   modified = false,
-  label = 'Catégorie',
+  label,
 }: {
   value: Category
   onChange: (c: Category) => void
@@ -19,20 +20,23 @@ export function CategorySelect({
   modified?: boolean
   label?: string
 }) {
+  const { t, i18n } = useLingui()
   const id = useId()
   const shown = locked ? 'vege' : value
   return (
     <div className={`catselect${locked ? ' is-locked' : ''}${modified ? ' is-modified' : ''}`}>
       <CategoryBadge category={shown} />
       {locked ? (
-        <span className="catselect__suffix">verrouillé</span>
+        <span className="catselect__suffix">
+          <Trans>verrouillé</Trans>
+        </span>
       ) : (
         <span className="catselect__chevron" aria-hidden="true">
           ▾
         </span>
       )}
       <label htmlFor={id} className="sr-only">
-        {label}
+        {label ?? t`Catégorie`}
       </label>
       <select
         id={id}
@@ -43,7 +47,7 @@ export function CategorySelect({
       >
         {CATEGORY_ORDER.map((c) => (
           <option key={c} value={c}>
-            {CATEGORY[c].label}
+            {i18n._(CATEGORY[c].label)}
           </option>
         ))}
       </select>

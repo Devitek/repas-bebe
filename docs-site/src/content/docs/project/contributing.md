@@ -28,6 +28,7 @@ The continuous integration runs, and a pull request must pass:
 ```sh
 pnpm typecheck
 node shared-data/cli.mjs validate
+pnpm i18n:check
 pnpm test
 pnpm build
 ```
@@ -42,11 +43,12 @@ Edit `src/db/schema.ts`, then `pnpm db:generate` creates the SQL migration in `d
 - One topic per pull request, on its own branch.
 - Titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
   `docs:`…): they produce the changelog and the version numbers.
-- Example data (tests, screenshots, documentation) is fictional: brands like « Acme Bébé », and
+- Example data (tests, screenshots, documentation) is fictional: brands like "Acme Bébé", and
   barcodes like `3000000000014`.
 
 ## Good first contributions
 
-- **Translate the interface into English** (or another language): the app is in French only today.
+- **Translate the app into another language**: the interface uses Lingui catalogs (`.po` files), see
+  [`CONTRIBUTING.md`](https://github.com/Devitek/repas-bebe/blob/main/CONTRIBUTING.md#translations).
 - Improve the guessing of categories from product names (`src/lib/suggest.ts`).
 - Suggest corrections for jars you own.

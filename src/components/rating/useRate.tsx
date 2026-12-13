@@ -1,4 +1,5 @@
-import { createElement, Fragment, useState } from 'react'
+import { useState } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { useRouter } from '@tanstack/react-router'
 import { rateProduct } from '../../server/products'
 import { useToast } from '../ui'
@@ -10,6 +11,7 @@ const short = (name: string) => (name.length > 26 ? `${name.slice(0, 25).trimEnd
 
 // Note immédiate d'un pot + toast « Noté Bof : … · Annuler ».
 export function useRate() {
+  const { t, i18n } = useLingui()
   const router = useRouter()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
@@ -20,14 +22,19 @@ export function useRate() {
       const { previous } = await rateProduct({ data: { productId: product.productId, rating } })
       await router.invalidate()
       if (previous !== rating) {
-        const label = rating ? RATING[rating].label : null
+        const label = rating ? i18n._(RATING[rating].label) : null
+        const name = short(product.name)
         toast({
           kind: 'neutre',
-          message: label
-            ? createElement(Fragment, null, 'Noté ', createElement('b', null, label), ` : ${short(product.name)}`)
-            : `Note effacée : ${short(product.name)}`,
+          message: label ? (
+            <Trans>
+              Noté <b>{label}</b> : {name}
+            </Trans>
+          ) : (
+            t`Note effacée : ${name}`
+          ),
           action: {
-            label: 'Annuler',
+            label: t`Annuler`,
             onClick: () =>
               void rateProduct({ data: { productId: product.productId, rating: previous } }).then(() => router.invalidate()),
           },
@@ -37,8 +44,8 @@ export function useRate() {
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "La note n'a pas pu être enregistrée",
-        action: { label: 'Réessayer', onClick: () => void rate(product, rating) },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`La note n'a pas pu être enregistrée`,
+        action: { label: t`Réessayer`, onClick: () => void rate(product, rating) },
       })
       return false
     } finally {

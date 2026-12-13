@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { CategorySelect, Segmented, SLOT_OPTIONS, useToast } from '../ui'
 import { updateProduct } from '../../server/products'
 import { packLabel } from './types'
@@ -8,6 +9,7 @@ import type { Category, KnownResult, SavedResult, Slot } from './types'
 // A — pot connu : « +2 Ajouté au stock », puis « Bien classé ? » avec
 // correction enregistrée immédiatement (sur cet écran uniquement).
 export function KnownCard({ result }: { result: KnownResult }) {
+  const { t, i18n } = useLingui()
   const toast = useToast()
   const p = result.product
   const [slot, setSlot] = useState<Slot>(p.slot)
@@ -30,15 +32,16 @@ export function KnownCard({ result }: { result: KnownResult }) {
       setCategory(prev.category)
       toast({
         kind: 'erreur',
-        message: "Pas de connexion : le classement n'est pas enregistré",
-        action: { label: 'Réessayer', onClick: () => void save(nextSlot, nextCategory) },
+        message: t`Pas de connexion : le classement n'est pas enregistré`,
+        action: { label: t`Réessayer`, onClick: () => void save(nextSlot, nextCategory) },
       })
     } finally {
       setSaving(false)
     }
   }
 
-  const meta = [p.brand, packLabel(result.added)].filter(Boolean).join(' · ')
+  const meta = [p.brand, packLabel(i18n, result.added)].filter(Boolean).join(' · ')
+  const stock = p.stock
   return (
     <div className="result-card">
       <div className="result-card__head">
@@ -46,29 +49,36 @@ export function KnownCard({ result }: { result: KnownResult }) {
           +{result.added}
         </span>
         <div className="result-card__titles">
-          <span className="result-card__lead">Ajouté au stock</span>
+          <span className="result-card__lead">
+            <Trans>Ajouté au stock</Trans>
+          </span>
           <span className="result-card__name">{p.name}</span>
           <span className="result-card__meta">
-            {meta} · stock : <b>{p.stock}</b>
+            <Trans>
+              {meta} · stock : <b>{stock}</b>
+            </Trans>
           </span>
         </div>
       </div>
       <div className="result-card__sep" />
       <div className="result-card__classify" aria-busy={saving || undefined}>
         <div className="result-card__row">
-          <span className="result-card__label">Bien classé ?</span>
+          <span className="result-card__label">
+            <Trans>Bien classé ?</Trans>
+          </span>
           {corrected && (
             <span className="result-card__ok" role="status">
-              ✓ corrigé
+              <Trans>✓ corrigé</Trans>
             </span>
           )}
         </div>
-        <Segmented options={SLOT_OPTIONS} value={slot} onChange={(s) => void save(s, category)} label="Créneau" />
+        <Segmented options={SLOT_OPTIONS} value={slot} onChange={(s) => void save(s, category)} label={t`Créneau`} />
         <CategorySelect value={category} onChange={(c) => void save(slot, c)} locked={slot === 'soir'} />
-        {slot === 'soir' && <span className="result-card__help">Pot du soir → toujours végétarien.</span>}
+        {slot === 'soir' && <span className="result-card__help">{t`Pot du soir → toujours végétarien.`}</span>}
       </div>
       <Link to="/produit/$id" params={{ id: String(p.id) }} search={{ from: 'scan' }} className="result-card__link">
-        Voir la fiche produit<span aria-hidden="true">›</span>
+        <Trans>Voir la fiche produit</Trans>
+        <span aria-hidden="true">›</span>
       </Link>
     </div>
   )
@@ -76,7 +86,10 @@ export function KnownCard({ result }: { result: KnownResult }) {
 
 // Après l'enregistrement d'un nouveau code.
 export function SavedCard({ saved }: { saved: SavedResult }) {
-  const meta = [saved.brand].filter(Boolean)
+  const { t, i18n } = useLingui()
+  const brand = saved.brand
+  const stock = saved.stock
+  const pack = packLabel(i18n, saved.added)
   return (
     <div className="result-card">
       <div className="result-card__head">
@@ -84,10 +97,18 @@ export function SavedCard({ saved }: { saved: SavedResult }) {
           +{saved.added}
         </span>
         <div className="result-card__titles">
-          <span className="result-card__lead">{saved.isNew ? 'Nouveau produit enregistré' : 'Code rattaché, ajouté au stock'}</span>
+          <span className="result-card__lead">{saved.isNew ? t`Nouveau produit enregistré` : t`Code rattaché, ajouté au stock`}</span>
           <span className="result-card__name">{saved.name}</span>
           <span className="result-card__meta">
-            {meta.length > 0 && <>{meta.join(' · ')} · </>}stock : <b>{saved.stock}</b> · {packLabel(saved.added)}
+            {brand ? (
+              <Trans>
+                {brand} · stock : <b>{stock}</b> · {pack}
+              </Trans>
+            ) : (
+              <Trans>
+                stock : <b>{stock}</b> · {pack}
+              </Trans>
+            )}
           </span>
         </div>
       </div>
@@ -97,7 +118,8 @@ export function SavedCard({ saved }: { saved: SavedResult }) {
         search={{ from: 'scan' }}
         className="result-card__link result-card__link--sep"
       >
-        Voir la fiche produit<span aria-hidden="true">›</span>
+        <Trans>Voir la fiche produit</Trans>
+        <span aria-hidden="true">›</span>
       </Link>
     </div>
   )

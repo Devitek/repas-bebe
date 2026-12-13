@@ -14,7 +14,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "packageManager": "pnpm@11.29.1",
   "scripts": {
@@ -26,9 +26,13 @@
     "db:migrate": "drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "i18n:extract": "lingui extract --clean",
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
+    "@lingui/core": "^6.13.0",
+    "@lingui/react": "^6.13.0",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "drizzle-orm": "^0.45.4",
@@ -39,6 +43,9 @@
     "srvx": "^1.0.9"
   },
   "devDependencies": {
+    "@lingui/cli": "^6.13.0",
+    "@lingui/format-po": "^6.13.0",
+    "@lingui/vite-plugin": "^6.13.0",
     "@types/pg": "^8.11.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",

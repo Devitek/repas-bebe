@@ -1,28 +1,31 @@
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import type { Rating } from '../db/schema'
 
 // Note du pot : libellé, symbole, précision et couleurs (variables des tokens).
+// Libellé et précision sont des messages Lingui : `i18n._(RATING[r].label)`.
 // « ♥ » est suivi de U+FE0E pour rester un symbole texte (jamais un émoji).
-export type RatingStyle = { label: string; symbol: string; detail: string; bg: string; ink: string }
+export type RatingStyle = { label: MessageDescriptor; symbol: string; detail: MessageDescriptor; bg: string; ink: string }
 
 export const RATING: Record<Rating, RatingStyle> = {
   adore: {
-    label: 'Adoré',
+    label: msg`Adoré`,
     symbol: '\u2665\uFE0E',
-    detail: 'il en redemandait',
+    detail: msg`il en redemandait`,
     bg: 'var(--succes-doux)',
     ink: 'var(--succes-texte)',
   },
   bof: {
-    label: 'Bof',
+    label: msg`Bof`,
     symbol: '~',
-    detail: 'mangé sans enthousiasme',
+    detail: msg`mangé sans enthousiasme`,
     bg: 'var(--alerte-doux)',
     ink: 'var(--alerte-texte)',
   },
   pas_aime: {
-    label: 'Pas aimé',
+    label: msg`Pas aimé`,
     symbol: '✕',
-    detail: 'refusé, recraché',
+    detail: msg`refusé, recraché`,
     bg: 'var(--erreur-doux)',
     ink: 'var(--erreur)',
   },

@@ -1,5 +1,8 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
+import { msg, plural } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
 import { generateMenu, getMenuForWeek, getWeekInfo, replaceEntry, validateMenu } from '../server/menu'
 import { Banner, Button, EmptyState, StatusBadge, useToast } from '../components/ui'
 import { MealCell } from '../components/menu/MealCell'
@@ -10,7 +13,7 @@ import { RatePrompt, useRatePrompt } from '../components/rating/RatePrompt'
 import { useRate } from '../components/rating/useRate'
 import { isFallback } from '../components/menu/types'
 import type { Alternative, MenuEntry } from '../components/menu/types'
-import { addDaysIso, dayLabel, dayName, joinFr, weekRangeLabel } from '../lib/dates'
+import { addDaysIso, dayLabel, dayName, joinList, weekRangeLabel } from '../lib/dates'
 import { errorText, isNetworkError } from '../lib/errors'
 import { useToday } from '../lib/useToday'
 
@@ -30,13 +33,14 @@ export const Route = createFileRoute('/')({
   component: MenuPage,
 })
 
-const GROUP_LABELS: Record<string, string> = { viande: 'viande', poisson: 'poisson', vege: 'végétarien' }
+const GROUP_LABELS: Record<string, MessageDescriptor> = { viande: msg`viande`, poisson: msg`poisson`, vege: msg`végétarien` }
 
 type Day = { day: string; midi?: MenuEntry; soir?: MenuEntry }
 type BannerState = { lead: string; text: string; retry?: () => void } | null
 
 function MenuPage() {
   const { menuData, week } = Route.useLoaderData()
+  const { t, i18n } = useLingui()
   const router = useRouter()
   const toast = useToast()
   const today = useToday()
@@ -53,6 +57,7 @@ function MenuPage() {
   const readOnly = week.isPast
   const isCurrent = weekStart === week.currentWeekStart
   const potCount = entries.filter((e) => e.productId).length
+  const { stockTotal, reserved } = week
 
   // Changement de semaine : on referme feuilles et bandeau d'erreur
   useEffect(() => {
@@ -66,7 +71,10 @@ function MenuPage() {
   const weekSearch = (w: string) => (w === week.currentWeekStart ? {} : { semaine: w })
   const prevWeek = addDaysIso(weekStart, -7)
   const nextWeek = addDaysIso(weekStart, 7)
-  const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+  const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+  const prevLabel = lower(weekRangeLabel(i18n, prevWeek))
+  const nextLabel = lower(weekRangeLabel(i18n, nextWeek))
+  const weekLabel = lower(weekRangeLabel(i18n, weekStart))
 
   const days = useMemo(() => {
     const map = new Map<string, Day>()
@@ -83,9 +91,16 @@ function MenuPage() {
   const photoEntry = entries.find((e) => e.id === photoId) ?? null
   const rateEntry = entries.find((e) => e.id === rateId) ?? null
   const promptEntry = useRatePrompt(entries)
-  const fallbackDays = entries.filter(isFallback).map((e) => dayName(e.day))
+  const reservedCount = (menuData?.reservedWeeks ?? []).reduce((n, w) => n + w.count, 0)
+  const reservedWeeks = joinList(
+    i18n,
+    (menuData?.reservedWeeks ?? []).map((w) => lower(weekRangeLabel(i18n, w.weekStart))),
+  )
+  const fallbackDays = entries.filter(isFallback).map((e) => dayName(i18n, e.day))
+  const fallbackList = joinList(i18n, fallbackDays)
 
-  // Exécute une action ; une erreur s'affiche en bandeau en tête du menu
+  // Exécute une action ; une erreur s'affiche en bandeau en tête du menu.
+  // `failText` : phrase complète du bandeau « Pas de connexion. ».
   const run = async (kind: NonNullable<typeof busy>, fn: () => Promise<unknown>, failText: string) => {
     setBusy(kind)
     setError(null)
@@ -97,11 +112,11 @@ function MenuPage() {
       setError(
         isNetworkError(e)
           ? {
-              lead: 'Pas de connexion.',
-              text: `${failText}, réessaie dans un instant.`,
+              lead: t`Pas de connexion.`,
+              text: failText,
               retry: () => void run(kind, fn, failText),
             }
-          : { lead: 'Impossible.', text: errorText(e) },
+          : { lead: t`Impossible.`, text: errorText(i18n, e) },
       )
       return false
     } finally {
@@ -110,11 +125,31 @@ function MenuPage() {
   }
 
   const generate = () =>
-    run('generate', () => generateMenu({ data: { weekStart } }), "Le menu n'a pas pu être régénéré")
+    run(
+      'generate',
+      () => generateMenu({ data: { weekStart } }),
+      t`Le menu n'a pas pu être régénéré, réessaie dans un instant.`,
+    )
   const validate = async () => {
     if (!menuData) return
-    const ok = await run('validate', () => validateMenu({ data: { menuId: menuData.menu.id } }), "Le menu n'a pas pu être validé")
-    if (ok) toast({ kind: 'succes', message: `✓ Menu validé · ${potCount} pots retirés du stock` })
+    const ok = await run(
+      'validate',
+      () => validateMenu({ data: { menuId: menuData.menu.id } }),
+      t`Le menu n'a pas pu être validé, réessaie dans un instant.`,
+    )
+    if (ok) {
+      toast({
+        kind: 'succes',
+        message: i18n._(
+          msg({
+            message: plural(potCount, {
+              one: '✓ Menu validé · # pot retiré du stock',
+              other: '✓ Menu validé · # pots retirés du stock',
+            }),
+          }),
+        ),
+      })
+    }
   }
 
   const replace = async (entry: MenuEntry, alt: Alternative) => {
@@ -122,29 +157,29 @@ function MenuPage() {
     const ok = await run(
       'replace',
       () => replaceEntry({ data: { entryId: entry.id, productId: alt.productId } }),
-      "Le pot n'a pas pu être remplacé",
+      t`Le pot n'a pas pu être remplacé, réessaie dans un instant.`,
     )
     if (!ok) {
       // La feuille est ouverte par-dessus le bandeau : on prévient aussi par toast
       toast({
         kind: 'erreur',
-        message: "Le pot n'a pas pu être remplacé",
-        action: { label: 'Réessayer', onClick: () => void replace(entry, alt) },
+        message: t`Le pot n'a pas pu être remplacé`,
+        action: { label: t`Réessayer`, onClick: () => void replace(entry, alt) },
       })
       return
     }
     setSheetId(null)
     toast({
       kind: 'neutre',
-      message: 'Pot remplacé',
+      message: t`Pot remplacé`,
       action: previous
         ? {
-            label: 'Annuler',
+            label: t`Annuler`,
             onClick: () =>
               void run(
                 'replace',
                 () => replaceEntry({ data: { entryId: entry.id, productId: previous } }),
-                "Le remplacement n'a pas pu être annulé",
+                t`Le remplacement n'a pas pu être annulé, réessaie dans un instant.`,
               ),
           }
         : undefined,
@@ -160,20 +195,20 @@ function MenuPage() {
           className="menu-actions__regen"
           onClick={generate}
           loading={busy === 'generate'}
-          loadingLabel="Génération…"
+          loadingLabel={t`Génération…`}
           disabled={!!busy}
         >
-          ↻ Régénérer
+          <Trans>↻ Régénérer</Trans>
         </Button>
         <Button
           size={desktop ? 'sm' : 'md'}
           className="menu-actions__validate"
           onClick={validate}
           loading={busy === 'validate'}
-          loadingLabel="Validation…"
+          loadingLabel={t`Validation…`}
           disabled={!!busy || potCount === 0}
         >
-          Valider · retirer {potCount} pots
+          <Plural value={potCount} one="Valider · retirer # pot" other="Valider · retirer # pots" />
         </Button>
       </>
     ) : status === 'none' ? (
@@ -182,9 +217,9 @@ function MenuPage() {
         block={!desktop}
         onClick={generate}
         loading={busy === 'generate'}
-        loadingLabel="Génération…"
+        loadingLabel={t`Génération…`}
       >
-        Générer le menu
+        <Trans>Générer le menu</Trans>
       </Button>
     ) : null
 
@@ -197,30 +232,34 @@ function MenuPage() {
               to="/"
               search={weekSearch(prevWeek)}
               className="weeknav__arrow"
-              aria-label={`Semaine précédente : ${lower(weekRangeLabel(prevWeek))}`}
+              aria-label={t`Semaine précédente : ${prevLabel}`}
             >
               ‹
             </Link>
             <div className="weeknav__titles">
-              <span className="weeknav__range">{weekRangeLabel(weekStart)}</span>
-              <h1 className="weeknav__title">Menu de la semaine</h1>
+              <span className="weeknav__range">{weekRangeLabel(i18n, weekStart)}</span>
+              <h1 className="weeknav__title">
+                <Trans>Menu de la semaine</Trans>
+              </h1>
             </div>
             <Link
               to="/"
               search={weekSearch(nextWeek)}
               className="weeknav__arrow"
-              aria-label={`Semaine suivante : ${lower(weekRangeLabel(nextWeek))}`}
+              aria-label={t`Semaine suivante : ${nextLabel}`}
             >
               ›
             </Link>
             {readOnly ? (
-              <span className="state-pill state-pill--past menu-head__pill-desk">Semaine passée</span>
+              <span className="state-pill state-pill--past menu-head__pill-desk">
+                <Trans>Semaine passée</Trans>
+              </span>
             ) : (
               status !== 'none' && <StatePill status={status} className="menu-head__pill-desk" />
             )}
             {!isCurrent && (
               <Link to="/" search={{}} className="weeknav__today weeknav__today--desk">
-                Revenir à cette semaine
+                <Trans>Revenir à cette semaine</Trans>
               </Link>
             )}
             <div className="menu-head__actions">{actions(true)}</div>
@@ -228,18 +267,20 @@ function MenuPage() {
           {(status !== 'none' || !isCurrent) && (
             <div className="menu-head__status">
               {readOnly ? (
-                <span className="state-pill state-pill--past">Semaine passée</span>
+                <span className="state-pill state-pill--past">
+                  <Trans>Semaine passée</Trans>
+                </span>
               ) : (
                 status !== 'none' && <StatePill status={status} />
               )}
               {status !== 'none' && (
-                <span>{readOnly ? 'Lecture seule' : 'Touche un pot pour le changer'}</span>
+                <span>{readOnly ? <Trans>Lecture seule</Trans> : <Trans>Touche un pot pour le changer</Trans>}</span>
               )}
             </div>
           )}
           {!isCurrent && (
             <Link to="/" search={{}} className="weeknav__today weeknav__today--mobile">
-              Revenir à cette semaine
+              <Trans>Revenir à cette semaine</Trans>
             </Link>
           )}
         </header>
@@ -252,7 +293,7 @@ function MenuPage() {
               action={
                 error.retry && (
                   <Button variant="link" size="sm" className="banner__retry" onClick={error.retry} disabled={!!busy}>
-                    Réessayer
+                    <Trans>Réessayer</Trans>
                   </Button>
                 )
               }
@@ -261,20 +302,26 @@ function MenuPage() {
             </Banner>
           )}
           {(menuData?.missingLunchGroups.length ?? 0) > 0 && (
-            <Banner kind="alerte" lead="Variété limitée :">
-              aucun pot {menuData!.missingLunchGroups.map((g) => GROUP_LABELS[g] ?? g).join(' ni ')} en stock pour
-              le midi. Certains pots reviennent plusieurs fois.
+            <Banner kind="alerte" lead={t`Variété limitée :`}>
+              <MissingGroups groups={menuData!.missingLunchGroups} />
             </Banner>
           )}
           {status === 'draft' && (menuData?.reservedWeeks.length ?? 0) > 0 && (
-            <Banner kind="info" lead={`${menuData!.reservedWeeks.reduce((n, w) => n + w.count, 0)} pots déjà prévus`}>
-              dans le menu non validé de la {joinFr(menuData!.reservedWeeks.map((w) => lower(weekRangeLabel(w.weekStart))))} :
-              ils ne sont pas proposés ici tant que ce menu n'est pas validé.
+            <Banner
+              kind="info"
+              lead={i18n._(
+                msg({ message: plural(reservedCount, { one: '# pot déjà prévu', other: '# pots déjà prévus' }) }),
+              )}
+            >
+              <Trans>
+                dans le menu non validé de la {reservedWeeks} : ils ne sont pas proposés ici tant que ce menu n'est pas
+                validé.
+              </Trans>
             </Banner>
           )}
           {!readOnly && fallbackDays.length > 0 && (
-            <Banner kind="alerte" lead="Plus assez de pots du soir :">
-              des pots végétariens du midi les remplacent {joinFr(fallbackDays)}. Pense à en racheter !
+            <Banner kind="alerte" lead={t`Plus assez de pots du soir :`}>
+              <Trans>des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !</Trans>
             </Banner>
           )}
         </div>
@@ -291,30 +338,39 @@ function MenuPage() {
           <div className="menu-empty">
             <EmptyState
               illustration="menu"
-              title="Pas de menu cette semaine-là"
+              title={t`Pas de menu cette semaine-là`}
               secondary={
                 <Link to="/" search={{}} className="menu-empty__link">
-                  Revenir à cette semaine
+                  <Trans>Revenir à cette semaine</Trans>
                 </Link>
               }
             >
-              Aucun menu n'a été préparé pour la {lower(weekRangeLabel(weekStart))}.
+              <Trans>Aucun menu n'a été préparé pour la {weekLabel}.</Trans>
             </EmptyState>
           </div>
         ) : status === 'none' ? (
           <div className="menu-empty">
             <EmptyState
               illustration="menu"
-              title="Pas encore de menu cette semaine"
+              title={t`Pas encore de menu cette semaine`}
               secondary={
                 <Link to="/scan" className="menu-empty__link">
-                  Ou scanner d'abord des pots
+                  <Trans>Ou scanner d'abord des pots</Trans>
                 </Link>
               }
             >
-              {`Il y a ${week.stockTotal} pot${week.stockTotal > 1 ? 's' : ''} en stock`}
-              {week.reserved > 0 && `, dont ${week.reserved} déjà prévu${week.reserved > 1 ? 's' : ''} dans un autre menu`}
-              {'. Génère un menu : 14 pots, midi et soir, du lundi au dimanche.'}
+              {reserved > 0 ? (
+                <Trans>
+                  Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock, dont{' '}
+                  <Plural value={reserved} one="# déjà prévu" other="# déjà prévus" /> dans un autre menu. Génère un
+                  menu : 14 pots, midi et soir, du lundi au dimanche.
+                </Trans>
+              ) : (
+                <Trans>
+                  Il y a <Plural value={stockTotal} one="# pot" other="# pots" /> en stock. Génère un menu : 14 pots, midi
+                  et soir, du lundi au dimanche.
+                </Trans>
+              )}
             </EmptyState>
           </div>
         ) : (
@@ -324,9 +380,9 @@ function MenuPage() {
               {days.map((d) => {
                 const isToday = d.day === today
                 return (
-                  <section key={d.day} className={`day${isToday ? ' is-today' : ''}`} aria-label={dayLabel(d.day)}>
+                  <section key={d.day} className={`day${isToday ? ' is-today' : ''}`} aria-label={dayLabel(i18n, d.day)}>
                     <h2 className="day__title">
-                      {dayLabel(d.day)}
+                      {dayLabel(i18n, d.day)}
                       {isToday && <StatusBadge kind="aujourdhui" />}
                     </h2>
                     {[d.midi, d.soir].map(
@@ -348,18 +404,22 @@ function MenuPage() {
             </div>
 
             {/* Ordinateur : grille jours × créneaux */}
-            <div className="week-grid" role="table" aria-label="Menu de la semaine">
+            <div className="week-grid" role="table" aria-label={t`Menu de la semaine`}>
               <div className="week-grid__head" role="row">
                 <span role="columnheader" className="week-grid__corner" />
-                <span role="columnheader">☀ Midi</span>
-                <span role="columnheader">☾ Soir</span>
+                <span role="columnheader">
+                  ☀ <Trans>Midi</Trans>
+                </span>
+                <span role="columnheader">
+                  ☾ <Trans>Soir</Trans>
+                </span>
               </div>
               {days.map((d) => {
                 const isToday = d.day === today
                 return (
                   <div key={d.day} role="row" className={`week-grid__row${isToday ? ' is-today' : ''}`}>
                     <div role="rowheader" className="week-grid__day">
-                      <span>{dayLabel(d.day)}</span>
+                      <span>{dayLabel(i18n, d.day)}</span>
                       {isToday && <StatusBadge kind="aujourdhui" />}
                     </div>
                     {[d.midi, d.soir].map((e, i) => (
@@ -431,8 +491,34 @@ function MenuPage() {
 
 function StatePill({ status, className = '' }: { status: 'draft' | 'validated'; className?: string }) {
   return status === 'draft' ? (
-    <span className={`state-pill state-pill--draft ${className}`}>Brouillon</span>
+    <span className={`state-pill state-pill--draft ${className}`}>
+      <Trans>Brouillon</Trans>
+    </span>
   ) : (
-    <span className={`state-pill state-pill--valid ${className}`}>✓ Validé — stock décompté</span>
+    <span className={`state-pill state-pill--valid ${className}`}>
+      <Trans>✓ Validé — stock décompté</Trans>
+    </span>
   )
+}
+
+// « aucun pot viande ni poisson en stock pour le midi. … » : une phrase par
+// nombre de types manquants (la négation « ni » ne passe pas par joinList).
+function MissingGroups({ groups }: { groups: string[] }) {
+  const { i18n } = useLingui()
+  const [a, b, c] = groups.map((g) => (GROUP_LABELS[g] ? i18n._(GROUP_LABELS[g]) : g))
+  if (c) {
+    return (
+      <Trans>
+        aucun pot {a} ni {b} ni {c} en stock pour le midi. Certains pots reviennent plusieurs fois.
+      </Trans>
+    )
+  }
+  if (b) {
+    return (
+      <Trans>
+        aucun pot {a} ni {b} en stock pour le midi. Certains pots reviennent plusieurs fois.
+      </Trans>
+    )
+  }
+  return <Trans>aucun pot {a} en stock pour le midi. Certains pots reviennent plusieurs fois.</Trans>
 }

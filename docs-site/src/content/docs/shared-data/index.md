@@ -12,7 +12,7 @@ let everyone benefit from a fix made once.
 
 ## Use it
 
-In the app, **Scanner → « Utiliser la base partagée »** (use the shared database). It is **off by
+In the app, **Scanner → Use the shared database**. It is **off by
 default**: while it is off, your server never contacts the site that publishes the database.
 
 Once enabled, the server downloads
@@ -27,7 +27,7 @@ information (barcodes, names, brands, categories): nothing is sent from your ins
 
 ## Suggest a correction
 
-- From a **product page** in the app: « Proposer une correction » opens a prefilled GitHub issue.
+- From a **product page** in the app: **Suggest a correction** opens a prefilled GitHub issue.
 - Or directly with the
   [correction form](https://github.com/Devitek/repas-bebe/issues/new?template=correction.yml).
 

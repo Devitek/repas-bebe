@@ -13,9 +13,13 @@ description: Environment variables and settings.
 
 ## Settings in the app
 
-**Scanner → Use the shared database** (« Utiliser la base partagée »), off by default. While it is off,
+**Scanner → Use the shared database**, off by default. While it is off,
 the server never contacts the site that publishes the database. Once on, the database is downloaded
 and kept in memory for 24 hours.
+
+**Scanner → Language**: English or French. By default, the app follows the browser's language; a
+manual choice is remembered on the device (a `repas-lang` cookie). The installed app's name and
+shortcuts follow the same language.
 
 ## Outgoing requests
 

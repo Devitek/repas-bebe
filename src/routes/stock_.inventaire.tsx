@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
+import { msg, plural } from '@lingui/core/macro'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { listProducts, lookupBarcode } from '../server/products'
 import { applyInventory, previewInventory } from '../server/inventory'
 import { BackLink } from '../components/Nav'
@@ -13,7 +15,7 @@ import { packLabel } from '../components/scan/types'
 import { potTotal, useInventorySession } from '../lib/inventorySession'
 import type { InventoryLine } from '../lib/inventorySession'
 import { digitsOnly, eanStatus, formatBarcode } from '../lib/ean'
-import { dayName, isoLocal, joinFr } from '../lib/dates'
+import { dayName, isoLocal, joinList } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
 import { normalize } from '../lib/suggest'
 
@@ -23,7 +25,6 @@ export const Route = createFileRoute('/stock_/inventaire')({
 })
 
 const VIEW_ID = 'inventory-view'
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`
 
 type Scan =
   | { kind: 'loading'; code: string }
@@ -32,6 +33,7 @@ type Scan =
   | null
 
 function InventoryPage() {
+  const { t, i18n } = useLingui()
   const { products } = Route.useLoaderData()
   const navigate = useNavigate()
   const toast = useToast()
@@ -49,6 +51,7 @@ function InventoryPage() {
 
   const lines = inv.session?.lines ?? []
   const total = potTotal(inv.session)
+  const productCount = lines.length
 
   const lookup = async (code: string) => {
     setScan({ kind: 'loading', code })
@@ -66,8 +69,8 @@ function InventoryPage() {
       camera.resume()
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "Ce code n'a pas pu être lu",
-        action: { label: 'Réessayer', onClick: () => void lookup(code) },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être lu`,
+        action: { label: t`Réessayer`, onClick: () => void lookup(code) },
       })
     }
   }
@@ -105,7 +108,16 @@ function InventoryPage() {
           inv.clear()
           toast({
             kind: 'succes',
-            message: corrected ? `✓ Inventaire terminé · ${plural(corrected, 'stock corrigé', 'stocks corrigés')}` : '✓ Inventaire terminé · stock juste',
+            message: corrected
+              ? i18n._(
+                  msg({
+                    message: plural(corrected, {
+                      one: '✓ Inventaire terminé · # stock corrigé',
+                      other: '✓ Inventaire terminé · # stocks corrigés',
+                    }),
+                  }),
+                )
+              : t`✓ Inventaire terminé · stock juste`,
           })
           await navigate({ to: '/stock' })
         }}
@@ -114,36 +126,46 @@ function InventoryPage() {
   }
 
   const known = scan?.kind === 'known' ? lines.find((l) => l.productId === scan.productId) : undefined
+  const knownName = known?.name
 
   return (
     <div className="inv">
       <div className="product__top">
-        <BackLink label="Stock" onClick={() => void navigate({ to: '/stock' })} />
+        <BackLink label={t`Stock`} onClick={() => void navigate({ to: '/stock' })} />
         <button type="button" className="inv__abandon" onClick={() => setConfirmAbandon(true)}>
-          Abandonner
+          <Trans>Abandonner</Trans>
         </button>
       </div>
 
       <header className="inv__head">
-        <h1 className="page__title">Inventaire</h1>
+        <h1 className="page__title">
+          <Trans>Inventaire</Trans>
+        </h1>
         <p className="inv__sub">
-          Scanne chaque pot du placard, y compris ceux prévus au menu.{' '}
-          <b>
-            {plural(total, 'pot compté', 'pots comptés')} · {plural(lines.length, 'produit')}
-          </b>
+          <Trans>
+            Scanne chaque pot du placard, y compris ceux prévus au menu.{' '}
+            <b>
+              <Plural value={total} one="# pot compté" other="# pots comptés" /> ·{' '}
+              <Plural value={productCount} one="# produit" other="# produits" />
+            </b>
+          </Trans>
         </p>
       </header>
 
-      <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!scan} pausedLabel="pot compté · image figée" />
+      <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!scan} pausedLabel={t`pot compté · image figée`} />
 
       <div className="scan__results">
         {scan?.kind === 'loading' && (
           <div className="result-card">
             <div className="newcode__titles">
-              <span className="newcode__eyebrow">Code-barres lu</span>
+              <span className="newcode__eyebrow">
+                <Trans>Code-barres lu</Trans>
+              </span>
               <span className="newcode__code">{formatBarcode(scan.code)}</span>
             </div>
-            <LoadingLine>Recherche du pot…</LoadingLine>
+            <LoadingLine>
+              <Trans>Recherche du pot…</Trans>
+            </LoadingLine>
           </div>
         )}
         {scan?.kind === 'known' && known && (
@@ -153,24 +175,30 @@ function InventoryPage() {
                 +{scan.added}
               </span>
               <div className="result-card__titles">
-                <span className="result-card__lead">Compté</span>
+                <span className="result-card__lead">
+                  <Trans>Compté</Trans>
+                </span>
                 <span className="result-card__name">{known.name}</span>
                 <span className="result-card__meta">
-                  {[known.brand, packLabel(scan.added)].filter(Boolean).join(' · ')}
+                  {[known.brand, packLabel(i18n, scan.added)].filter(Boolean).join(' · ')}
                 </span>
               </div>
             </div>
             <div className="inv__count">
-              <span className="result-card__label">Pots de ce produit comptés</span>
+              <span className="result-card__label">
+                <Trans>Pots de ce produit comptés</Trans>
+              </span>
               <Stepper
                 value={known.count}
                 onChange={(v) => inv.setCount(known.productId, v)}
                 min={0}
                 max={999}
-                label={`Pots comptés de ${known.name}`}
+                label={t`Pots comptés de ${knownName}`}
               />
             </div>
-            <p className="result-card__help">Plusieurs pots identiques ? Ajuste le nombre au lieu de tous les scanner.</p>
+            <p className="result-card__help">
+              <Trans>Plusieurs pots identiques ? Ajuste le nombre au lieu de tous les scanner.</Trans>
+            </p>
           </div>
         )}
         {scan?.kind === 'new' && (
@@ -182,7 +210,7 @@ function InventoryPage() {
             onSaved={(saved) => {
               inv.add({ productId: saved.productId, name: saved.name, brand: saved.brand, imageUrl: null }, saved.added)
               setScan({ kind: 'known', productId: saved.productId, added: saved.added })
-              toast({ kind: 'succes', message: '✓ Code enregistré et pot compté' })
+              toast({ kind: 'succes', message: t`✓ Code enregistré et pot compté` })
             }}
           />
         )}
@@ -196,29 +224,35 @@ function InventoryPage() {
             submitManual()
           }}
         >
-          <span className="scan-label">…ou taper le code-barres</span>
+          <span className="scan-label">
+            <Trans>…ou taper le code-barres</Trans>
+          </span>
           <div className="manual__row">
-            <BarcodeField value={manual} onChange={setManual} label="Code-barres" hideLabel highlight={cam === 'denied'} />
+            <BarcodeField value={manual} onChange={setManual} label={t`Code-barres`} hideLabel highlight={cam === 'denied'} />
             <Button
               type="submit"
               variant="dark"
               className="manual__ok"
               disabled={digitsOnly(manual).length < 8 || eanStatus(manual) === 'invalid'}
             >
-              OK
+              <Trans>OK</Trans>
             </Button>
           </div>
           <Button variant="link" size="sm" className="inv__nocode" onClick={() => setPickOpen(true)}>
-            Compter un pot sans code-barres
+            <Trans>Compter un pot sans code-barres</Trans>
           </Button>
         </form>
       )}
 
       {lines.length > 0 && scan?.kind !== 'new' && (
-        <section className="inv__list" aria-label="Pots comptés">
-          <h2 className="ssection__title">Déjà comptés</h2>
+        <section className="inv__list" aria-label={t`Pots comptés`}>
+          <h2 className="ssection__title">
+            <Trans>Déjà comptés</Trans>
+          </h2>
           <div className="ssection__list">
-            {lines.map((l) => (
+            {lines.map((l) => {
+              const lineName = l.name
+              return (
               <div className="srow" key={l.productId}>
                 <Thumb src={l.imageUrl} alt={l.name} size={44} />
                 <span className="srow__link">
@@ -226,10 +260,11 @@ function InventoryPage() {
                   {l.brand && <span className="srow__brand">{l.brand}</span>}
                 </span>
                 <div className="srow__stepper">
-                  <Stepper value={l.count} onChange={(v) => inv.setCount(l.productId, v)} min={0} label={`Pots comptés de ${l.name}`} />
+                  <Stepper value={l.count} onChange={(v) => inv.setCount(l.productId, v)} min={0} label={t`Pots comptés de ${lineName}`} />
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       )}
@@ -239,15 +274,19 @@ function InventoryPage() {
           {cam === 'paused' ? (
             <>
               <Button variant="secondary" size="xl" className="inv-actions__finish" onClick={() => void finish()}>
-                Terminer
+                <Trans>Terminer</Trans>
               </Button>
               <Button size="xl" className="inv-actions__next" onClick={next}>
-                Scanner le pot suivant
+                <Trans>Scanner le pot suivant</Trans>
               </Button>
             </>
           ) : (
             <Button size="xl" block onClick={() => void finish()} disabled={!inv.ready}>
-              {camOn ? 'Terminer · voir le récapitulatif' : `Voir le récapitulatif · ${plural(total, 'pot')}`}
+              {camOn ? (
+                t`Terminer · voir le récapitulatif`
+              ) : (
+                <Plural value={total} one="Voir le récapitulatif · # pot" other="Voir le récapitulatif · # pots" />
+              )}
             </Button>
           )}
         </div>
@@ -266,8 +305,8 @@ function InventoryPage() {
 
       <ConfirmSheet
         open={confirmAbandon}
-        title="Abandonner l'inventaire ?"
-        confirmLabel="Abandonner"
+        title={t`Abandonner l'inventaire ?`}
+        confirmLabel={t`Abandonner`}
         confirmVariant="danger-solid"
         onClose={() => setConfirmAbandon(false)}
         onConfirm={async () => {
@@ -278,7 +317,10 @@ function InventoryPage() {
         }}
       >
         <p className="sheet__text">
-          Les {plural(total, 'pot compté', 'pots comptés')} seront oubliés. Le stock ne change pas.
+          <Trans>
+            Les <Plural value={total} one="# pot compté" other="# pots comptés" /> seront oubliés. Le stock ne change
+            pas.
+          </Trans>
         </p>
       </ConfirmSheet>
     </div>
@@ -297,17 +339,20 @@ function ProductPicker({
   onClose: () => void
   onPick: (p: Awaited<ReturnType<typeof listProducts>>[number]) => void
 }) {
+  const { t } = useLingui()
   const [q, setQ] = useState('')
   const list = useMemo(() => {
     const n = normalize(q.trim())
     return products.filter((p) => !n || normalize(`${p.name} ${p.brand ?? ''}`).includes(n))
   }, [q, products])
   return (
-    <BottomSheet open={open} onClose={onClose} title="Compter un pot sans code-barres">
+    <BottomSheet open={open} onClose={onClose} title={t`Compter un pot sans code-barres`}>
       <label className="search">
         <span className="search__icon" aria-hidden="true" />
-        <span className="sr-only">Chercher un pot</span>
-        <input type="search" placeholder="Chercher un pot, une marque…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <span className="sr-only">
+          <Trans>Chercher un pot</Trans>
+        </span>
+        <input type="search" placeholder={t`Chercher un pot, une marque…`} value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
       <div className="pick">
         {list.map((p) => (
@@ -315,14 +360,16 @@ function ProductPicker({
             <Thumb src={p.imageUrl} alt={p.name} size={44} />
             <span className="pick__text">
               <span className="pick__name">{p.name}</span>
-              <span className="pick__meta">{[p.brand, p.codes.length ? null : 'sans code-barres'].filter(Boolean).join(' · ')}</span>
+              <span className="pick__meta">{[p.brand, p.codes.length ? null : t`sans code-barres`].filter(Boolean).join(' · ')}</span>
             </span>
             <span className="pick__check" aria-hidden="true">
               +
             </span>
           </button>
         ))}
-        {list.length === 0 && <p className="stock__none">Aucun pot ne correspond.</p>}
+        {list.length === 0 && <p className="stock__none">
+            <Trans>Aucun pot ne correspond.</Trans>
+          </p>}
       </div>
     </BottomSheet>
   )
@@ -339,6 +386,7 @@ function Recap({
   onBack: () => void
   onDone: (corrected: number) => void
 }) {
+  const { t, i18n } = useLingui()
   const router = useRouter()
   const toast = useToast()
   const now = new Date()
@@ -377,6 +425,21 @@ function Recap({
   const notFound = data?.rows.filter((r) => r.counted === null) ?? []
   const right = data?.rows.filter((r) => r.counted !== null && r.delta === 0) ?? []
   const corrections = data?.rows.filter((r) => r.delta !== 0).length ?? 0
+  const countedTotal = potTotal({ startedAt: '', lines })
+  const diffCount = diffs.length
+  const rightCount = right.length
+  const shortageCount = data?.shortages.length ?? 0
+  const shortageList = data
+    ? joinList(
+        i18n,
+        data.shortages.map((s) => {
+          const day = dayName(i18n, s.day)
+          const name = s.name
+          return s.slot === 'midi' ? t`${day} midi (${name})` : t`${day} soir (${name})`
+        }),
+      )
+    : ''
+  const withPlanned = !!data && data.rows.some((r) => r.planned > 0)
 
   const apply = async () => {
     setApplying(true)
@@ -388,8 +451,8 @@ function Recap({
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? 'Pas de connexion' : "L'inventaire n'a pas pu être appliqué",
-        action: { label: 'Réessayer', onClick: () => void apply() },
+        message: isNetworkError(e) ? t`Pas de connexion` : t`L'inventaire n'a pas pu être appliqué`,
+        action: { label: t`Réessayer`, onClick: () => void apply() },
       })
     } finally {
       setApplying(false)
@@ -399,30 +462,43 @@ function Recap({
   return (
     <div className="inv inv--recap">
       <div className="product__top">
-        <BackLink label="Reprendre le comptage" onClick={onBack} />
+        <BackLink label={t`Reprendre le comptage`} onClick={onBack} />
       </div>
       <header className="inv__head">
-        <h1 className="page__title">Récapitulatif</h1>
+        <h1 className="page__title">
+          <Trans>Récapitulatif</Trans>
+        </h1>
         <p className="inv__sub">
-          {plural(potTotal({ startedAt: '', lines }), 'pot compté', 'pots comptés')}. Vérifie avant d'appliquer : rien
-          n'est modifié tant que tu n'as pas validé.
+          <Trans>
+            <Plural value={countedTotal} one="# pot compté" other="# pots comptés" />. Vérifie avant d'appliquer : rien
+            n'est modifié tant que tu n'as pas validé.
+          </Trans>
         </p>
       </header>
 
       {error && (
-        <Banner kind="erreur" lead="Pas de connexion.">
-          Le récapitulatif n'a pas pu être calculé, réessaie dans un instant.
+        <Banner kind="erreur" lead={t`Pas de connexion.`}>
+          <Trans>Le récapitulatif n'a pas pu être calculé, réessaie dans un instant.</Trans>
         </Banner>
       )}
-      {!data && !error && <LoadingLine>Calcul des écarts…</LoadingLine>}
+      {!data && !error && (
+        <LoadingLine>
+          <Trans>Calcul des écarts…</Trans>
+        </LoadingLine>
+      )}
 
       {data && (
         <>
           {data.todaySlots.length > 0 && (
             <section className="pcard">
-              <h2 className="pcard__title">Repas d'aujourd'hui déjà servis ?</h2>
+              <h2 className="pcard__title">
+                <Trans>Repas d'aujourd'hui déjà servis ?</Trans>
+              </h2>
               <p className="pcard__help">
-                Un repas déjà servi n'est plus dans le placard ; un repas à venir y est encore et sera déduit du compte.
+                <Trans>
+                  Un repas déjà servi n'est plus dans le placard ; un repas à venir y est encore et sera déduit du
+                  compte.
+                </Trans>
               </p>
               <div className="inv__served">
                 {data.todaySlots.map((slot) => (
@@ -435,7 +511,7 @@ function Recap({
                     onClick={() => setServed({ ...served, [slot]: !served[slot] })}
                   >
                     {served[slot] ? '✓ ' : ''}
-                    {slot === 'midi' ? 'Midi servi' : 'Soir servi'}
+                    {slot === 'midi' ? t`Midi servi` : t`Soir servi`}
                   </button>
                 ))}
               </div>
@@ -445,25 +521,41 @@ function Recap({
           {data.shortages.length > 0 && (
             <Banner
               kind="alerte"
-              lead={`${plural(data.shortages.length, 'repas prévu', 'repas prévus')} sans pot :`}
+              lead={i18n._(
+                msg({
+                  message: plural(shortageCount, { one: '# repas prévu sans pot :', other: '# repas prévus sans pot :' }),
+                }),
+              )}
               action={
                 <Link to="/" className="banner__link">
-                  Ouvrir le menu pour les remplacer
+                  <Trans>Ouvrir le menu pour les remplacer</Trans>
                 </Link>
               }
             >
-              {joinFr(data.shortages.map((s) => `${dayName(s.day)} ${s.slot} (${s.name})`))}.{' '}
-              {data.shortages.length > 1 ? 'Ces pots ne sont plus dans le placard.' : "Ce pot n'est plus dans le placard."}
+              <Trans>
+                {shortageList}.{' '}
+                <Plural
+                  value={shortageCount}
+                  one="Ce pot n'est plus dans le placard."
+                  other="Ces pots ne sont plus dans le placard."
+                />
+              </Trans>
             </Banner>
           )}
 
           <section className="ssection">
             <div className="ssection__head">
-              <h2 className="ssection__title">Écarts</h2>
-              <span className="ssection__sub">{plural(diffs.length, 'produit')}</span>
+              <h2 className="ssection__title">
+                <Trans>Écarts</Trans>
+              </h2>
+              <span className="ssection__sub">
+                <Plural value={diffCount} one="# produit" other="# produits" />
+              </span>
             </div>
             {diffs.length === 0 ? (
-              <p className="pcard__muted inv__none">Aucun écart sur les pots comptés.</p>
+              <p className="pcard__muted inv__none">
+                <Trans>Aucun écart sur les pots comptés.</Trans>
+              </p>
             ) : (
               <div className="ssection__list">
                 {diffs.map((r) => (
@@ -476,12 +568,18 @@ function Recap({
           {notFound.length > 0 && (
             <section className="ssection">
               <div className="ssection__head">
-                <h2 className="ssection__title">Pas trouvés</h2>
-                <span className="ssection__sub">en stock dans l'app mais pas scannés</span>
+                <h2 className="ssection__title">
+                  <Trans>Pas trouvés</Trans>
+                </h2>
+                <span className="ssection__sub">
+                  <Trans>en stock dans l'app mais pas scannés</Trans>
+                </span>
               </div>
               <div className="ssection__list">
                 {notFound.map((r) => {
                   const keep = keepIds.includes(r.productId)
+                  const stock = r.stock
+                  const planned = r.planned
                   return (
                     <label className={`srow inv__nf${keep ? ' is-kept' : ''}`} key={r.productId}>
                       <input
@@ -496,33 +594,42 @@ function Recap({
                       <span className="srow__link">
                         <span className="srow__name">{r.name}</span>
                         <span className="srow__brand">
-                          {keep ? `gardé à ${r.stock}` : `${r.stock} → 0`}
-                          {r.planned > 0 ? ` · ${plural(r.planned, 'pot prévu', 'pots prévus')} au menu` : ''}
+                          {keep ? t`gardé à ${stock}` : `${stock} → 0`}
+                          {planned > 0 && (
+                            <>
+                              {' · '}
+                              <Plural value={planned} one="# pot prévu au menu" other="# pots prévus au menu" />
+                            </>
+                          )}
                         </span>
                       </span>
                     </label>
                   )
                 })}
               </div>
-              <p className="pcard__help inv__help">Coché : plus aucun pot en stock. Décoche ceux que tu as oublié de scanner.</p>
+              <p className="pcard__help inv__help">
+                <Trans>Coché : plus aucun pot en stock. Décoche ceux que tu as oublié de scanner.</Trans>
+              </p>
             </section>
           )}
 
           {right.length > 0 && (
-            <p className="inv__right">✓ {plural(right.length, 'produit juste', 'produits justes')}</p>
+            <p className="inv__right">
+              ✓ <Plural value={rightCount} one="# produit juste" other="# produits justes" />
+            </p>
           )}
 
           <div className="inv-actions">
             <Button variant="secondary" size="xl" className="inv-actions__finish" onClick={onBack}>
-              Reprendre
+              <Trans>Reprendre</Trans>
             </Button>
             {corrections > 0 ? (
               <Button size="xl" className="inv-actions__next" onClick={() => setConfirm(true)}>
-                Appliquer {plural(corrections, 'correction')}
+                <Plural value={corrections} one="Appliquer # correction" other="Appliquer # corrections" />
               </Button>
             ) : (
               <Button size="xl" className="inv-actions__next" onClick={() => onDone(0)}>
-                Stock juste · terminer
+                <Trans>Stock juste · terminer</Trans>
               </Button>
             )}
           </div>
@@ -531,15 +638,24 @@ function Recap({
 
       <ConfirmSheet
         open={confirm}
-        title="Appliquer l'inventaire ?"
-        confirmLabel={`Corriger ${plural(corrections, 'stock')}`}
+        title={t`Appliquer l'inventaire ?`}
+        confirmLabel={i18n._(msg({ message: plural(corrections, { one: 'Corriger # stock', other: 'Corriger # stocks' }) }))}
         loading={applying}
         onClose={() => setConfirm(false)}
         onConfirm={() => void apply()}
       >
         <p className="sheet__text">
-          Le stock de {plural(corrections, 'produit')} sera remplacé par ce que tu as compté
-          {data && data.rows.some((r) => r.planned > 0) ? ', moins les pots des repas validés à venir' : ''}.
+          {withPlanned ? (
+            <Trans>
+              Le stock de <Plural value={corrections} one="# produit" other="# produits" /> sera remplacé par ce que tu
+              as compté, moins les pots des repas validés à venir.
+            </Trans>
+          ) : (
+            <Trans>
+              Le stock de <Plural value={corrections} one="# produit" other="# produits" /> sera remplacé par ce que tu
+              as compté.
+            </Trans>
+          )}
         </p>
       </ConfirmSheet>
     </div>
@@ -547,14 +663,21 @@ function Recap({
 }
 
 function RecapRow({ row: r }: { row: Awaited<ReturnType<typeof previewInventory>>['rows'][number] }) {
+  const counted = r.counted
+  const planned = r.planned
   return (
     <div className="srow">
       <Thumb src={r.imageUrl} alt={r.name} size={44} />
       <span className="srow__link">
         <span className="srow__name">{r.name}</span>
         <span className="srow__brand">
-          compté {r.counted}
-          {r.planned > 0 ? ` · dont ${r.planned} prévu${r.planned > 1 ? 's' : ''} au menu` : ''}
+          <Trans>compté {counted}</Trans>
+          {planned > 0 && (
+            <>
+              {' · '}
+              <Plural value={planned} one="dont # prévu au menu" other="dont # prévus au menu" />
+            </>
+          )}
         </span>
       </span>
       <span className="inv__delta">

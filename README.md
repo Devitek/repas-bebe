@@ -26,11 +26,8 @@ Repas Bébé is a small web app for parents who feed their baby from jars. Scan 
 phone camera to keep the stock right, and get a weekly menu, lunch and dinner, built from what is
 really in the cupboard: meat, fish and vegetarian alternate, and two similar dishes never follow each
 other. Product data comes from [Open Food Facts](https://world.openfoodfacts.org/). It runs on your
-own server, with no account and no tracking.
-
-> [!NOTE]
-> The interface is in French. The [documentation](https://devitek.github.io/repas-bebe/) is in
-> English and French.
+own server, with no account and no tracking. The interface and the
+[documentation](https://devitek.github.io/repas-bebe/) are in English and French.
 
 ## Installation
 
