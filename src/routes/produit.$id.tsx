@@ -28,6 +28,7 @@ import { MergeSheet } from '../components/MergeSheet'
 import type { MergeSide } from '../components/MergeSheet'
 import { PhotoZoom } from '../components/PhotoZoom'
 import { CodeSheet } from '../components/product/CodeSheet'
+import { AgeCard } from '../components/product/AgeCard'
 import type { CodeSheetMode } from '../components/product/CodeSheet'
 import type { Category, Rating } from '../db/schema'
 import { ForKid, RatingChoices, useRatingChild } from '../components/rating/Rating'
@@ -71,6 +72,10 @@ type Draft = {
   units: Record<string, number>
   rating: Rating | null
   inMenus: boolean
+  /** Âge recommandé en mois (null : inconnu) */
+  minAge: number | null
+  /** id de l'enfant → pot autorisé dans ses menus malgré l'âge */
+  allowed: Record<number, boolean>
 }
 
 const BACK: Record<ProductFrom, { label: MessageDescriptor; to: '/' | '/stock' | '/scan' }> = {
@@ -88,6 +93,8 @@ const FIELD_WORDS: Record<string, MessageDescriptor> = {
   units: msg`le nombre de pots d’un code-barres`,
   rating: msg`la note`,
   inMenus: msg`la proposition dans les menus`,
+  minAge: msg`l’âge recommandé`,
+  allowed: msg`l’autorisation malgré l’âge`,
 }
 
 function toDraft(d: NonNullable<Detail>): Draft {
@@ -100,6 +107,8 @@ function toDraft(d: NonNullable<Detail>): Draft {
     units: Object.fromEntries(d.codes.map((c) => [c.code, c.unitsPerPack])),
     rating: d.product.rating,
     inMenus: d.product.inMenus,
+    minAge: d.product.minAgeMonths ?? null,
+    allowed: Object.fromEntries(d.ageAllowedFor.map((id) => [id, true])),
   }
 }
 
@@ -139,6 +148,9 @@ function ProductPage() {
 
   // Le soir force la catégorie Végétarien
   const effectiveCategory: Category = draft.slot === 'soir' ? 'vege' : draft.category
+  // Autorisations malgré l'âge modifiées, enfant par enfant
+  const allowIds = new Set([...Object.keys(draft.allowed), ...Object.keys(original.allowed)].map(Number))
+  const dirtyAllowed = [...allowIds].filter((id) => !!draft.allowed[id] !== !!original.allowed[id])
   const dirty = {
     name: draft.name.trim() !== original.name,
     brand: draft.brand.trim() !== original.brand,
@@ -148,10 +160,14 @@ function ProductPage() {
     units: detail.codes.some((c) => draft.units[c.code] !== c.unitsPerPack),
     rating: draft.rating !== original.rating,
     inMenus: draft.inMenus !== original.inMenus,
+    minAge: draft.minAge !== original.minAge,
+    allowed: dirtyAllowed.length > 0,
   }
   const dirtyCodes = new Set(detail.codes.filter((c) => draft.units[c.code] !== c.unitsPerPack).map((c) => c.code))
   const changeCount =
-    (['name', 'brand', 'slot', 'category', 'stock', 'rating', 'inMenus'] as const).filter((k) => dirty[k]).length + dirtyCodes.size
+    (['name', 'brand', 'slot', 'category', 'stock', 'rating', 'inMenus', 'minAge'] as const).filter((k) => dirty[k]).length +
+    dirtyCodes.size +
+    dirtyAllowed.length
   const isDirty = changeCount > 0
   const nameMissing = !draft.name.trim()
 
@@ -184,6 +200,10 @@ function ProductPage() {
           codes: detail.codes.map((c) => ({ code: c.code, unitsPerPack: draft.units[c.code] ?? c.unitsPerPack })),
           rating: draft.rating,
           inMenus: draft.inMenus,
+          ...(dirty.minAge ? { minAgeMonths: draft.minAge } : {}),
+          ...(dirtyAllowed.length > 0
+            ? { ageAllowed: dirtyAllowed.map((childId) => ({ childId, allowed: !!draft.allowed[childId] })) }
+            : {}),
         },
       })
       await refresh()
@@ -255,7 +275,7 @@ function ProductPage() {
   const menuLabels = menuItems.map((m) => m.label)
   const changedWords = joinList(
     i18n,
-    (['name', 'brand', 'slot', 'category', 'stock', 'units', 'rating', 'inMenus'] as const)
+    (['name', 'brand', 'slot', 'category', 'stock', 'units', 'minAge', 'allowed', 'rating', 'inMenus'] as const)
       .filter((k) => dirty[k])
       .map((k) => i18n._(FIELD_WORDS[k])),
   )
@@ -373,6 +393,17 @@ function ProductPage() {
               </p>
             )}
           </section>
+
+          {/* Âge recommandé (brouillon) : situation de chaque enfant */}
+          <AgeCard
+            productName={p.name}
+            value={draft.minAge}
+            allowed={draft.allowed}
+            modified={dirty.minAge || dirty.allowed}
+            ageModified={dirty.minAge}
+            onChange={(minAge) => setDraft((d) => ({ ...d, minAge }))}
+            onAllow={(childId, allowed) => setDraft((d) => ({ ...d, allowed: { ...d.allowed, [childId]: allowed } }))}
+          />
 
           {/* Il a aimé ? (brouillon) */}
           <section className="pcard">
@@ -654,7 +685,7 @@ function ProductPage() {
             </p>
             <a
               className={buttonClass('secondary', 'sm', false, 'pcard__cta')}
-              href={correctionIssueUrl({ codes: detail.codes.map((c) => ({ code: c.code, units: c.unitsPerPack })), name: p.name, brand: p.brand, unitSize: p.unitSize })}
+              href={correctionIssueUrl({ codes: detail.codes.map((c) => ({ code: c.code, units: c.unitsPerPack })), name: p.name, brand: p.brand, unitSize: p.unitSize, minAgeMonths: p.minAgeMonths })}
               target="_blank"
               rel="noreferrer"
             >

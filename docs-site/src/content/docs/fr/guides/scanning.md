@@ -23,7 +23,8 @@ soir sont toujours végétariens.
 ## Code-barres inconnu
 
 L'app cherche le code sur [Open Food Facts](https://fr.openfoodfacts.org/) et préremplit le nom, la
-marque, la photo et le nombre de pots (« 2 x 200 g » veut dire un pack de 2). La catégorie et le
+marque, la photo et le nombre de pots (« 2 x 200 g » veut dire un pack de 2). L'**âge recommandé** (« dès 8 mois ») est lu sur
+Open Food Facts quand il y figure. La catégorie et le
 créneau sont devinés d'après le nom (« canard », « du soir »…) : vérifie-les avant d'enregistrer.
 
 - **Pot et pack d'un même produit.** Un pot et son pack ont en général des codes-barres qui ne

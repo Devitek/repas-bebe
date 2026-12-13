@@ -224,3 +224,71 @@
 /* Carte « Il a aimé ? » avec la puce de l'enfant courant à droite */
 .pcard__head--kid { align-items: center; justify-content: flex-start; }
 .pcard__head--kid .for-kid { margin-left: auto; }
+
+/* ---------- Âge recommandé (#34, maquettes 34a à 34c, 35a) ---------- */
+/* Sélecteur « Dès 12 mois ⌄ » (maquette .agebox) ; pointillés si inconnu */
+.agebox {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  height: 52px; padding: 0 14px;
+  border: 1.5px solid var(--bord); border-radius: var(--r-s);
+  background: var(--carte); color: var(--texte);
+  font: 800 var(--fs-16)/1 var(--font);
+  text-align: left;
+}
+.agebox__chev { margin-left: auto; color: var(--texte-2); font-size: var(--fs-18); line-height: 1; transform: translateY(-3px); }
+.agebox.is-unknown { border-style: dashed; color: var(--texte-3); font-weight: 600; }
+.agebox.is-modified { border: 2px solid var(--accent); padding: 0 13.5px; }
+.agebox:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.agecard .pcard__help { margin-top: -4px; }
+.agecard__fill.btn { height: 48px; }
+
+/* Une ligne par enfant (maquette .kid-line) */
+.kids { display: flex; flex-direction: column; border-top: 1px solid var(--bord-doux); }
+.kid + .kid { border-top: 1px solid var(--bord-doux); }
+.kid-line { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.kid-line .child-avatar { flex: none; }
+.kid-line__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kid-line__name { font: 700 var(--fs-14-5)/1.25 var(--font); }
+.kid-line__status { font: 500 var(--fs-12-5)/1.35 var(--font); color: var(--texte-3); }
+.kid-line__ok { flex: none; color: var(--succes); font-size: var(--fs-18); font-weight: 800; }
+
+/* Case « Autoriser dans les menus de Lou » (maquette .opt-row + .check) */
+.agecheck {
+  width: 100%; min-height: 52px; margin: 2px 0 10px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--bord); border-radius: var(--r-bandeau);
+  background: var(--carte); color: var(--texte);
+  text-align: left;
+}
+.agecheck:focus-visible { outline: none; box-shadow: var(--focus); }
+.agecheck__box {
+  width: 24px; height: 24px; flex: none;
+  display: grid; place-items: center;
+  border: 2px solid var(--bord); border-radius: 7px;
+  background: var(--carte);
+  font-size: var(--fs-14); font-weight: 800;
+}
+.agecheck.is-on .agecheck__box { background: var(--texte); border-color: var(--texte); color: var(--blanc); }
+.agecheck__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.agecheck__title { font: 700 var(--fs-15)/1.25 var(--font); }
+.agecheck__sub { font: 500 var(--fs-12-5)/1.35 var(--font); color: var(--texte-3); }
+
+/* Feuille « À partir de quel âge ? » */
+.agesheet { display: flex; flex-direction: column; gap: 14px; }
+.agesheet__help { font-size: var(--fs-13-5); color: var(--texte-2); line-height: 1.4; }
+.agechips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.agechips__chip {
+  height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1.5px solid var(--bord); border-radius: var(--r-bandeau);
+  background: var(--carte); color: var(--texte);
+}
+.agechips__chip:focus-visible { outline: none; box-shadow: var(--focus); }
+.agechips__num { font: 800 var(--fs-16)/1 var(--font); }
+.agechips__unit { font: 600 var(--fs-11)/1.2 var(--font); color: var(--texte-3); }
+.agechips__chip.is-on { border: 2px solid var(--accent); background: var(--accent-tres-doux); color: var(--accent-texte); }
+.agechips__chip.is-on .agechips__unit { color: var(--accent-texte); }
+.agesheet__other { display: flex; flex-direction: column; gap: var(--e-2); }
+.agesheet__unknown.btn { align-self: center; }

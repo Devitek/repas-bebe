@@ -23,7 +23,7 @@ server collecting anything.
 ## On the phone
 
 Each child's **photo and date of birth** are stored on the phone only (the browser's local storage),
-never on the server. The installed app also keeps a copy of the pages you opened, for offline use, and
+never on the server; only the age in months is sent when a menu is generated, and it is not stored. The installed app also keeps a copy of the pages you opened, for offline use, and
 an unfinished inventory.
 Uninstalling the app or clearing the site data removes them.
 

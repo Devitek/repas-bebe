@@ -32,6 +32,10 @@ msgstr "« {productName} » supprimé"
 msgid "« {word} »"
 msgstr "« {word} »"
 
+#: src/components/product/AgeSheet.tsx
+msgid "{age, plural, one {Valider · dès # mois} other {Valider · dès # mois}}"
+msgstr "{age, plural, one {Valider · dès # mois} other {Valider · dès # mois}}"
+
 #: src/components/profile/ProfileForm.tsx
 msgid "{age} aujourd'hui"
 msgstr "{age} aujourd'hui"
@@ -130,9 +134,21 @@ msgstr "{meta} · stock : <0>{stock}</0>"
 msgid "{months, plural, one {# mois} other {# mois}}"
 msgstr "{months, plural, one {# mois} other {# mois}}"
 
+#: src/components/product/AgeSheet.tsx
+msgid "{months, plural, one {Dès # mois} other {Dès # mois}}"
+msgstr "{months, plural, one {Dès # mois} other {Dès # mois}}"
+
 #: src/routes/index.tsx
 msgid "{n, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
 msgstr "{n, plural, one {# pot déjà prévu} other {# pots déjà prévus}}"
+
+#: src/components/product/AgeCard.tsx
+msgid "{name} · {age}"
+msgstr "{name} · {age}"
+
+#: src/components/product/AgeSheet.tsx
+msgid "{name} ({age})"
+msgstr "{name} ({age})"
 
 #: src/routes/stock.tsx
 msgid "{nProducts, plural, one {# produit} other {# produits}} · {nPots, plural, one {# pot} other {# pots}}"
@@ -208,6 +224,10 @@ msgid "{stock} en stock"
 msgstr "{stock} en stock"
 
 #: src/components/menu/ReplaceSheet.tsx
+msgid "{total, plural, one {Voir le # pot adapté} other {Voir les # pots adaptés}}"
+msgstr "{total, plural, one {Voir le # pot adapté} other {Voir les # pots adaptés}}"
+
+#: src/components/menu/ReplaceSheet.tsx
 msgid "{total, plural, one {Voir le # pot disponible} other {Voir les # pots disponibles}}"
 msgstr "{total, plural, one {Voir le # pot disponible} other {Voir les # pots disponibles}}"
 
@@ -222,6 +242,14 @@ msgstr "{totalPots, plural, one {# pot} other {# pots}} · {productCount, plural
 #: src/components/scan/types.ts
 msgid "{units, plural, one {pot unitaire} other {pack de #}}"
 msgstr "{units, plural, one {pot unitaire} other {pack de #}}"
+
+#: src/components/product/AgeSheet.tsx
+msgid "{unknownCount, plural, one {Âge inconnu sur ce téléphone pour {unknownList}, proposé quand même.} other {Âges inconnus sur ce téléphone pour {unknownList}, proposé quand même.}}"
+msgstr "{unknownCount, plural, one {Âge inconnu sur ce téléphone pour {unknownList}, proposé quand même.} other {Âges inconnus sur ce téléphone pour {unknownList}, proposé quand même.}}"
+
+#: src/components/product/AgeSheet.tsx
+msgid "{v, plural, one {mois} other {mois}}"
+msgstr "{v, plural, one {mois} other {mois}}"
 
 #: src/components/scan/NewCodeForm.tsx
 #: src/routes/produit.$id.tsx
@@ -244,9 +272,21 @@ msgstr "↻ Régénérer"
 msgid "+ Ajouter un code-barres"
 msgstr "+ Ajouter un code-barres"
 
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>{kidName} :</0> âge inconnu sur ce téléphone, il lui sera proposé."
+msgstr "<0>{kidName} :</0> âge inconnu sur ce téléphone, il lui sera proposé."
+
 #: src/routes/produit.$id.tsx
 msgid "<0>{kidName} n'aime pas ce pot.</0> Le retirer de ses prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
 msgstr "<0>{kidName} n'aime pas ce pot.</0> Le retirer de ses prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>{kidName}, {kidAge} :</0> adapté."
+msgstr "<0>{kidName}, {kidAge} :</0> adapté."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "<0>{kidName}, {kidAge} :</0> trop jeune, il ne sera pas proposé dans ses menus (autorisable sur la fiche)."
+msgstr "<0>{kidName}, {kidAge} :</0> trop jeune, il ne sera pas proposé dans ses menus (autorisable sur la fiche)."
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Corrigé par la base partagée</0> ({fields}) : {sharedName}. Vérifie avec l'étiquette avant d'enregistrer."
@@ -272,6 +312,7 @@ msgstr "<0>La photo et la date de naissance restent sur ce téléphone.</0> Elle
 msgid "<0>Open Food Facts connaît ce code, mais sans nom.</0> Recopie le nom depuis l'étiquette."
 msgstr "<0>Open Food Facts connaît ce code, mais sans nom.</0> Recopie le nom depuis l'étiquette."
 
+#: src/components/product/AgeCard.tsx
 #: src/components/ui/TextField.tsx
 #: src/routes/produit.$id.tsx
 msgid "● modifié"
@@ -341,6 +382,14 @@ msgstr "✓ Validé — stock décompté"
 msgid "1 pot = {unitSize}."
 msgstr "1 pot = {unitSize}."
 
+#: src/components/product/AgeSheet.tsx
+msgid "à {who}"
+msgstr "à {who}"
+
+#: src/components/product/AgeSheet.tsx
+msgid "À partir de quel âge ?"
+msgstr "À partir de quel âge ?"
+
 #: src/routes/reglages.tsx
 msgid "À propos"
 msgstr "À propos"
@@ -357,9 +406,43 @@ msgstr "Abandonner"
 msgid "Abandonner l'inventaire ?"
 msgstr "Abandonner l'inventaire ?"
 
+#: src/components/product/AgeSheet.tsx
+msgid "Adapté {okList}."
+msgstr "Adapté {okList}."
+
+#: src/components/product/AgeCard.tsx
+msgid "Adapté à son âge, rien à autoriser."
+msgstr "Adapté à son âge, rien à autoriser."
+
 #: src/lib/ratings.ts
 msgid "Adoré"
 msgstr "Adoré"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "âge"
+msgstr "âge"
+
+#: src/routes/index.tsx
+msgid "Âge de {childName} inconnu sur cet appareil."
+msgstr "Âge de {childName} inconnu sur cet appareil."
+
+#: src/components/product/AgeSheet.tsx
+msgid "Âge inconnu"
+msgstr "Âge inconnu"
+
+#: src/components/product/AgeCard.tsx
+msgid "Âge inconnu :"
+msgstr "Âge inconnu :"
+
+#: src/components/product/AgeCard.tsx
+msgid "Âge inconnu sur ce téléphone : ce pot lui est proposé."
+msgstr "Âge inconnu sur ce téléphone : ce pot lui est proposé."
+
+#: src/components/product/AgeCard.tsx
+#: src/components/product/AgeSheet.tsx
+#: src/components/scan/NewCodeForm.tsx
+msgid "Âge recommandé"
+msgstr "Âge recommandé"
 
 #: src/lib/categories.ts
 msgid "Agneau"
@@ -475,9 +558,21 @@ msgstr "Aucun pot pour l'instant"
 msgid "Aujourd'hui"
 msgstr "Aujourd'hui"
 
+#: src/components/product/AgeCard.tsx
+msgid "Autoriser dans les menus de {name}"
+msgstr "Autoriser dans les menus de {name}"
+
 #: src/lib/categories.ts
 msgid "Autre"
 msgstr "Autre"
+
+#: src/components/product/AgeSheet.tsx
+msgid "Autre âge"
+msgstr "Autre âge"
+
+#: src/components/product/AgeSheet.tsx
+msgid "Autre âge, en mois"
+msgstr "Autre âge, en mois"
 
 #: src/routes/produit.$id.tsx
 msgid "avant : {originalStock}"
@@ -502,6 +597,10 @@ msgstr "Avatar inconnu"
 #: src/components/profile/AvatarSheet.tsx
 msgid "Avatar ou photo"
 msgstr "Avatar ou photo"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "base partagée"
+msgstr "base partagée"
 
 #: src/routes/produit.$id.tsx
 #: src/routes/reglages.tsx
@@ -590,6 +689,10 @@ msgstr "Ce code sera rattaché à ce produit : un seul stock, pas de doublon."
 msgid "Ce code-barres correspond à…"
 msgstr "Ce code-barres correspond à…"
 
+#: src/components/product/AgeCard.tsx
+msgid "ce pot est proposé à tous les enfants. Recopie l'âge de l'étiquette (« dès 8 mois »…)."
+msgstr "ce pot est proposé à tous les enfants. Recopie l'âge de l'étiquette (« dès 8 mois »…)."
+
 #: src/server/menu.ts
 msgid "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
 msgstr "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
@@ -668,6 +771,10 @@ msgstr "Choisis l'enfant pour voir son menu."
 #: src/components/scan/NewCodeForm.tsx
 msgid "choisis le produit"
 msgstr "choisis le produit"
+
+#: src/components/product/AgeSheet.tsx
+msgid "Choisis un âge"
+msgstr "Choisis un âge"
 
 #: src/routes/reglages.tsx
 msgid "Choix mémorisé sur cet appareil."
@@ -844,6 +951,14 @@ msgstr "Démarrer la caméra"
 msgid "Déplacer le code ici"
 msgstr "Déplacer le code ici"
 
+#: src/components/menu/MealCell.tsx
+msgid "dès {allowedAge} mois · autorisé"
+msgstr "dès {allowedAge} mois · autorisé"
+
+#: src/server/menu-logic.ts
+msgid "dès {minAge} mois"
+msgstr "dès {minAge} mois"
+
 #: src/routes/index.tsx
 msgid "des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !"
 msgstr "des pots végétariens du midi les remplacent {fallbackList}. Pense à en racheter !"
@@ -857,8 +972,16 @@ msgid "Désactivé : jamais tiré au sort, mais toujours disponible en remplacem
 msgstr "Désactivé : jamais tiré au sort, mais toujours disponible en remplacement."
 
 #: src/components/scan/NewCodeForm.tsx
+msgid "Deviné d'après Open Food Facts : <0>{offAge}</0>. Vérifie avant d'enregistrer."
+msgstr "Deviné d'après Open Food Facts : <0>{offAge}</0>. Vérifie avant d'enregistrer."
+
+#: src/components/scan/NewCodeForm.tsx
 msgid "Devinés d'après le nom ({matched}) : <0>{guessSlot} · {guessCategory}</0>. Vérifie avant d'enregistrer."
 msgstr "Devinés d'après le nom ({matched}) : <0>{guessSlot} · {guessCategory}</0>. Vérifie avant d'enregistrer."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Devinés d'après le nom ({matched}) et Open Food Facts : <0>{guessSlot} · {guessCategory} · {offAge}</0>. Vérifie avant d'enregistrer."
+msgstr "Devinés d'après le nom ({matched}) et Open Food Facts : <0>{guessSlot} · {guessCategory} · {offAge}</0>. Vérifie avant d'enregistrer."
 
 #: src/lib/categories.ts
 msgid "Dinde"
@@ -1024,6 +1147,10 @@ msgstr "il manque le nom"
 msgid "il manque le prénom"
 msgstr "il manque le prénom"
 
+#: src/components/product/AgeCard.tsx
+msgid "Il pourra être tiré au sort malgré son âge."
+msgstr "Il pourra être tiré au sort malgré son âge."
+
 #: src/routes/index.tsx
 msgid "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reservedStock, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
 msgstr "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock, dont {reservedStock, plural, one {# déjà prévu} other {# déjà prévus}} dans un autre menu. Génère un menu : 14 pots, midi et soir, du lundi au dimanche."
@@ -1035,6 +1162,10 @@ msgstr "Il y a {stockTotal, plural, one {# pot} other {# pots}} en stock. Génè
 #: src/routes/index.tsx
 msgid "Impossible."
 msgstr "Impossible."
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "Inconnu : ce pot sera proposé à tous les enfants. Recopie l'âge de l'étiquette s'il y est."
+msgstr "Inconnu : ce pot sera proposé à tous les enfants. Recopie l'âge de l'étiquette s'il y est."
 
 #: src/components/profile/ProfileForm.tsx
 #: src/server/children.ts
@@ -1050,9 +1181,25 @@ msgstr "Inventaire"
 msgid "Inventaire en cours :"
 msgstr "Inventaire en cours :"
 
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Jamais tirés au sort. Tu peux quand même les choisir ici, ou les autoriser sur leur fiche."
+msgstr "Jamais tirés au sort. Tu peux quand même les choisir ici, ou les autoriser sur leur fiche."
+
+#: src/components/product/AgeSheet.tsx
+msgid "Je ne sais pas (âge inconnu)"
+msgstr "Je ne sais pas (âge inconnu)"
+
 #: src/routes/stock.tsx
 msgid "L'action n'a pas pu être faite"
 msgstr "L'action n'a pas pu être faite"
+
+#: src/routes/produit.$id.tsx
+msgid "l’âge recommandé"
+msgstr "l’âge recommandé"
+
+#: src/routes/produit.$id.tsx
+msgid "l’autorisation malgré l’âge"
+msgstr "l’autorisation malgré l’âge"
 
 #: src/routes/enfants.$id.tsx
 msgid "l'avatar"
@@ -1327,6 +1474,14 @@ msgstr "Les pots disponibles n'ont pas pu être chargés, réessaie dans un inst
 msgid "Les pots du soir sont toujours végétariens : la catégorie suit le créneau."
 msgstr "Les pots du soir sont toujours végétariens : la catégorie suit le créneau."
 
+#: src/routes/index.tsx
+msgid "Les pots ne sont pas filtrés selon son âge. <0>Ajouter sa date de naissance</0>"
+msgstr "Les pots ne sont pas filtrés selon son âge. <0>Ajouter sa date de naissance</0>"
+
+#: src/components/scan/NewCodeForm.tsx
+msgid "lu sur Open Food Facts"
+msgstr "lu sur Open Food Facts"
+
 #: src/lib/ratings.ts
 msgid "mangé sans enthousiasme"
 msgstr "mangé sans enthousiasme"
@@ -1582,6 +1737,10 @@ msgstr "Pack de {guessedUnits} détecté ({quantity})"
 #: src/routes/produit.$id.tsx
 msgid "Pack de {packSize}"
 msgstr "Pack de {packSize}"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Pas adaptés à {childName} · {age}"
+msgstr "Pas adaptés à {childName} · {age}"
 
 #: src/lib/ratings.ts
 msgid "Pas aimé"
@@ -1841,6 +2000,10 @@ msgstr "Recherche du pot…"
 msgid "Recherche sur Open Food Facts…"
 msgstr "Recherche sur Open Food Facts…"
 
+#: src/components/product/AgeSheet.tsx
+msgid "Recopie l'âge de l'étiquette : « dès 8 mois », « 8 m+ »…"
+msgstr "Recopie l'âge de l'étiquette : « dès 8 mois », « 8 m+ »…"
+
 #: src/routes/__root.tsx
 msgid "Réessaie dans un instant."
 msgstr "Réessaie dans un instant."
@@ -1892,6 +2055,10 @@ msgstr "Remplacer le soir"
 #: src/components/menu/MealCell.tsx
 msgid "Remplacer le soir de {day}"
 msgstr "Remplacer le soir de {day}"
+
+#: src/components/product/AgeCard.tsx
+msgid "Renseigner l'âge"
+msgstr "Renseigner l'âge"
 
 #: src/routes/stock_.inventaire.tsx
 msgid "Repas d'aujourd'hui déjà servis ?"
@@ -2164,6 +2331,10 @@ msgstr "Touche la note choisie pour l’enlever."
 msgid "Touche le nombre pour le taper (après un inventaire)."
 msgstr "Touche le nombre pour le taper (après un inventaire)."
 
+#: src/components/product/AgeCard.tsx
+msgid "Touche pour corriger."
+msgstr "Touche pour corriger."
+
 #: src/routes/enfants.index.tsx
 msgid "Touche un profil pour le modifier."
 msgstr "Touche un profil pour le modifier."
@@ -2171,6 +2342,14 @@ msgstr "Touche un profil pour le modifier."
 #: src/routes/stock.tsx
 msgid "Tous"
 msgstr "Tous"
+
+#: src/components/product/AgeSheet.tsx
+msgid "Trop grand pour {youngList}, pas tiré au sort sauf si tu l'autorises."
+msgstr "Trop grand pour {youngList}, pas tiré au sort sauf si tu l'autorises."
+
+#: src/components/product/AgeCard.tsx
+msgid "Trop jeune pour ce pot : pas tiré au sort, sauf si tu l'autorises."
+msgstr "Trop jeune pour ce pot : pas tiré au sort, sauf si tu l'autorises."
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "Trouvé sur Open Food Facts"

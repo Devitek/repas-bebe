@@ -22,6 +22,8 @@ Tap a product to open its page. Changes are drafts: modified fields are marked *
 offers **Cancel** or **Save**. Leaving with unsaved changes asks first.
 
 - **Name, brand, slot and category** (dinner jars are always vegetarian).
+- **Recommended age**: « from N months », or unknown. For each child, the page says whether the jar
+  suits their age; for a child who is too young, **Allow in {name}'s menus** lets it be picked anyway.
 - **Stock**: − and +, or tap the number to type it after counting.
 - **Did they like it?** and **Offer in menus**: see
   [Ratings](/repas-bebe/guides/ratings/).

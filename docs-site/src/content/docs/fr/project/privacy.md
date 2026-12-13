@@ -23,7 +23,7 @@ qui collecte quoi que ce soit.
 ## Sur le téléphone
 
 La **photo et la date de naissance** de chaque enfant ne sont gardées que sur le téléphone (stockage
-local du navigateur), jamais sur le serveur. L'app installée garde aussi une copie des pages ouvertes,
+local du navigateur), jamais sur le serveur ; seul l'âge en mois est envoyé quand un menu est généré, et il n'est pas gardé. L'app installée garde aussi une copie des pages ouvertes,
 pour le hors ligne, et un inventaire en cours.
 Désinstaller l'app ou effacer les données du site les supprime.
 

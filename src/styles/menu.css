@@ -31,6 +31,7 @@
 /* ---------- Bandeaux ---------- */
 .menu-banners { display: flex; flex-direction: column; gap: var(--e-2); padding: 0 var(--e-4); }
 .menu-banners:not(:empty) { margin-bottom: var(--e-3); }
+.menu-banners__link { font-weight: 800; color: inherit; text-decoration: underline; }
 
 /* ---------- État vide ---------- */
 .menu-empty { padding: var(--e-3) var(--e-4) 0; }
@@ -128,6 +129,19 @@
 .alt__name { flex: 1; font: var(--t-nom); }
 .alt__dispo { flex: none; font-size: var(--fs-12); font-weight: 700; color: var(--texte-2); }
 .alt__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+/* Pots trop grands pour l'enfant (33a) : atténués, étiquette d'âge */
+.alt--too-big .thumb, .alt--too-big .alt__name { opacity: .6; }
+.remark--age { border-color: var(--alerte-texte); color: var(--alerte-texte); font-weight: 700; }
+.alt-sep {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px var(--e-3) 8px;
+  background: var(--sable-2); border-top: 1px solid var(--bord-doux);
+}
+.alt-sep__title {
+  font-size: var(--fs-12); font-weight: 800; line-height: 1.3;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--texte-3);
+}
+.alt-sep__help { font-size: var(--fs-12); font-weight: 500; line-height: 1.35; color: var(--texte-3); }
 .alt-more {
   min-height: 48px;
   border: none; border-top: 1px solid var(--bord-doux);

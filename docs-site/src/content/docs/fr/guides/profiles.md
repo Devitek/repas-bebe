@@ -30,12 +30,14 @@ gérer les profils ou ouvrir les **Réglages**. Avec un seul enfant, une roue ou
 - un **avatar** parmi dix illustrations, tiré au hasard et modifiable ; un avatar est obligatoire même
   avec une photo, car c'est lui que montrent tes autres appareils ;
 - une **photo** (facultative), prise ou choisie sur le téléphone ;
-- une **date de naissance** (facultative), pour afficher l'âge.
+- une **date de naissance** (facultative), pour afficher l'âge et écarter du menu les pots prévus pour
+  plus grands.
 
 :::note[Privé par conception]
 La photo et la date de naissance **restent sur le téléphone** où tu les as saisies : elles ne sont
 jamais envoyées au serveur. Sur un autre téléphone ou un ordinateur, l'enfant apparaît avec son avatar,
-et la date de naissance peut y être saisie à nouveau.
+et la date de naissance peut y être saisie à nouveau. Pour filtrer les pots selon l'âge, le téléphone
+n'envoie que l'âge en mois, pour ce calcul, et le serveur ne le garde pas.
 :::
 
 ## Menus et stock avec plusieurs enfants

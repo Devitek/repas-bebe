@@ -23,7 +23,8 @@ the spot; dinner jars are always vegetarian.
 ## Unknown barcode
 
 The app looks the barcode up on [Open Food Facts](https://world.openfoodfacts.org/) and fills in the
-name, brand, photo and number of jars ("2 x 200 g" means a pack of 2). The category and the slot are
+name, brand, photo and number of jars ("2 x 200 g" means a pack of 2). The **recommended age** (« dès 8 mois », from
+8 months) is read from Open Food Facts when it is there. The category and the slot are
 guessed from the French product name ("canard" means duck, "du soir" means a dinner jar); check them before saving.
 
 - **Jar and pack of the same product.** A jar and its pack usually have barcodes that differ by one

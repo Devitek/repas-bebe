@@ -37,6 +37,7 @@ Il est publié sur <https://devitek.github.io/repas-bebe/data/corrections.json>.
 | `category` | non | Protéine principale : `vege`, `poisson`, `boeuf`, `veau`, `agneau`, `poulet`, `dinde`, `porc`, `canard`, `autre`. |
 | `slot` | non | `midi` ou `soir`. |
 | `unitSize` | non | Contenance d'un pot, par exemple `200 g`. |
+| `minAgeMonths` | non | Âge recommandé en mois (« dès 8 mois » : `8`), de 1 à 48. |
 
 Une entrée ne contient **que ce qu'Open Food Facts a de faux ou de manquant** ; les champs absents
 laissent les données d'Open Food Facts telles quelles. Les textes font de 1 à 120 caractères.
