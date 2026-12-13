@@ -1,0 +1,42 @@
+---
+title: Repas Bébé
+description: Self-hosted baby food planner. Scan jars, keep an accurate stock and plan varied weekly menus, lunch and dinner.
+template: splash
+hero:
+  tagline: Scan your baby food jars, keep an accurate stock and get a varied weekly menu, lunch and dinner. Self-hosted, private, free.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Install it
+      link: /repas-bebe/start/install/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/Devitek/repas-bebe
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+  <Card title="Scan, it's in stock" icon="seti:image">
+    Point the phone camera at the barcode: the jar is added to the stock. Packs count all their jars.
+    Unknown products are filled in from [Open Food Facts](https://world.openfoodfacts.org/).
+  </Card>
+  <Card title="A varied week" icon="list-format">
+    One jar for lunch, one for dinner, Monday to Sunday. Meat, fish and vegetarian alternate, and two
+    similar dishes never follow each other.
+  </Card>
+  <Card title="Did they like it?" icon="star">
+    Rate each jar: loved, so-so or disliked. Favourites come back more often, disliked jars step aside.
+  </Card>
+  <Card title="Your data stays home" icon="seti:lock">
+    One small server on your own hardware, no account, no tracking. Works offline once installed on
+    the phone.
+  </Card>
+</CardGrid>
+
+![The weekly menu on a computer](../../assets/shots/menu-desktop.png)
+
+The interface is in French; this documentation is in [English](/repas-bebe/start/introduction/)
+and [French](/repas-bebe/fr/).

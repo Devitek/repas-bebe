@@ -1,0 +1,48 @@
+# Repas Bébé auto-hébergé : base PostgreSQL, migrations, application.
+#   docker compose up -d   →   http://localhost:3000
+# Mets l'app derrière un reverse proxy HTTPS : la caméra, l'installation sur
+# téléphone et la consultation hors ligne l'exigent.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: repas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: repas_bebe
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U repas -d repas_bebe']
+      interval: 5s
+      retries: 10
+
+  # Applique les migrations puis s'arrête (même image que l'app)
+  migrate:
+    image: ${REPAS_BEBE_IMAGE:-ghcr.io/devitek/repas-bebe:latest}
+    command: ['migrate.mjs']
+    environment:
+      DATABASE_URL: postgres://repas:${POSTGRES_PASSWORD:-change-me}@db:5432/repas_bebe
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: ${REPAS_BEBE_IMAGE:-ghcr.io/devitek/repas-bebe:latest}
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgres://repas:${POSTGRES_PASSWORD:-change-me}@db:5432/repas_bebe
+      # Source de la base partagée (utilisée seulement si activée dans l'app)
+      # SHARED_CORRECTIONS_URL: https://devitek.github.io/repas-bebe/data/corrections.json
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+
+volumes:
+  db-data:

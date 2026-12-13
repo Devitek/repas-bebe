@@ -1,0 +1,45 @@
+---
+title: Menu de la semaine
+description: Générer, ajuster et valider le menu de la semaine.
+---
+
+![Menu de la semaine](../../../../assets/shots/menu.png)
+
+## Générer le menu
+
+Dans l'onglet **Menu**, « Générer le menu » crée un brouillon pour la semaine : un pot le midi et un
+pot le soir, du lundi au dimanche, à partir des pots en stock.
+
+- **Le midi** suit une rotation : environ trois viandes de types différents, deux poissons et deux pots
+  végétariens, jamais le même type deux jours de suite ni deux plats proches à la suite (une bolognaise
+  bœuf puis une bolognaise végétale sont considérées comme proches).
+- **Le soir** utilise les pots du soir, toujours végétariens. S'il n'y en a plus, un pot végétarien du
+  midi les remplace, avec un avertissement.
+- Les pots « Adoré » reviennent un peu plus souvent, les pots « Pas aimé » passent derrière. Un pot
+  retiré des menus n'est jamais tiré au sort.
+- Le menu ne prévoit jamais plus de pots que le stock.
+
+« Régénérer » tire un autre menu parmi les meilleurs.
+
+## Remplacer un pot
+
+Touche un repas pour ouvrir « Remplacer ». La première suggestion (★) est la plus adaptée ; les autres
+indiquent pourquoi elles le sont moins : proche de la veille ou du lendemain, même type qu'un jour
+voisin, déjà prévu deux fois cette semaine, pot du midi servi le soir… Touche un pot pour l'échanger ;
+« Annuler » dans le toast revient en arrière.
+
+![Remplacer un pot](../../../../assets/shots/replace.png)
+
+Touche la photo du pot pour l'agrandir, avec un lien vers sa fiche.
+
+## Valider
+
+« Valider · retirer 14 pots » retire les pots prévus du stock. Un menu validé ne peut plus être
+régénéré, mais tu peux encore remplacer un pot : l'ancien revient dans le stock, le nouveau en sort.
+
+## Les autres semaines
+
+Les flèches ‹ › passent d'une semaine à l'autre ; l'adresse garde la semaine (`/?semaine=2026-11-23`),
+tu peux la mettre en favori. La semaine suivante peut se préparer avant de valider la semaine en
+cours : les pots déjà prévus dans un menu non validé ne sont pas proposés deux fois. Les semaines
+passées sont en lecture seule, mais tu peux toujours y noter les pots.

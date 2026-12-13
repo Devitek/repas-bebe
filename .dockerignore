@@ -7,3 +7,5 @@ dist
 .git
 README.md
 docs
+docs-site
+compose.yaml
