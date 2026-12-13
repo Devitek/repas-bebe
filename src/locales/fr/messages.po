@@ -33,6 +33,22 @@ msgid "« {word} »"
 msgstr "« {word} »"
 
 #: src/routes/index.tsx
+msgid "« Finalement servi » n'a pas pu être annulé, réessaie dans un instant."
+msgstr "« Finalement servi » n'a pas pu être annulé, réessaie dans un instant."
+
+#: src/routes/index.tsx
+msgid "« Pas servi » n'a pas pu être annulé, réessaie dans un instant."
+msgstr "« Pas servi » n'a pas pu être annulé, réessaie dans un instant."
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "(menu non validé). Il ne demandera pas « Il a aimé ? »."
+msgstr "(menu non validé). Il ne demandera pas « Il a aimé ? »."
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "(menu validé). Il ne demandera pas « Il a aimé ? »."
+msgstr "(menu validé). Il ne demandera pas « Il a aimé ? »."
+
+#: src/routes/index.tsx
 msgid "{adjusted, plural, one {· # ajustement} other {· # ajustements}}"
 msgstr "{adjusted, plural, one {· # ajustement} other {· # ajustements}}"
 
@@ -65,6 +81,10 @@ msgstr "{changeCount, plural, one {# modification non enregistrée} other {# mod
 #: src/routes/produit.$id.tsx
 msgid "{childName} · {slotLabel}"
 msgstr "{childName} · {slotLabel}"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "{childName} n'a rien mangé à ce repas."
+msgstr "{childName} n'a rien mangé à ce repas."
 
 #: src/routes/produit.$id.tsx
 msgid "{codeCount, plural, one {# code} other {# codes · 1 produit}}"
@@ -131,6 +151,7 @@ msgid "{dayLong} soir :"
 msgstr "{dayLong} soir :"
 
 #: src/components/menu/AwaySheet.tsx
+#: src/components/menu/NotServedSheet.tsx
 #: src/components/menu/ReplaceSheet.tsx
 msgid "{dayText} · midi"
 msgstr "{dayText} · midi"
@@ -140,6 +161,7 @@ msgid "{dayText} · midi · aujourd'hui"
 msgstr "{dayText} · midi · aujourd'hui"
 
 #: src/components/menu/AwaySheet.tsx
+#: src/components/menu/NotServedSheet.tsx
 #: src/components/menu/ReplaceSheet.tsx
 msgid "{dayText} · soir"
 msgstr "{dayText} · soir"
@@ -218,6 +240,10 @@ msgid "{planned, plural, one {dont # prévu au menu} other {dont # prévus au me
 msgstr "{planned, plural, one {dont # prévu au menu} other {dont # prévus au menu}}"
 
 #: src/routes/index.tsx
+msgid "{pot} · {inStock} en stock"
+msgstr "{pot} · {inStock} en stock"
+
+#: src/routes/index.tsx
 msgid "{potCount, plural, one {✓ Menu validé · # pot retiré du stock} other {✓ Menu validé · # pots retirés du stock}}"
 msgstr "{potCount, plural, one {✓ Menu validé · # pot retiré du stock} other {✓ Menu validé · # pots retirés du stock}}"
 
@@ -244,6 +270,10 @@ msgstr "{productStock} en stock"
 #: src/components/menu/PlanningSheet.tsx
 msgid "{range} · {childName}"
 msgstr "{range} · {childName}"
+
+#: src/components/menu/MealCell.tsx
+msgid "{reason} · « {note} »"
+msgstr "{reason} · « {note} »"
 
 #: src/routes/enfants.$id.tsx
 msgid "{returned, plural, one {Profil de {deletedName} supprimé · # pot revient dans le placard} other {Profil de {deletedName} supprimé · # pots reviennent dans le placard}}"
@@ -640,6 +670,10 @@ msgstr "aucun pot {a} ni {b} ni {c} en stock pour le midi. Certains pots revienn
 msgid "Aucun pot disponible"
 msgstr "Aucun pot disponible"
 
+#: src/server/menu.ts
+msgid "Aucun pot n'était prévu à ce repas."
+msgstr "Aucun pot n'était prévu à ce repas."
+
 #: src/routes/stock.tsx
 msgid "Aucun pot ne correspond à « {query} »."
 msgstr "Aucun pot ne correspond à « {query} »."
@@ -680,6 +714,10 @@ msgstr "Autre âge"
 #: src/components/product/AgeSheet.tsx
 msgid "Autre âge, en mois"
 msgstr "Autre âge, en mois"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Autre chose donné"
+msgstr "Autre chose donné"
 
 #: src/routes/produit.$id.tsx
 msgid "avant : {originalStock}"
@@ -833,10 +871,18 @@ msgstr "Ce prénom est trop long."
 msgid "Ce profil n'existe plus."
 msgstr "Ce profil n'existe plus."
 
+#: src/server/menu.ts
+msgid "Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi."
+msgstr "Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi."
+
 #: src/components/menu/AwaySheet.tsx
 #: src/server/menu.ts
 msgid "Ce repas est passé : il ne peut plus être changé."
 msgstr "Ce repas est passé : il ne peut plus être changé."
+
+#: src/server/menu.ts
+msgid "Ce repas n'a pas encore eu lieu."
+msgstr "Ce repas n'a pas encore eu lieu."
 
 #: src/components/profile/ProfileForm.tsx
 msgid "Cette date est dans le futur. Vérifie l'année ?"
@@ -1220,6 +1266,7 @@ msgstr "en stock dans l'app mais pas scannés"
 msgid "Enfants"
 msgstr "Enfants"
 
+#: src/components/menu/NotServedSheet.tsx
 #: src/components/product/CodeSheet.tsx
 #: src/components/scan/NewCodeForm.tsx
 #: src/routes/enfants.$id.tsx
@@ -1252,6 +1299,10 @@ msgstr "Enregistrer le code"
 msgid "Ex. Noé"
 msgstr "Ex. Noé"
 
+#: src/components/menu/NotServedSheet.tsx
+msgid "Ex. purée maison, resto avec mamie…"
+msgstr "Ex. purée maison, resto avec mamie…"
+
 #: src/routes/plannings.$id.tsx
 #: src/routes/plannings.nouveau.tsx
 msgid "Ex. Semaine crèche"
@@ -1273,6 +1324,10 @@ msgstr "Exclu cette semaine : {childName} ne mange pas à la maison ce soir-là.
 msgid "Exporter mes produits (JSON)"
 msgstr "Exporter mes produits (JSON)"
 
+#: src/components/menu/NotServedSheet.tsx
+msgid "Fait maison, repas dehors, autre pot…"
+msgstr "Fait maison, repas dehors, autre pot…"
+
 #: src/components/ui/BottomSheet.tsx
 msgid "Fermer"
 msgstr "Fermer"
@@ -1288,6 +1343,15 @@ msgstr "Fiche produit"
 #: src/routes/stock.tsx
 msgid "Filtrer le stock"
 msgstr "Filtrer le stock"
+
+#: src/components/menu/NotServedSheet.tsx
+#: src/routes/index.tsx
+msgid "Finalement servi"
+msgstr "Finalement servi"
+
+#: src/routes/index.tsx
+msgid "Finalement servi · pot retiré du stock"
+msgstr "Finalement servi · pot retiré du stock"
 
 #: src/components/MergeSheet.tsx
 msgid "Fusion…"
@@ -1634,6 +1698,10 @@ msgstr "le planning par défaut"
 msgid "Le planning par défaut ne peut pas être supprimé."
 msgstr "Le planning par défaut ne peut pas être supprimé."
 
+#: src/components/menu/NotServedSheet.tsx
+msgid "le pot est de nouveau retiré du stock"
+msgstr "le pot est de nouveau retiré du stock"
+
 #: src/routes/index.tsx
 msgid "Le pot n'a pas pu être remplacé"
 msgstr "Le pot n'a pas pu être remplacé"
@@ -1641,6 +1709,10 @@ msgstr "Le pot n'a pas pu être remplacé"
 #: src/routes/index.tsx
 msgid "Le pot n'a pas pu être remplacé, réessaie dans un instant."
 msgstr "Le pot n'a pas pu être remplacé, réessaie dans un instant."
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Le pot revient dans le stock"
+msgstr "Le pot revient dans le stock"
 
 #: src/routes/enfants.$id.tsx
 msgid "le prénom"
@@ -1670,6 +1742,22 @@ msgstr "Le remplacement n'a pas pu être annulé, réessaie dans un instant."
 #: src/lib/child.ts
 msgid "le renard"
 msgstr "le renard"
+
+#: src/routes/index.tsx
+msgid "Le repas n'a pas pu être marqué « Pas servi »"
+msgstr "Le repas n'a pas pu être marqué « Pas servi »"
+
+#: src/routes/index.tsx
+msgid "Le repas n'a pas pu être marqué « Pas servi », réessaie dans un instant."
+msgstr "Le repas n'a pas pu être marqué « Pas servi », réessaie dans un instant."
+
+#: src/routes/index.tsx
+msgid "Le repas n'a pas pu être marqué servi"
+msgstr "Le repas n'a pas pu être marqué servi"
+
+#: src/routes/index.tsx
+msgid "Le repas n'a pas pu être marqué servi, réessaie dans un instant."
+msgstr "Le repas n'a pas pu être marqué servi, réessaie dans un instant."
 
 #: src/routes/index.tsx
 msgid "Le repas n'a pas pu être réintégré"
@@ -1707,6 +1795,10 @@ msgstr "Le stock de petits pots et le menu de la semaine, midi et soir."
 #: src/routes/stock.tsx
 msgid "Le stock n'a pas pu être modifié"
 msgstr "Le stock n'a pas pu être modifié"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Le stock ne bouge pas"
+msgstr "Le stock ne bouge pas"
 
 #: src/components/profile/DeleteChildSheet.tsx
 msgid "Le stock ne bouge pas."
@@ -1850,6 +1942,10 @@ msgstr "Modifier le code du pack"
 msgid "Modifier le code du pot unitaire"
 msgstr "Modifier le code du pot unitaire"
 
+#: src/components/menu/NotServedSheet.tsx
+msgid "Modifier le motif ou la note"
+msgstr "Modifier le motif ou la note"
+
 #: src/routes/plannings.$id.tsx
 msgid "Modifier le planning"
 msgstr "Modifier le planning"
@@ -1861,6 +1957,14 @@ msgstr "Modifier le profil de {name}"
 #: src/components/menu/PlanningSheet.tsx
 msgid "Modifier les plannings"
 msgstr "Modifier les plannings"
+
+#: src/routes/index.tsx
+msgid "Motif enregistré"
+msgstr "Motif enregistré"
+
+#: src/server/menu.ts
+msgid "Motif inconnu"
+msgstr "Motif inconnu"
 
 #: src/components/Nav.tsx
 msgid "Navigation principale"
@@ -1913,6 +2017,14 @@ msgstr "Nombre de pots avec ce code"
 #: src/server/inventory.ts
 msgid "Nombre de pots invalide"
 msgstr "Nombre de pots invalide"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Note : « {note} »"
+msgstr "Note : « {note} »"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Note <0>· facultatif</0>"
+msgstr "Note <0>· facultatif</0>"
 
 #: src/components/rating/useRate.tsx
 msgid "Noté <0>{label}</0> : {name}"
@@ -2122,6 +2234,11 @@ msgstr "Pas encore noté."
 msgid "Pas le même"
 msgstr "Pas le même"
 
+#: src/components/menu/NotServedSheet.tsx
+#: src/components/menu/ReplaceSheet.tsx
+msgid "Pas servi"
+msgstr "Pas servi"
+
 #: src/routes/stock_.inventaire.tsx
 msgid "Pas trouvés"
 msgstr "Pas trouvés"
@@ -2221,6 +2338,18 @@ msgstr "pot du midi"
 #: src/components/scan/ResultCards.tsx
 msgid "Pot du soir → toujours végétarien."
 msgstr "Pot du soir → toujours végétarien."
+
+#: src/routes/index.tsx
+msgid "Pot remis en stock"
+msgstr "Pot remis en stock"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Pot remis en stock {day} midi."
+msgstr "Pot remis en stock {day} midi."
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Pot remis en stock {day} soir."
+msgstr "Pot remis en stock {day} soir."
 
 #: src/routes/index.tsx
 msgid "Pot remplacé"
@@ -2344,6 +2473,10 @@ msgstr "Proposer dans les menus de {kidName}"
 #: src/routes/produit.$id.tsx
 msgid "Proposer une correction"
 msgstr "Proposer une correction"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Que s'est-il passé ?"
+msgstr "Que s'est-il passé ?"
 
 #: src/routes/enfants.index.tsx
 msgid "Qui mange ?"
@@ -2469,6 +2602,18 @@ msgstr "Repas d'aujourd'hui déjà servis ?"
 msgid "Repas marqué « Pas à la maison »"
 msgstr "Repas marqué « Pas à la maison »"
 
+#: src/routes/index.tsx
+msgid "Repas marqué « Pas servi »"
+msgstr "Repas marqué « Pas servi »"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Repas sauté"
+msgstr "Repas sauté"
+
+#: src/components/menu/ReplaceSheet.tsx
+msgid "repas sauté, autre chose…"
+msgstr "repas sauté, autre chose…"
+
 #: src/routes/stock_.inventaire.tsx
 msgid "Reprendre"
 msgstr "Reprendre"
@@ -2544,6 +2689,10 @@ msgstr "Retirer un ({label})"
 #: src/routes/index.tsx
 msgid "Revenir à cette semaine"
 msgstr "Revenir à cette semaine"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Rien mangé à ce repas."
+msgstr "Rien mangé à ce repas."
 
 #: src/components/ui/Badges.tsx
 msgid "Rupture"
@@ -2844,6 +2993,14 @@ msgstr "Utiliser par défaut"
 #: src/routes/index.tsx
 msgid "Validation…"
 msgstr "Validation…"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Valider"
+msgstr "Valider"
+
+#: src/components/menu/NotServedSheet.tsx
+msgid "Valider · remettre le pot en stock"
+msgstr "Valider · remettre le pot en stock"
 
 #: src/routes/index.tsx
 msgid "Variété limitée :"

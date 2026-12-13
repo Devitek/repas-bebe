@@ -37,4 +37,5 @@ Rien ne change tant que tu n'as pas appliqué. Le récapitulatif montre :
 
 Un menu validé retire ses pots du stock tout de suite, alors qu'ils restent dans le placard jusqu'au
 repas. Le nouveau stock vaut donc **les pots comptés moins ceux des repas validés encore à venir**. Les
-repas passés qui n'ont pas été mangés (pot échangé contre un autre) sont rattrapés automatiquement.
+repas passés qui n'ont pas été mangés (pot échangé contre un autre) sont rattrapés automatiquement, et
+les repas marqués **Pas servi** ne comptent pas comme à venir.

@@ -58,6 +58,15 @@ quand même les choisir à la main.
 
 Touche la photo du pot pour l'agrandir, avec un lien vers sa fiche.
 
+## Un pot pas servi
+
+Le bébé a sauté un repas, ou a mangé autre chose (purée maison, repas dehors, autre pot) ? Touche le
+repas, puis **Pas servi**, et choisis **Repas sauté** ou **Autre chose donné**, avec une note
+facultative. Si le menu était validé, le pot revient dans le stock ; **Annuler** dans le toast, ou
+**Finalement servi** sur le repas, revient en arrière. Un repas pas servi ne demande plus « Il a aimé ? ».
+C'est possible pour les repas passés et ceux du jour, y compris la semaine précédente (le dîner du
+dimanche, signalé le lundi).
+
 ## Valider
 
 « Valider · retirer 14 pots » retire les pots prévus du stock. Un menu validé ne peut plus être

@@ -4,7 +4,7 @@ import { msg, t } from '@lingui/core/macro'
 import { eq, gte, ne, and, or, sql, asc, count, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
 import { products, menus, menuEntries, children, childProducts } from '../db/schema'
-import type { ChildProduct } from '../db/schema'
+import type { ChildProduct, SkipReason } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { productsForChild, requireChild } from './children-store'
 import { ensurePlannings, saveWeekHome, weekHome } from './plannings-store'
@@ -159,6 +159,8 @@ async function getMenuPayload(menuId: number) {
       productRating: childProducts.rating,
       productInMenus: sql<boolean | null>`coalesce(${childProducts.inMenus}, true)`,
       productMinAge: products.minAgeMonths,
+      skipReason: menuEntries.skipReason,
+      skipNote: menuEntries.skipNote,
       productAgeAllowed: sql<boolean | null>`coalesce(${childProducts.ageAllowed}, false)`,
     })
     .from(menuEntries)
@@ -311,6 +313,7 @@ export const replaceEntry = createServerFn({ method: 'POST' })
     const i18n = serverI18n()
     const ctx = await loadEntryContext(i18n, data.entryId)
     if (isPastWeek(ctx.menu.weekStart)) throw new Error(i18n._(PAST_WEEK))
+    if (ctx.entry.skipReason) throw new Error(t(i18n)`Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi.`)
     const allowed = rankAlternatives({
       slot: ctx.entry.slot,
       dayIndex: ctx.dayIndex,
@@ -360,7 +363,8 @@ export const validateMenu = createServerFn({ method: 'POST' })
       .where(eq(menuEntries.menuId, data.menuId))
 
     for (const entry of entries) {
-      if (entry.productId) {
+      // Un repas déjà marqué « Pas servi » ne retire rien du stock
+      if (entry.productId && !entry.skipReason) {
         await db
           .update(products)
           .set({ stock: sql`GREATEST(${products.stock} - 1, 0)` })
@@ -412,10 +416,14 @@ async function reconcileMenu(
       if (!now) {
         if (!entry.productId) continue
         await db.transaction(async (tx) => {
-          if (menu.status === 'validated') {
+          // Un pot « Pas servi » est déjà revenu en stock
+          if (menu.status === 'validated' && !entry.skipReason) {
             await tx.update(products).set({ stock: sql`${products.stock} + 1` }).where(eq(products.id, entry.productId!))
           }
-          await tx.update(menuEntries).set({ productId: null }).where(eq(menuEntries.id, entry.id))
+          await tx
+            .update(menuEntries)
+            .set({ productId: null, skipReason: null, skipNote: null })
+            .where(eq(menuEntries.id, entry.id))
         })
         continue
       }
@@ -486,4 +494,54 @@ export const setMealHome = createServerFn({ method: 'POST' })
     await saveWeekHome(child.id, weekStart, current.planningId, after)
     await reconcileMenu(child.id, weekStart, current.mask, after, ageOf(data), data.productId)
     return { ok: true }
+  })
+
+// ---------- Pot non servi ----------
+
+const SKIP_REASONS: SkipReason[] = ['repas_saute', 'autre_chose']
+
+/**
+ * « Pas servi » (repas passé ou du jour) : motif et note facultative. Si le menu
+ * était validé, le pot revient dans le stock. Rappeler avec un autre motif ou
+ * une autre note modifie seulement le motif.
+ */
+export const markNotServed = createServerFn({ method: 'POST' })
+  .validator((data: { entryId: number; reason: SkipReason; note?: string | null; today: string }) => data)
+  .handler(async ({ data }) => {
+    const i18n = serverI18n()
+    if (!SKIP_REASONS.includes(data.reason)) throw new Error(t(i18n)`Motif inconnu`)
+    const note = data.note?.trim().slice(0, 200) || null
+    const [entry] = await db.select().from(menuEntries).where(eq(menuEntries.id, data.entryId))
+    if (!entry) throw new Error(t(i18n)`Créneau introuvable`)
+    if (entry.day > data.today) throw new Error(t(i18n)`Ce repas n'a pas encore eu lieu.`)
+    if (!entry.productId) throw new Error(t(i18n)`Aucun pot n'était prévu à ce repas.`)
+    const [menu] = await db.select().from(menus).where(eq(menus.id, entry.menuId))
+    await db.transaction(async (tx) => {
+      if (!entry.skipReason && menu.status === 'validated') {
+        await tx.update(products).set({ stock: sql`${products.stock} + 1` }).where(eq(products.id, entry.productId!))
+      }
+      await tx.update(menuEntries).set({ skipReason: data.reason, skipNote: note }).where(eq(menuEntries.id, entry.id))
+    })
+    return getMenuPayload(menu.id)
+  })
+
+/** « Finalement servi » : annule « Pas servi » (le pot est de nouveau retiré du stock si le menu est validé). */
+export const markServed = createServerFn({ method: 'POST' })
+  .validator((data: { entryId: number }) => data)
+  .handler(async ({ data }) => {
+    const i18n = serverI18n()
+    const [entry] = await db.select().from(menuEntries).where(eq(menuEntries.id, data.entryId))
+    if (!entry) throw new Error(t(i18n)`Créneau introuvable`)
+    const [menu] = await db.select().from(menus).where(eq(menus.id, entry.menuId))
+    if (!entry.skipReason) return getMenuPayload(menu.id)
+    await db.transaction(async (tx) => {
+      if (menu.status === 'validated' && entry.productId) {
+        await tx
+          .update(products)
+          .set({ stock: sql`GREATEST(${products.stock} - 1, 0)` })
+          .where(eq(products.id, entry.productId))
+      }
+      await tx.update(menuEntries).set({ skipReason: null, skipNote: null }).where(eq(menuEntries.id, entry.id))
+    })
+    return getMenuPayload(menu.id)
   })

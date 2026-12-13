@@ -7,6 +7,8 @@ import {
   generateMenu,
   getMenuForWeek,
   getWeekInfo,
+  markNotServed,
+  markServed,
   replaceEntry,
   setMealHome,
   setWeekPlanning,
@@ -18,6 +20,8 @@ import { ChildSwitcher } from '../components/profile/ChildSwitcher'
 import { ReplaceSheet } from '../components/menu/ReplaceSheet'
 import { PhotoLightbox } from '../components/menu/PhotoLightbox'
 import { AwaySheet } from '../components/menu/AwaySheet'
+import { NotServedSheet, SkippedSheet } from '../components/menu/NotServedSheet'
+import type { SkipReason } from '../db/schema'
 import type { AwayCell } from '../components/menu/AwaySheet'
 import { PlanningSheet } from '../components/menu/PlanningSheet'
 import { MenuIcon } from '../components/menu/icons'
@@ -62,9 +66,15 @@ function MenuPage() {
   const router = useRouter()
   const toast = useToast()
   const today = useToday()
-  const [busy, setBusy] = useState<null | 'generate' | 'validate' | 'replace' | 'home' | 'planning'>(null)
+  const [busy, setBusy] = useState<null | 'generate' | 'validate' | 'replace' | 'home' | 'planning' | 'skip'>(null)
   const [error, setError] = useState<BannerState>(null)
   const [sheetId, setSheetId] = useState<number | null>(null)
+  // Feuille ouverte sur une case « Pas servi » (32d) plutôt que la feuille du
+  // repas : fixé à l'ouverture, pour que la feuille ne bascule pas pendant
+  // « Finalement servi ».
+  const [sheetSkipped, setSheetSkipped] = useState(false)
+  // Feuille « Pas servi » (32b) : case concernée
+  const [nsId, setNsId] = useState<number | null>(null)
   const [photoId, setPhotoId] = useState<number | null>(null)
   const [rateId, setRateId] = useState<number | null>(null)
   const [awayCell, setAwayCell] = useState<AwayCell | null>(null)
@@ -95,16 +105,21 @@ function MenuPage() {
   const homeMeals = homeCount(home.mask)
   const adjusted = adjustedCount(home.mask, home.planningMask)
   const homeOf = (e: MenuEntry) => cellHome(home, weekStart, e.day, e.slot)
-  const potCount = entries.filter((e) => e.productId && homeOf(e).home).length
+  // Pots que la validation retirera du stock (les cases « Pas servi » n'en retirent pas)
+  const potCount = entries.filter((e) => e.productId && !e.skipReason && homeOf(e).home).length
   // Aujourd'hui et les jours à venir (semaine non passée) se changent encore
   const fromDay = readOnly ? 7 : firstEditableDay(weekStart, today)
   const editableDay = (day: string) => !readOnly && !!today && day >= today
+  // « Pas servi » : repas passé ou du jour, à la maison, avec un pot. Possible
+  // aussi sur une semaine passée (le dîner de dimanche, signalé lundi).
+  const canSkip = (e: MenuEntry) => !!today && e.day <= today && !!e.productId && !e.skipReason && homeOf(e).home
   const { stockTotal, reserved: reservedStock } = week
 
   // Changement de semaine : on referme feuilles et bandeau d'erreur
   useEffect(() => {
     setError(null)
     setSheetId(null)
+    setNsId(null)
     setPhotoId(null)
     setRateId(null)
     setAwayCell(null)
@@ -134,7 +149,10 @@ function MenuPage() {
   const sheetEntry = entries.find((e) => e.id === sheetId) ?? null
   const photoEntry = entries.find((e) => e.id === photoId) ?? null
   const rateEntry = entries.find((e) => e.id === rateId) ?? null
-  const promptEntry = useRatePrompt(entries)
+  const nsEntry = entries.find((e) => e.id === nsId) ?? null
+  // « Il a aimé ? » ne porte jamais sur un pot non servi
+  const servedEntries = useMemo(() => entries.filter((e) => !e.skipReason), [entries])
+  const promptEntry = useRatePrompt(servedEntries)
   // Pots réservés par d'autres menus non validés : ceux de cet enfant (autres
   // semaines) en un bandeau, puis un bandeau par menu d'un autre enfant.
   const reserved = menuData?.reservedWeeks ?? []
@@ -296,6 +314,99 @@ function MenuPage() {
     })
   }
 
+  // « Pas servi » (32b) : la case passe aussitôt en « Pas servi » ; si le menu
+  // est validé, le pot revient dans le stock (toast 32c, « Annuler »).
+  // Rappelé sur une case déjà non servie : seuls le motif et la note changent.
+  const notServed = async (entry: MenuEntry, reason: SkipReason, note: string) => {
+    const editing = !!entry.skipReason
+    const wasValidated = status === 'validated'
+    let stock = null as number | null
+    const ok = await run(
+      'skip',
+      async () => {
+        const res = await markNotServed({
+          data: { entryId: entry.id, reason, note: note || null, today: isoLocal(new Date()) },
+        })
+        stock = res?.entries.find((x) => x.id === entry.id)?.productStock ?? null
+      },
+      t`Le repas n'a pas pu être marqué « Pas servi », réessaie dans un instant.`,
+    )
+    if (!ok) {
+      toast({
+        kind: 'erreur',
+        message: t`Le repas n'a pas pu être marqué « Pas servi »`,
+        action: { label: t`Réessayer`, onClick: () => void notServed(entry, reason, note) },
+      })
+      return
+    }
+    setNsId(null)
+    if (editing) {
+      toast({ kind: 'neutre', message: t`Motif enregistré` })
+      return
+    }
+    const pot = entry.productName ?? ''
+    const inStock = stock
+    toast({
+      kind: 'neutre',
+      message: wasValidated ? (
+        <>
+          <Trans>Pot remis en stock</Trans>
+          <span className="menu-toast__sub">
+            {inStock !== null ? <Trans>{pot} · {inStock} en stock</Trans> : pot}
+          </span>
+        </>
+      ) : (
+        t`Repas marqué « Pas servi »`
+      ),
+      action: {
+        label: t`Annuler`,
+        onClick: () =>
+          void run(
+            'skip',
+            () => markServed({ data: { entryId: entry.id } }),
+            t`« Pas servi » n'a pas pu être annulé, réessaie dans un instant.`,
+          ),
+      },
+    })
+  }
+
+  // « Finalement servi » (32d) : le pot est de nouveau retiré du stock si le
+  // menu est validé ; « Annuler » remet le motif et la note.
+  const served = async (entry: MenuEntry) => {
+    const reason = entry.skipReason
+    const note = entry.skipNote
+    const wasValidated = status === 'validated'
+    const ok = await run(
+      'skip',
+      () => markServed({ data: { entryId: entry.id } }),
+      t`Le repas n'a pas pu être marqué servi, réessaie dans un instant.`,
+    )
+    if (!ok) {
+      toast({
+        kind: 'erreur',
+        message: t`Le repas n'a pas pu être marqué servi`,
+        action: { label: t`Réessayer`, onClick: () => void served(entry) },
+      })
+      return
+    }
+    setSheetId(null)
+    toast({
+      kind: 'neutre',
+      message: wasValidated ? t`Finalement servi · pot retiré du stock` : t`Finalement servi`,
+      action: reason
+        ? {
+            label: t`Annuler`,
+            onClick: () =>
+              void run(
+                'skip',
+                () => markNotServed({ data: { entryId: entry.id, reason, note, today: isoLocal(new Date()) } }),
+                t`« Finalement servi » n'a pas pu être annulé, réessaie dans un instant.`,
+              ),
+          }
+        : undefined,
+    })
+  }
+
   const applyPlanning = async (planningId: number) => {
     const name = week.plannings.find((p) => p.id === planningId)?.name ?? ''
     const ok = await run(
@@ -322,17 +433,28 @@ function MenuPage() {
   const openSheet = (id: number) => {
     setAwayCell(null)
     setPlanningOpen(false)
+    setNsId(null)
+    setSheetSkipped(!!entries.find((e) => e.id === id)?.skipReason)
     setSheetId(id)
   }
   const openAway = (cell: AwayCell) => {
     setSheetId(null)
+    setNsId(null)
     setPlanningOpen(false)
     setAwayCell(cell)
   }
   const openPlanning = () => {
     setSheetId(null)
+    setNsId(null)
     setAwayCell(null)
     setPlanningOpen(true)
+  }
+  // Feuille « Pas servi » (32b), depuis la feuille du repas ou « Modifier le motif ou la note »
+  const openNotServed = (id: number) => {
+    setSheetId(null)
+    setAwayCell(null)
+    setPlanningOpen(false)
+    setNsId(id)
   }
   // « Réintégrer un repas » (semaine sans repas à la maison) : premier repas à venir
   const firstUpcoming = () => {
@@ -378,7 +500,7 @@ function MenuPage() {
     const h = homeOf(e)
     const editable = editableDay(e.day)
     const away = h.home ? null : { adjusted: h.planned, planningName: home.planningName }
-    const selected = away ? awayCell?.day === e.day && awayCell.slot === e.slot : sheetId === e.id
+    const selected = away ? awayCell?.day === e.day && awayCell.slot === e.slot : sheetId === e.id || nsId === e.id
     return (
       <MealCell
         key={e.id}
@@ -391,7 +513,16 @@ function MenuPage() {
         onAway={
           away && editable ? () => openAway({ day: e.day, slot: e.slot, adjusted: h.planned, editable }) : undefined
         }
-        onReplace={readOnly ? undefined : () => openSheet(e.id)}
+        onReplace={
+          // Semaine passée : seulement « Pas servi » (ou sa feuille), pas de remplacement
+          !readOnly
+            ? () => openSheet(e.id)
+            : e.skipReason
+              ? () => openSheet(e.id)
+              : canSkip(e)
+                ? () => openNotServed(e.id)
+                : undefined
+        }
         onZoom={() => setPhotoId(e.id)}
         onRate={() => setRateId(e.id)}
       />
@@ -436,7 +567,7 @@ function MenuPage() {
     ) : null
 
   return (
-    <div className={`menu-page${sheetEntry || awayCell || planningOpen ? ' has-panel' : ''}`}>
+    <div className={`menu-page${sheetEntry || nsEntry || awayCell || planningOpen ? ' has-panel' : ''}`}>
       <div className="menu-main">
         <header className="menu-head">
           {/* Mobile : enfant courant au-dessus des flèches (sur ordinateur, dans la barre du haut) */}
@@ -696,15 +827,32 @@ function MenuPage() {
       {status !== 'validated' && !readOnly && <div className="menu-actions">{actions(false)}</div>}
 
       <ReplaceSheet
-        entry={sheetEntry}
+        entry={sheetSkipped ? null : sheetEntry}
         validated={status === 'validated'}
         busy={busy === 'replace' || busy === 'home'}
         ageMonths={ageMonths}
         childName={childName}
         today={today}
         onAway={sheetEntry && editableDay(sheetEntry.day) ? () => void markAway(sheetEntry) : undefined}
+        onNotServed={sheetEntry && canSkip(sheetEntry) ? () => openNotServed(sheetEntry.id) : undefined}
         onPick={(alt) => sheetEntry && void replace(sheetEntry, alt)}
         onClose={() => setSheetId(null)}
+      />
+      <SkippedSheet
+        entry={sheetSkipped ? sheetEntry : null}
+        validated={status === 'validated'}
+        busy={busy === 'skip'}
+        onEdit={!sheetEntry ? undefined : () => openNotServed(sheetEntry.id)}
+        onServed={!sheetEntry ? undefined : () => void served(sheetEntry)}
+        onClose={() => setSheetId(null)}
+      />
+      <NotServedSheet
+        entry={nsEntry}
+        validated={status === 'validated'}
+        childName={childName}
+        busy={busy === 'skip'}
+        onSubmit={(reason, note) => nsEntry && void notServed(nsEntry, reason, note)}
+        onClose={() => setNsId(null)}
       />
       <AwaySheet
         cell={awayCell}

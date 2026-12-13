@@ -30,6 +30,10 @@ export const slotEnum = pgEnum('meal_slot', ['midi', 'soir'])
 
 export const menuStatusEnum = pgEnum('menu_status', ['draft', 'validated'])
 
+// Repas prévu mais pas servi : repas sauté, ou autre chose donné (fait maison,
+// repas dehors, pot hors stock…)
+export const skipReasonEnum = pgEnum('skip_reason', ['repas_saute', 'autre_chose'])
+
 // Note du pot (« Il a aimé ? ») : une note par enfant et par produit, pas par
 // repas servi
 export const ratingEnum = pgEnum('rating', ['adore', 'bof', 'pas_aime'])
@@ -157,6 +161,10 @@ export const menuEntries = pgTable('menu_entries', {
   productId: integer('product_id').references(() => products.id, {
     onDelete: 'set null',
   }),
+  // « Pas servi » : motif (null = servi ou à venir) et note facultative. Le pot
+  // reste noté sur la case ; s'il avait été décompté, il est revenu en stock.
+  skipReason: skipReasonEnum('skip_reason'),
+  skipNote: text('skip_note'),
 })
 
 // Rapprochements refusés (« ce ne sont pas les mêmes produits ») :
@@ -185,6 +193,7 @@ export type Product = typeof products.$inferSelect
 export type Category = Product['category']
 export type Rating = (typeof ratingEnum.enumValues)[number]
 export type Avatar = (typeof AVATARS)[number]
+export type SkipReason = (typeof skipReasonEnum.enumValues)[number]
 export type Child = typeof children.$inferSelect
 export type Planning = typeof plannings.$inferSelect
 

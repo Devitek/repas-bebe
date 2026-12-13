@@ -37,4 +37,5 @@ Nothing changes until you apply. The summary shows:
 
 A validated menu takes its jars out of the stock right away, while they stay in the cupboard until the
 meal. So the new stock is **the counted jars minus the jars of the validated meals still to come**.
-Past meals that were not eaten (a jar swapped for another one) are caught up automatically.
+Past meals that were not eaten (a jar swapped for another one) are caught up automatically, and
+meals marked **Not served** are not counted as upcoming.

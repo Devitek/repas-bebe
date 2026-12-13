@@ -15,8 +15,9 @@ const VISIBLE = 5
 // l'enfant est connu, les pots trop grands viennent après une séparation
 // « Pas adaptés à … » (33a du brief n° 3).
 // C'est aussi la feuille du repas (32a) : en haut, les actions du repas
-// (« Pas à la maison » pour aujourd'hui et les jours à venir ; « Pas servi »
-// viendra à côté dans la même grille), puis « Remplacer par… ».
+// (« Pas servi » pour un repas passé ou du jour, « Pas à la maison » pour
+// aujourd'hui et les jours à venir : côte à côte aujourd'hui), puis
+// « Remplacer par… ».
 export function ReplaceSheet({
   entry,
   validated,
@@ -25,6 +26,7 @@ export function ReplaceSheet({
   childName,
   today = null,
   onAway,
+  onNotServed,
   onPick,
   onClose,
 }: {
@@ -38,6 +40,8 @@ export function ReplaceSheet({
   today?: string | null
   /** Action « Pas à la maison » (absente pour un repas passé). */
   onAway?: () => void
+  /** Action « Pas servi » (repas passé ou du jour, avec un pot). */
+  onNotServed?: () => void
   onPick: (alt: Alternative) => void
   onClose: () => void
 }) {
@@ -77,7 +81,7 @@ export function ReplaceSheet({
       : slot === 'midi'
         ? t`${dayText} · midi`
         : t`${dayText} · soir`
-  const hasActions = !!onAway
+  const hasActions = !!onAway || !!onNotServed
   // Pots adaptés à l'âge d'abord (suggestion en tête), puis les pots trop
   // grands non autorisés (le serveur les met en fin de liste), choisissables.
   const suited = alts?.filter((a) => !a.tooYoung) ?? []
@@ -135,8 +139,21 @@ export function ReplaceSheet({
     >
       {hasActions && (
         <>
-          {/* Une action : pleine largeur ; « Pas servi » s'ajoutera à côté */}
+          {/* Une action : pleine largeur ; deux : côte à côte */}
           <div className="act-grid">
+            {onNotServed && (
+              <button type="button" className="act" onClick={onNotServed} disabled={busy}>
+                <MenuIcon name="ban" size={22} />
+                <span className="act__text">
+                  <span className="act__title">
+                    <Trans>Pas servi</Trans>
+                  </span>
+                  <span className="act__sub">
+                    <Trans>repas sauté, autre chose…</Trans>
+                  </span>
+                </span>
+              </button>
+            )}
             {onAway && (
               <button type="button" className="act" onClick={onAway} disabled={busy}>
                 <MenuIcon name="away" size={22} />

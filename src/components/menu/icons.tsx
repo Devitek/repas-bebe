@@ -19,6 +19,19 @@ const PATHS = {
       <path d="M11 5L8 8l3 3" />
     </>
   ),
+  // « Pas servi » (cercle barré)
+  ban: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6 6l12 12" />
+    </>
+  ),
+  pencil: (
+    <>
+      <path d="M5 19l1-4L16 5l3 3L9 18z" />
+      <path d="M14 7l3 3" />
+    </>
+  ),
   down: <path d="M6 9l6 6 6-6" />,
   right: <path d="M9 6l6 6-6 6" />,
   gear: (
