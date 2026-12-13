@@ -1,0 +1,22 @@
+name: Idea / Idée
+description: Suggest a feature or an improvement. / Proposer une fonctionnalité ou une amélioration.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem / Le problème
+      description: What is hard or missing today, in your daily use? / Qu'est-ce qui est difficile ou manque aujourd'hui, au quotidien ?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Ton idée
+      description: How you see it working. Sketches welcome. / Comment tu l'imagines. Les croquis sont bienvenus.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on it. / Je veux bien m'en occuper.

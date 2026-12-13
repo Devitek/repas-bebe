@@ -1,122 +1,108 @@
-# Repas Bébé
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="" width="116" height="116">
+</p>
 
-Petite app web auto-hébergée pour gérer le stock de petits pots et générer les menus de la semaine (midi + soir) en variant végé / viandes / poisson.
+<h1 align="center">Repas Bébé</h1>
 
-**Stack** : TypeScript · TanStack Start (React) · Drizzle ORM · PostgreSQL
+<p align="center">Self-hosted baby food planner: scan jars, track stock, plan varied menus.</p>
 
-## Fonctionnalités
+<p align="center">
+  <a href="https://github.com/Devitek/repas-bebe/releases/latest"><img src="https://img.shields.io/github/v/release/Devitek/repas-bebe?style=flat-square&label=release&labelColor=141517&color=F0703A" alt="Release"></a>
+  <a href="https://github.com/Devitek/repas-bebe/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Devitek/repas-bebe/ci.yml?branch=main&style=flat-square&label=ci&labelColor=141517" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Devitek/repas-bebe?style=flat-square&labelColor=141517&color=F6F5F2" alt="License"></a>
+</p>
 
-- **Scanner** : scan du code-barres (caméra du téléphone ou saisie manuelle).
-  - Code connu → incrémente le stock automatiquement ; la caméra se fige après chaque lecture (« Scanner le pot suivant ») pour ne jamais compter deux fois le même pot.
-  - Code inconnu → lookup Open Food Facts (nom, marque, photo, contenance pré-remplis), tu choisis la catégorie (végé, bœuf, poulet, dinde, canard, veau, porc, agneau, poisson) et le créneau (midi / soir).
-  - Les **packs** (code-barres différent du pot unitaire) sont liés au produit existant avec une quantité (ex : ×2).
-- **Menu** : génération d'un menu hebdo (lundi → dimanche), un pot midi + un pot soir.
-  - Midi : rotation équilibrée (~3 viandes variées, 2 poissons, 2 végé), jamais deux jours consécutifs du même groupe, en fonction du stock réel.
-  - Soir : uniquement les pots « spécial soir », en alternant les produits.
-  - Jamais deux plats proches de suite (ex. bolognaise bœuf puis bolognaise végé), pots variés dans la semaine ; **Régénérer** tire un nouveau menu parmi les meilleurs.
-  - **Remplacer un pot** : toucher un repas affiche les remplaçants classés (raisons : « proche de la veille », « déjà 2× cette semaine »…).
-  - **Valider** le menu décompte le stock (un remplacement après validation corrige le stock).
-  - **Navigation entre semaines** (‹ ›, semaine dans l'URL : `/?semaine=2026-11-23`) : on peut préparer la semaine suivante à l'avance. Les pots prévus dans un autre menu non validé sont déduits (bandeau « N pots déjà prévus »). Les semaines passées sont en lecture seule (la note reste possible).
-- **Stock** : liste en cartes, recherche, filtres (Midi, Soir, À racheter), ajustement direct (+/−), doublons probables à fusionner ou refuser.
-- **Inventaire** (Stock → « Inventaire ») : on scanne tout le placard pour vérifier le stock réel. Plusieurs pots identiques se comptent avec le compteur, les codes inconnus s'enregistrent sur place, les pots sans code-barres se comptent à la main. Le récapitulatif liste les écarts, les pots non trouvés (passés à 0 sauf si on les décoche) et les repas validés dont le pot n'est plus là. Nouveau stock = pots comptés − pots des repas validés à venir (déjà retirés du stock mais encore dans le placard). La session est gardée sur le téléphone jusqu'à la fin.
-- **Fiche produit** (`/produit/:id`) : tout modifier (nom, marque, créneau, catégorie, stock, pots par code), gérer les codes-barres (modifier, rescanner, ajouter, retirer, déplacer depuis un autre produit), fusionner un doublon, voir où le pot est au menu, supprimer.
+<p align="center">
+  <a href="https://devitek.github.io/repas-bebe/">Website</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
 
-- **Il a aimé ?** : une note par pot (Adoré, Bof, Pas aimé), donnée depuis la pastille d'une case du menu, la carte qui s'affiche après le repas (13 h / 19 h 30, pot jamais noté) ou la fiche produit. Les pots « Adoré » sortent un peu plus souvent, les « Pas aimé » passent derrière ; un pot « retiré des menus » n'est plus tiré au sort mais reste proposé dans « Remplacer ».
-- **Application installable** (Chrome Android : menu ⋮ → « Installer l'application ») avec **consultation hors ligne** : le menu, le stock et les fiches déjà ouverts restent lisibles sans réseau (dernière version enregistrée) ; les modifications demandent le réseau. Service worker : `public/sw.js` (réseau d'abord, copie locale en secours).
+Repas Bébé is a small web app for parents who feed their baby from jars. Scan each jar with the
+phone camera to keep the stock right, and get a weekly menu, lunch and dinner, built from what is
+really in the cupboard: meat, fish and vegetarian alternate, and two similar dishes never follow each
+other. Product data comes from [Open Food Facts](https://world.openfoodfacts.org/). It runs on your
+own server, with no account and no tracking.
 
-Design : voir `docs/design/design_handoff_repas_bebe/` (spécification, maquettes et tokens). Les composants
-n'utilisent que les variables de `src/styles/tokens.css` (copie du handoff) et `src/styles/tokens-extra.css`.
+> [!NOTE]
+> The interface is in French. The [documentation](https://devitek.github.io/repas-bebe/) is in
+> English and French.
 
-## Installation (homelab, Node direct)
+## Installation
 
-Prérequis : Node ≥ 20, pnpm, un PostgreSQL accessible.
+With Docker Compose: a PostgreSQL database, the migrations, and the app on port 3000.
 
-```bash
-# 1. Base de données
-createdb repas_bebe   # ou via ton Postgres existant
-
-# 2. Configuration
-cp .env.example .env  # éditer DATABASE_URL
-
-# 3. Dépendances + schéma
-pnpm install
-pnpm db:push
-
-# 4. Build + lancement
-pnpm build
-pnpm start            # écoute sur le port 3000 (PORT=xxxx pour changer)
+```sh
+curl -O https://raw.githubusercontent.com/Devitek/repas-bebe/main/compose.yaml
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+docker compose up -d
 ```
 
-> ⚠️ **Caméra** : l'API caméra du navigateur nécessite un contexte sécurisé.
-> Sur le homelab, sers l'app en **HTTPS** (reverse proxy Caddy/Traefik/nginx)
-> sinon le scan caméra ne fonctionnera pas depuis le téléphone
-> (la saisie manuelle du code reste possible).
+Serve it over HTTPS behind a reverse proxy: browsers only allow the camera, the phone installation
+and offline mode on secure pages. The app has no login; keep it on your home network or behind a
+proxy that adds one.
 
-## Docker (prod)
+Running it with Node.js and your own PostgreSQL, the health checks and the image details are in the
+[installation guide](https://devitek.github.io/repas-bebe/start/install/).
 
-Une image est publiée sur GHCR par la CI à chaque push sur `main` (et tags `v*`) :
+## Usage
 
-```bash
-docker run -d --name repas-bebe \
-  -p 3000:3000 \
-  -e DATABASE_URL=postgres://user:pass@host:5432/repas_bebe \
-  ghcr.io/caporaldead/repas-bebe:latest
-```
+**Scan**: Scanner tab, point the camera at a barcode. Known jars go into the stock; unknown ones are
+filled in from Open Food Facts. Packs count all their jars.
 
-**Migrations** : les migrations versionnées (`drizzle/`) sont embarquées dans
-l'image. À exécuter avant le démarrage (init container K8s, même image) :
+**Plan**: Menu tab, « Générer le menu ». Replace any jar in one tap, then « Valider » takes the jars
+out of the stock.
 
-```bash
-docker run --rm -e DATABASE_URL=... ghcr.io/caporaldead/repas-bebe:latest migrate.mjs
-```
+**Check**: Stock tab, « Inventaire » to scan the whole cupboard and fix the differences.
 
-(l'`ENTRYPOINT` est `node` : les `args` remplacent la commande srvx)
-Idempotent, exit ≠ 0 en cas d'échec. En dev : `pnpm db:push` reste possible.
+**Rate**: tell what the baby loved or disliked; favourites come back more often.
 
-**Sondes Kubernetes** :
-- `GET /api/health` → 200 dès que le process sert (liveness, sans dépendance)
-- `GET /api/ready` → `SELECT 1` sur la base, 503 si injoignable (readiness)
+Install it on the phone from the browser menu (« Installer l'application ») to use it offline.
 
-L'image tourne en non-root (`USER 1000:1000`, compatible `runAsNonRoot`).
+## Configuration
 
-**Releases** : release-please (Conventional Commits) ouvre une PR de release ;
-à la fusion, l'image est aussi publiée en `X.Y.Z` / `vX.Y.Z`.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgres://repas:repas@localhost:5432/repas_bebe` | PostgreSQL connection string. |
+| `PORT` | `3000` | Port the server listens on. |
+| `SHARED_CORRECTIONS_URL` | `https://devitek.github.io/repas-bebe/data/corrections.json` | Shared corrections, used only when enabled in the app. |
 
-Build local : `docker build -t repas-bebe .`
+## Shared corrections
 
-## Développement
+Open Food Facts often gets baby food wrong: a missing name, a pack seen as one jar. An optional,
+community-maintained [corrections database](https://devitek.github.io/repas-bebe/shared-data/) fixes
+that. It is off by default; while it is off, your server never contacts it. Suggest a fix from a
+product page (« Proposer une correction ») or with the
+[correction form](https://github.com/Devitek/repas-bebe/issues/new?template=correction.yml).
 
-```bash
-pnpm dev          # serveur de dev sur :3000
-pnpm db:push      # applique le schéma à la DB
-```
+## Documentation
 
-Un Postgres jetable pour tester :
+- [User and installation guide](https://devitek.github.io/repas-bebe/) (English, French)
+- [Shared corrections file format](https://devitek.github.io/repas-bebe/shared-data/format/)
+- [Privacy](https://devitek.github.io/repas-bebe/project/privacy/)
+- [Design handoff](docs/design/design_handoff_repas_bebe/) (French)
 
-```bash
-docker run -d --name repas-bebe-pg \
-  -e POSTGRES_USER=repas -e POSTGRES_PASSWORD=repas -e POSTGRES_DB=repas_bebe \
-  -p 5432:5432 postgres:17-alpine
-```
+## Contributing
 
-## Structure
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first: one issue per change, Conventional Commits, green CI.
 
-```
-src/
-├── db/schema.ts          # tables : products, barcodes (→ produit + qté/pack), menus, menu_entries, dismissed_duplicates
-├── server/
-│   ├── products.ts       # server fns : scan, codes-barres, stock, fiche produit, doublons
-│   ├── menu.ts           # server fns : génération / lecture / validation / remplacement du menu
-│   └── menu-logic.ts     # algorithme pur de rotation (testable isolément)
-├── lib/                  # catégories (libellés + couleurs), EAN, dates, détection auto, rapprochements
-├── components/
-│   ├── ui/               # composants de base (Button, Stepper, BottomSheet, Toast, BarcodeField…)
-│   ├── menu/ scan/ product/ stock/   # composants propres à chaque écran
-│   └── Nav.tsx           # onglets en bas (mobile) / barre du haut (ordinateur)
-├── styles/               # tokens.css (handoff), tokens-extra.css, base, layout, un fichier par écran
-└── routes/
-    ├── index.tsx         # Menu de la semaine
-    ├── scan.tsx          # Scanner (html5-qrcode + Open Food Facts)
-    ├── stock.tsx         # Stock
-    └── produit.$id.tsx   # Fiche produit
-```
+## License
+
+Released under the [MIT License](LICENSE).
+
+---
+
+<p align="center">
+  <a href="https://github.com/Devitek">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/devitek-wordmark-blanc.svg">
+      <img src=".github/assets/devitek-wordmark-encre.svg" alt="Devitek" height="22">
+    </picture>
+  </a>
+  <br>
+  <sub>Built and maintained by <a href="https://github.com/Devitek">Devitek</a></sub>
+</p>

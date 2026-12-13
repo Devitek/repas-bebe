@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://devitek.github.io/repas-bebe/
+    about: Installation and user guide, in English and French. / Guide d'installation et d'utilisation.
+  - name: Security / Sécurité
+    url: https://github.com/Devitek/repas-bebe/security/advisories/new
+    about: Report a vulnerability privately. / Signaler une faille en privé.
