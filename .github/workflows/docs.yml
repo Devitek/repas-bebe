@@ -14,6 +14,10 @@ on:
       - docs-site/**
       - shared-data/corrections.json
       - .github/workflows/docs.yml
+  # Chaque lundi : rafraîchit le marquage « No longer needed » de l'explorateur
+  # (le build compare la base à Open Food Facts, sans commit).
+  schedule:
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +31,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: docs-site
@@ -42,7 +46,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: docs-site/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # Pull requests : pas de contrôle Open Food Facts (build rapide).
       - run: pnpm build
+        env:
+          OFF_CHECK: ${{ github.event_name == 'pull_request' && '0' || '1' }}
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - if: github.event_name != 'pull_request'

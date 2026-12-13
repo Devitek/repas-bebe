@@ -23,6 +23,7 @@ import { Route as PlanningsIndexRouteImport } from './routes/plannings.index'
 import { Route as PlanningsIdRouteImport } from './routes/plannings.$id'
 import { Route as PlanningsNouveauRouteImport } from './routes/plannings.nouveau'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
+import { Route as ReglagesPartageRouteImport } from './routes/reglages_.partage'
 import { Route as StockInventaireRouteImport } from './routes/stock_.inventaire'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const ProduitIdRoute = ProduitIdRouteImport.update({
   path: '/produit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReglagesPartageRoute = ReglagesPartageRouteImport.update({
+  id: '/reglages_/partage',
+  path: '/reglages/partage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StockInventaireRoute = StockInventaireRouteImport.update({
   id: '/stock_/inventaire',
   path: '/stock/inventaire',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/plannings/$id': typeof PlanningsIdRoute
   '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/reglages/partage': typeof ReglagesPartageRoute
   '/stock/inventaire': typeof StockInventaireRoute
   '/enfants/': typeof EnfantsIndexRoute
   '/plannings/': typeof PlanningsIndexRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/plannings/$id': typeof PlanningsIdRoute
   '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/reglages/partage': typeof ReglagesPartageRoute
   '/stock/inventaire': typeof StockInventaireRoute
   '/enfants': typeof EnfantsIndexRoute
   '/plannings': typeof PlanningsIndexRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/plannings/$id': typeof PlanningsIdRoute
   '/plannings/nouveau': typeof PlanningsNouveauRoute
   '/produit/$id': typeof ProduitIdRoute
+  '/reglages_/partage': typeof ReglagesPartageRoute
   '/stock_/inventaire': typeof StockInventaireRoute
   '/enfants/': typeof EnfantsIndexRoute
   '/plannings/': typeof PlanningsIndexRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/plannings/$id'
     | '/plannings/nouveau'
     | '/produit/$id'
+    | '/reglages/partage'
     | '/stock/inventaire'
     | '/enfants/'
     | '/plannings/'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/plannings/$id'
     | '/plannings/nouveau'
     | '/produit/$id'
+    | '/reglages/partage'
     | '/stock/inventaire'
     | '/enfants'
     | '/plannings'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/plannings/$id'
     | '/plannings/nouveau'
     | '/produit/$id'
+    | '/reglages_/partage'
     | '/stock_/inventaire'
     | '/enfants/'
     | '/plannings/'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   PlanningsIdRoute: typeof PlanningsIdRoute
   PlanningsNouveauRoute: typeof PlanningsNouveauRoute
   ProduitIdRoute: typeof ProduitIdRoute
+  ReglagesPartageRoute: typeof ReglagesPartageRoute
   StockInventaireRoute: typeof StockInventaireRoute
   EnfantsIndexRoute: typeof EnfantsIndexRoute
   PlanningsIndexRoute: typeof PlanningsIndexRoute
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProduitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reglages_/partage': {
+      id: '/reglages_/partage'
+      path: '/reglages/partage'
+      fullPath: '/reglages/partage'
+      preLoaderRoute: typeof ReglagesPartageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stock_/inventaire': {
       id: '/stock_/inventaire'
       path: '/stock/inventaire'
@@ -348,6 +368,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanningsIdRoute: PlanningsIdRoute,
   PlanningsNouveauRoute: PlanningsNouveauRoute,
   ProduitIdRoute: ProduitIdRoute,
+  ReglagesPartageRoute: ReglagesPartageRoute,
   StockInventaireRoute: StockInventaireRoute,
   EnfantsIndexRoute: EnfantsIndexRoute,
   PlanningsIndexRoute: PlanningsIndexRoute,

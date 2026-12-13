@@ -86,9 +86,17 @@ msgstr "{childName} · {slotLabel}"
 msgid "{childName} n'a rien mangé à ce repas."
 msgstr "{childName} ate nothing at this meal."
 
+#: src/routes/reglages_.partage.tsx
+msgid "{chosenCount, plural, one {Partager # correction} other {Partager # corrections}}"
+msgstr "{chosenCount, plural, one {Share # correction} other {Share # corrections}}"
+
 #: src/routes/produit.$id.tsx
 msgid "{codeCount, plural, one {# code} other {# codes · 1 produit}}"
 msgstr "{codeCount, plural, one {# code} other {# codes · 1 product}}"
+
+#: src/components/share/ShareSheets.tsx
+msgid "{codeCount, plural, one {Code-barres concerné} other {Codes-barres concernés}}"
+msgstr "{codeCount, plural, one {Barcode concerned} other {Barcodes concerned}}"
 
 #: src/components/MergeSheet.tsx
 msgid "{codeList} · {stock} en stock"
@@ -121,6 +129,22 @@ msgstr "{count, plural, one {# dismissed} other {# dismissed}}"
 #: src/components/menu/PlanningSheet.tsx
 msgid "{count, plural, one {# repas à la maison sur 14} other {# repas à la maison sur 14}}"
 msgstr "{count, plural, one {# meal at home out of 14} other {# meals at home out of 14}}"
+
+#: src/components/share/ShareList.tsx
+msgid "{count, plural, one {Merci ! # correction partagée} other {Merci ! # corrections partagées}}"
+msgstr "{count, plural, one {Thank you! # correction shared} other {Thank you! # corrections shared}}"
+
+#: src/components/share/ShareSheets.tsx
+msgid "{count, plural, one {Partager # correction} other {Partager # corrections}}"
+msgstr "{count, plural, one {Share # correction} other {Share # corrections}}"
+
+#: src/components/share/ShareSheets.tsx
+msgid "{count, plural, one {Ta correction y est, rien d'autre.} other {Tes # corrections y sont, rien d'autre.}}"
+msgstr "{count, plural, one {Your correction is in it, nothing else.} other {Your # corrections are in it, nothing else.}}"
+
+#: src/components/share/ShareList.tsx
+msgid "{count, plural, one {Un mainteneur va la relire. Elle arrivera dans la base partagée une fois validée.} other {Un mainteneur va les relire. Elles arriveront dans la base partagée une fois validées.}}"
+msgstr "{count, plural, one {A maintainer will review it. It will reach the shared database once approved.} other {A maintainer will review them. They will reach the shared database once approved.}}"
 
 #: src/routes/stock_.inventaire.tsx
 msgid "{countedTotal, plural, one {# pot compté} other {# pots comptés}}. Vérifie avant d'appliquer : rien n'est modifié tant que tu n'as pas validé."
@@ -182,6 +206,22 @@ msgstr "{dismissedCount, plural, one {The dismissed pair will be offered for mer
 msgid "{dupStock} en stock"
 msgstr "{dupStock} in stock"
 
+#: src/routes/reglages_.partage.tsx
+msgid "{found, plural, one {# correction trouvée sur tes {products} produits.} other {# corrections trouvées sur tes {products} produits.}}"
+msgstr "{found, plural, one {# correction found among your {products} products.} other {# corrections found among your {products} products.}}"
+
+#: src/routes/reglages_.partage.tsx
+msgid "{found, plural, one {# correction trouvée.} other {# corrections trouvées.}}"
+msgstr "{found, plural, one {# correction found.} other {# corrections found.}}"
+
+#: src/components/share/ShareList.tsx
+msgid "{identical, plural, one {# correction de tes pots y est déjà.} other {# corrections de tes pots y sont déjà.}}"
+msgstr "{identical, plural, one {# correction of your jars is already in it.} other {# corrections of your jars are already in it.}}"
+
+#: src/components/share/ShareList.tsx
+msgid "{identical, plural, one {# correction est déjà dans la base partagée, à l'identique.} other {# corrections sont déjà dans la base partagée, à l'identique.}}"
+msgstr "{identical, plural, one {# correction is already in the shared database, identical.} other {# corrections are already in the shared database, identical.}}"
+
 #: src/routes/stock.tsx
 msgid "{invPots, plural, one {# pot déjà compté sur ce téléphone.} other {# pots déjà comptés sur ce téléphone.}}"
 msgstr "{invPots, plural, one {# jar already counted on this phone.} other {# jars already counted on this phone.}}"
@@ -195,9 +235,21 @@ msgstr "Did {kidName} like it?"
 msgid "{meta} · stock : <0>{stock}</0>"
 msgstr "{meta} · stock: <0>{stock}</0>"
 
+#: src/components/share/ShareSteps.tsx
+msgid "{minutes, plural, one {Environ une minute encore.} other {Environ # minutes encore.}}"
+msgstr "{minutes, plural, one {About one more minute.} other {About # more minutes.}}"
+
+#: src/routes/reglages_.partage.tsx
+msgid "{missingCodes, plural, one {# code reste à comparer. Réessaie dans un moment.} other {# codes restent à comparer. Réessaie dans un moment.}}"
+msgstr "{missingCodes, plural, one {# code left to compare. Try again in a moment.} other {# codes left to compare. Try again in a moment.}}"
+
 #: src/lib/child.ts
 msgid "{months, plural, one {# mois} other {# mois}}"
 msgstr "{months, plural, one {# month} other {# months}}"
+
+#: src/components/share/format.ts
+msgid "{months, plural, one {dès # mois} other {dès # mois}}"
+msgstr "{months, plural, one {from # month} other {from # months}}"
 
 #: src/components/product/AgeSheet.tsx
 msgid "{months, plural, one {Dès # mois} other {Dès # mois}}"
@@ -344,6 +396,10 @@ msgstr "{total, plural, one {See the summary · # jar} other {See the summary ·
 msgid "{totalPots, plural, one {# pot} other {# pots}} · {productCount, plural, one {# produit} other {# produits}}"
 msgstr "{totalPots, plural, one {# jar} other {# jars}} · {productCount, plural, one {# product} other {# products}}"
 
+#: src/components/share/format.ts
+msgid "{units, plural, one {# pot} other {pack de #}}"
+msgstr "{units, plural, one {# jar} other {pack of #}}"
+
 #: src/components/scan/types.ts
 msgid "{units, plural, one {pot unitaire} other {pack de #}}"
 msgstr "{units, plural, one {single jar} other {pack of #}}"
@@ -401,6 +457,10 @@ msgstr "<0>{kidName}, {kidAge}:</0> too young, it will not be offered in their m
 msgid "<0>{n}</0> sur 14"
 msgstr "<0>{n}</0> out of 14"
 
+#: src/components/share/ShareSteps.tsx
+msgid "<0>{shown}</0> <1>sur {total, plural, one {# code comparé} other {# codes comparés}}</1>"
+msgstr "<0>{shown}</0> <1>out of {total, plural, one {# code compared} other {# codes compared}}</1>"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Corrigé par la base partagée</0> ({fields}) : {sharedName}. Vérifie avec l'étiquette avant d'enregistrer."
 msgstr "<0>Corrected by the shared database</0> ({fields}): {sharedName}. Check the label before saving."
@@ -413,6 +473,10 @@ msgstr "<0>Corrected by the shared database</0> ({fields}). Check the label befo
 msgid "<0>Il n'aime pas ce pot.</0> Le retirer des prochains menus ? Il reste en stock, tu pourras toujours le choisir à la main."
 msgstr "<0>They don't like this jar.</0> Remove it from future menus? It stays in stock, and you can still pick it by hand."
 
+#: src/components/share/ShareSheets.tsx
+msgid "<0>Il te faut un compte GitHub</0>, gratuit. C'est là que vit le projet : chaque correction y est relue en public."
+msgstr "<0>You need a GitHub account</0>, it's free. That's where the project lives: every correction is reviewed in public."
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Inconnu d'Open Food Facts.</0> Pas grave : remplis les infos à la main."
 msgstr "<0>Unknown to Open Food Facts.</0> No problem: fill in the details by hand."
@@ -424,6 +488,22 @@ msgstr "<0>The photo and the date of birth stay on this phone.</0> They are neve
 #: src/components/scan/NewCodeForm.tsx
 msgid "<0>Open Food Facts connaît ce code, mais sans nom.</0> Recopie le nom depuis l'étiquette."
 msgstr "<0>Open Food Facts knows this code, but has no name for it.</0> Copy the name from the label."
+
+#: src/routes/reglages_.partage.tsx
+msgid "<0>Rien n'est envoyé pendant la comparaison.</0> L'app lit seulement Open Food Facts et la base partagée."
+msgstr "<0>Nothing is sent during the comparison.</0> The app only reads Open Food Facts and the shared database."
+
+#: src/components/share/ShareSteps.tsx
+msgid "<0>Rien n'est envoyé</0> à ce stade : on télécharge, c'est tout."
+msgstr "<0>Nothing is sent</0> at this stage: it's only a download."
+
+#: src/components/share/ShareSteps.tsx
+msgid "<0>Seules les données des pots partent :</0> jamais le stock, les notes, les menus ni les enfants."
+msgstr "<0>Only the jars' data is sent:</0> never the stock, ratings, menus or children."
+
+#: src/components/share/format.ts
+msgid "≠ la base dit {value}"
+msgstr "≠ the database says {value}"
 
 #: src/components/planning/PlanningGrid.tsx
 #: src/components/product/AgeCard.tsx
@@ -568,6 +648,7 @@ msgstr "Age unknown on this phone: this jar is offered to them."
 #: src/components/product/AgeCard.tsx
 #: src/components/product/AgeSheet.tsx
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 msgid "Âge recommandé"
 msgstr "Recommended age"
 
@@ -759,6 +840,7 @@ msgstr "Toggle all dinners"
 msgid "base partagée"
 msgstr "shared database"
 
+#: src/components/share/ShareSheets.tsx
 #: src/routes/produit.$id.tsx
 #: src/routes/reglages.tsx
 msgid "Base partagée"
@@ -767,6 +849,14 @@ msgstr "Shared database"
 #: src/routes/reglages.tsx
 msgid "Base partagée activée, mais pas encore téléchargée"
 msgstr "Shared database enabled, but not downloaded yet"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Base partagée et toi"
+msgstr "Shared database and you"
+
+#: src/components/share/ShareSteps.tsx
+msgid "Base partagée récupérée"
+msgstr "Shared database downloaded"
 
 #: src/server/children-store.ts
 msgid "Bébé"
@@ -813,6 +903,7 @@ msgid "catégorie"
 msgstr "category"
 
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 #: src/components/ui/CategorySelect.tsx
 msgid "Catégorie"
 msgstr "Category"
@@ -942,6 +1033,10 @@ msgstr "Each child has their own schedules. For the other children, switch child
 msgid "Chaque nouvelle semaine de {childName} suit ce planning."
 msgstr "Every new week of {childName} follows this schedule."
 
+#: src/routes/reglages_.partage.tsx
+msgid "Chargement…"
+msgstr "Loading…"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Chercher parmi les {productCount} produits…"
 msgstr "Search the {productCount} products…"
@@ -1051,6 +1146,10 @@ msgstr "Barcodes"
 msgid "Codes-barres voisins (…{keepTail} ⇄ …{dropTail}) et nom proche"
 msgstr "Neighbouring barcodes (…{keepTail} ⇄ …{dropTail}) and similar name"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Colle le lot dans la grande case, puis vérifie qu'il y est en entier."
+msgstr "Paste the batch in the big box, then check that all of it is there."
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Combien de pots avec ce code ?"
 msgstr "How many jars with this code?"
@@ -1071,13 +1170,17 @@ msgstr "Count a jar without a barcode"
 msgid "contenance"
 msgstr "size"
 
+#: src/components/share/format.ts
+msgid "Contenance"
+msgstr "Jar size"
+
 #: src/routes/produit.$id.tsx
 msgid "Contenance inconnue."
 msgstr "Unknown size."
 
-#: src/routes/reglages.tsx
-msgid "Corrections d'Open Food Facts relues par la communauté (nom, catégorie, créneau, pots par pack). Désactivée, l'app ne contacte jamais le site qui la publie."
-msgstr "Open Food Facts corrections reviewed by the community (name, category, meal, jars per pack). When off, the app never contacts the site that publishes it."
+#: src/components/share/ShareList.tsx
+msgid "Corrige un pot (nom, marque, âge…) et il apparaîtra ici."
+msgstr "Correct a jar (name, brand, age…) and it will show up here."
 
 #: src/routes/enfants.nouveau.tsx
 #: src/routes/plannings.nouveau.tsx
@@ -1096,12 +1199,17 @@ msgstr "Create the profile"
 msgid "Créer le profil de {name}"
 msgstr "Create {name}'s profile"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Créer un compte"
+msgstr "Create an account"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "créneau"
 msgstr "meal"
 
 #: src/components/scan/NewCodeForm.tsx
 #: src/components/scan/ResultCards.tsx
+#: src/components/share/format.ts
 #: src/routes/produit.$id.tsx
 msgid "Créneau"
 msgstr "Meal"
@@ -1109,6 +1217,10 @@ msgstr "Meal"
 #: src/server/menu.ts
 msgid "Créneau introuvable"
 msgstr "Meal not found"
+
+#: src/components/share/ShareSteps.tsx
+msgid "D'abord, récupérer la base partagée"
+msgstr "First, get the shared database"
 
 #: src/components/menu/AwaySheet.tsx
 msgid "D'après le planning « {planningName} », {childName} ne mange pas à la maison ce midi-là."
@@ -1156,6 +1268,10 @@ msgstr "Date of birth"
 msgid "Date invalide"
 msgstr "Invalid date"
 
+#: src/routes/reglages_.partage.tsx
+msgid "Décoche ce que tu préfères garder pour toi."
+msgstr "Untick what you'd rather keep to yourself."
+
 #: src/server/menu-logic.ts
 msgid "déjà {used}× cette semaine"
 msgstr "already {used}× this week"
@@ -1163,6 +1279,14 @@ msgstr "already {used}× this week"
 #: src/routes/stock_.inventaire.tsx
 msgid "Déjà comptés"
 msgstr "Already counted"
+
+#: src/components/share/ShareSheets.tsx
+msgid "déjà partagée"
+msgstr "already shared"
+
+#: src/components/share/ShareList.tsx
+msgid "Déjà partagées"
+msgstr "Already shared"
 
 #: src/components/product/CodeSheet.tsx
 #: src/components/scan/CameraView.tsx
@@ -1176,6 +1300,10 @@ msgstr "Start the camera"
 #: src/components/product/CodeSheet.tsx
 msgid "Déplacer le code ici"
 msgstr "Move the code here"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Dernière étape, sur GitHub"
+msgstr "Last step, on GitHub"
 
 #: src/components/menu/MealCell.tsx
 msgid "dès {allowedAge} mois · autorisé"
@@ -1197,6 +1325,10 @@ msgstr "Off: never drawn for {kidName}, but still available as a replacement."
 msgid "Désactivé : jamais tiré au sort, mais toujours disponible en remplacement."
 msgstr "Off: never drawn, but still available as a replacement."
 
+#: src/components/share/ShareSteps.tsx
+msgid "Désactivé : l'app ne contacte jamais le site qui la publie."
+msgstr "Off: the app never contacts the site that publishes it."
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Deviné d'après Open Food Facts : <0>{offAge}</0>. Vérifie avant d'enregistrer."
 msgstr "Guessed from Open Food Facts: <0>{offAge}</0>. Check before saving."
@@ -1208,6 +1340,14 @@ msgstr "Guessed from the name ({matched}): <0>{guessSlot} · {guessCategory}</0>
 #: src/components/scan/NewCodeForm.tsx
 msgid "Devinés d'après le nom ({matched}) et Open Food Facts : <0>{guessSlot} · {guessCategory} · {offAge}</0>. Vérifie avant d'enregistrer."
 msgstr "Guessed from the name ({matched}) and Open Food Facts: <0>{guessSlot} · {guessCategory} · {offAge}</0>. Check before saving."
+
+#: src/components/share/ShareSheets.tsx
+msgid "différente de la base"
+msgstr "different from the database"
+
+#: src/components/share/ShareList.tsx
+msgid "Différente de la base"
+msgstr "Different from the database"
 
 #: src/lib/categories.ts
 msgid "Dinde"
@@ -1250,10 +1390,6 @@ msgstr "Bringing this meal back adds a jar suited to {childName} to the menu. Yo
 msgid "en réintégrant ce repas, un pot adapté à {childName} est choisi et retiré du stock. Tu pourras le remplacer."
 msgstr "bringing this meal back picks a jar suited to {childName} and takes it out of stock. You can replace it."
 
-#: src/routes/reglages.tsx
-msgid "En savoir plus"
-msgstr "Learn more"
-
 #: src/routes/produit.$id.tsx
 msgid "En stock"
 msgstr "In stock"
@@ -1294,6 +1430,10 @@ msgstr "Save and add {units}"
 #: src/components/product/CodeSheet.tsx
 msgid "Enregistrer le code"
 msgstr "Save the code"
+
+#: src/routes/reglages.tsx
+msgid "Envoie au projet ce que tu as corrigé sur tes pots. Tu choisis quoi."
+msgstr "Send the project what you corrected on your jars. You choose what."
 
 #: src/components/profile/ProfileForm.tsx
 msgid "Ex. Noé"
@@ -1401,6 +1541,14 @@ msgstr "Generate the menu"
 msgid "Gérer les profils"
 msgstr "Manage profiles"
 
+#: src/components/share/ShareSheets.tsx
+msgid "GitHub s'ouvre avec un formulaire déjà rempli"
+msgstr "GitHub opens with a form already filled in"
+
+#: src/components/share/ShareSheets.tsx
+msgid "GitHub s'ouvre avec un formulaire vide"
+msgstr "GitHub opens with an empty form"
+
 #: src/routes/__root.tsx
 msgid "Hors connexion."
 msgstr "Offline."
@@ -1424,6 +1572,10 @@ msgstr "It may have been deleted or merged with another one."
 msgid "Il a peut-être été supprimé sur un autre appareil."
 msgstr "It may have been deleted on another device."
 
+#: src/components/share/ShareSteps.tsx
+msgid "Il demande d'y aller doucement : ça prend une minute, c'est normal."
+msgstr "It asks to go slowly: it takes a minute, that's normal."
+
 #: src/routes/plannings.$id.tsx
 msgid "Il disparaît sur tous les appareils. Les semaines qui le suivaient gardent leurs repas à la maison."
 msgstr "It disappears on all devices. The weeks that followed it keep their meals at home."
@@ -1431,6 +1583,10 @@ msgstr "It disappears on all devices. The weeks that followed it keep their meal
 #: src/lib/ratings.ts
 msgid "il en redemandait"
 msgstr "they asked for more"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Il était trop long pour passer dans le lien : colle-le dans le formulaire qui s'ouvre (c'est un texte JSON qui commence par « {brace} »)."
+msgstr "It was too long for the link: paste it in the form that opens (it's a JSON text starting with “{brace}”)."
 
 #: src/components/scan/NewCodeForm.tsx
 #: src/routes/plannings.$id.tsx
@@ -1459,6 +1615,14 @@ msgstr "There {stockTotal, plural, one {is # jar} other {are # jars}} in stock."
 msgid "Impossible."
 msgstr "Not possible."
 
+#: src/components/share/ShareList.tsx
+msgid "Inclure {name} dans l'envoi"
+msgstr "Include {name} in the batch"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Inclure dans l'envoi"
+msgstr "Include in the batch"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Inconnu : ce pot sera proposé à tous les enfants. Recopie l'âge de l'étiquette s'il y est."
 msgstr "Unknown: this jar will be offered to all children. Copy the age from the label if it has one."
@@ -1480,6 +1644,10 @@ msgstr "Inventory in progress:"
 #: src/components/menu/ReplaceSheet.tsx
 msgid "Jamais tirés au sort. Tu peux quand même les choisir ici, ou les autoriser sur leur fiche."
 msgstr "Never drawn. You can still pick them here, or allow them on their product page."
+
+#: src/components/share/ShareList.tsx
+msgid "Je ne l'ai pas envoyé"
+msgstr "I didn't send it"
 
 #: src/components/product/AgeSheet.tsx
 msgid "Je ne sais pas (âge inconnu)"
@@ -1517,6 +1685,18 @@ msgstr "the bear"
 msgid "la baleine"
 msgstr "the whale"
 
+#: src/components/share/ShareSheets.tsx
+msgid "La base partagée dit autre chose."
+msgstr "The shared database says something else."
+
+#: src/components/share/ShareList.tsx
+msgid "La base partagée dit autre chose. Un mainteneur comparera avec l'étiquette et tranchera."
+msgstr "The shared database says something else. A maintainer will check the label and decide."
+
+#: src/server/share.ts
+msgid "La base partagée n'a pas pu être téléchargée, réessaie dans un instant."
+msgstr "The shared database could not be downloaded, try again in a moment."
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "La base partagée relie ce code à <0>{siblingCode}</0>, déjà en stock."
 msgstr "The shared database links this code to <0>{siblingCode}</0>, already in stock."
@@ -1532,6 +1712,10 @@ msgstr "The {cells} meal of the menu will be emptied."
 #: src/routes/produit.$id.tsx
 msgid "la catégorie"
 msgstr "the category"
+
+#: src/routes/reglages_.partage.tsx
+msgid "La comparaison continue sur ton serveur, et ta liste t'attendra ici, sur ce téléphone comme sur les autres."
+msgstr "The comparison goes on on your server, and your list will wait for you here, on this phone and the others."
 
 #: src/routes/enfants.$id.tsx
 msgid "la date de naissance"
@@ -1639,6 +1823,18 @@ msgstr "the owl"
 msgid "le lapin"
 msgstr "the rabbit"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Le lot est copié."
+msgstr "The batch is copied."
+
+#: src/routes/reglages_.partage.tsx
+msgid "Le lot n'a pas pu être copié"
+msgstr "The batch could not be copied"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Le lot n'a pas pu être copié."
+msgstr "The batch could not be copied."
+
 #: src/routes/stock.tsx
 msgid "Le même pot enregistré deux fois (souvent le pot et son pack). Fusionner regroupe les codes-barres et additionne le stock."
 msgstr "The same jar saved twice (often the jar and its pack). Merging combines the barcodes and adds up the stock."
@@ -1730,6 +1926,10 @@ msgstr "The summary could not be computed, try again in a moment."
 #: src/routes/stock.tsx
 msgid "Le refus n'a pas pu être enregistré"
 msgstr "The dismissal could not be saved"
+
+#: src/components/share/ShareSteps.tsx
+msgid "Le réglage « Utiliser la base partagée » reste désactivé : le fichier sert seulement à comparer."
+msgstr "The “Use the shared database” setting stays off: the file is only used to compare."
 
 #: src/routes/reglages.tsx
 msgid "Le réglage n'a pas pu être enregistré"
@@ -1824,6 +2024,10 @@ msgstr "The {cells} meals of the menu will be emptied."
 msgid "Les changements n'ont pas pu être enregistrés"
 msgstr "The changes could not be saved"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Les corrections rejoignent la base une fois validées."
+msgstr "Corrections join the database once approved."
+
 #: src/components/profile/DeleteChildSheet.tsx
 msgid "Les pots de ses repas à venir déjà décomptés reviennent dans le placard."
 msgstr "The jars already taken out for their upcoming meals go back to the cupboard."
@@ -1848,6 +2052,10 @@ msgstr "the meals at home"
 msgid "Les semaines qui le suivaient gardent leurs repas."
 msgstr "The weeks that followed it keep their meals."
 
+#: src/routes/reglages_.partage.tsx
+msgid "Lot copié"
+msgstr "Batch copied"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "lu sur Open Food Facts"
 msgstr "from Open Food Facts"
@@ -1857,10 +2065,12 @@ msgid "mangé sans enthousiasme"
 msgstr "eaten without enthusiasm"
 
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 msgid "marque"
 msgstr "brand"
 
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 #: src/routes/produit.$id.tsx
 msgid "Marque"
 msgstr "Brand"
@@ -1909,11 +2119,13 @@ msgstr "Menu confirmed: the old jar goes back to stock and the new one is taken 
 
 #: src/components/menu/PhotoLightbox.tsx
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 msgid "midi"
 msgstr "lunch"
 
 #: src/components/menu/MealCell.tsx
 #: src/components/planning/PlanningGrid.tsx
+#: src/components/share/format.ts
 #: src/routes/index.tsx
 msgid "Midi"
 msgstr "Lunch"
@@ -1980,10 +2192,12 @@ msgid "Ne sera plus proposé"
 msgstr "Will no longer be offered"
 
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 msgid "nom"
 msgstr "name"
 
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 #: src/routes/produit.$id.tsx
 msgid "Nom"
 msgstr "Name"
@@ -2017,6 +2231,10 @@ msgstr "Number of jars with this code"
 #: src/server/inventory.ts
 msgid "Nombre de pots invalide"
 msgstr "Invalid number of jars"
+
+#: src/components/share/format.ts
+msgid "non renseigné"
+msgstr "not set"
 
 #: src/components/menu/NotServedSheet.tsx
 msgid "Note : « {note} »"
@@ -2118,18 +2336,46 @@ msgstr "New product saved"
 msgid "Nouvel enfant"
 msgstr "New child"
 
+#: src/components/share/ShareSheets.tsx
+msgid "nouvelle"
+msgstr "new"
+
+#: src/components/share/ShareList.tsx
+msgid "Nouvelles"
+msgstr "New"
+
 #: src/routes/scan.tsx
 #: src/routes/stock_.inventaire.tsx
 msgid "OK"
 msgstr "OK"
 
+#: src/routes/reglages_.partage.tsx
+msgid "On cherche ce que tu as corrigé à la main sur tes {products} produits."
+msgstr "Looking for what you corrected by hand on your {products} products."
+
+#: src/routes/reglages_.partage.tsx
+msgid "On cherche ce que tu as corrigé à la main sur tes produits."
+msgstr "Looking for what you corrected by hand on your products."
+
+#: src/components/share/ShareSheets.tsx
+msgid "Open Food Facts"
+msgstr "Open Food Facts"
+
 #: src/routes/produit.$id.tsx
 msgid "Open Food Facts n'a pas de nom : recopie celui de l'étiquette."
 msgstr "Open Food Facts has no name: copy the one on the label."
 
+#: src/routes/reglages_.partage.tsx
+msgid "Open Food Facts n'a pas répondu pour tous les codes."
+msgstr "Open Food Facts did not answer for every code."
+
 #: src/routes/produit.$id.tsx
 msgid "Open Food Facts se trompait sur ce pot ? Propose ta correction : une fois relue, elle aidera les autres parents qui utilisent Repas Bébé."
 msgstr "Was Open Food Facts wrong about this jar? Suggest your correction: once reviewed, it will help other parents who use Repas Bébé."
+
+#: src/components/share/ShareSteps.tsx
+msgid "Open Food Facts, code par code"
+msgstr "Open Food Facts, code by code"
 
 #: src/routes/reglages.tsx
 msgid "Open source, auto-hébergé"
@@ -2142,6 +2388,14 @@ msgstr "Or scan some jars first"
 #: src/components/profile/AvatarSheet.tsx
 msgid "Ou un avatar"
 msgstr "Or an avatar"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Ouvrir GitHub"
+msgstr "Open GitHub"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Ouvrir le formulaire"
+msgstr "Open the form"
 
 #: src/routes/__root.tsx
 msgid "Ouvrir le menu"
@@ -2164,6 +2418,39 @@ msgstr "Pack of {packSize}"
 #: src/routes/reglages.tsx
 msgid "Par défaut"
 msgstr "Default"
+
+#: src/components/share/ShareList.tsx
+msgid "Par ton foyer, depuis n'importe quel appareil. Recoche-les si tu les as changées depuis."
+msgstr "By your household, from any device. Tick them again if you changed them since."
+
+#: src/components/share/ShareSheets.tsx
+msgid "pareil que la base"
+msgstr "same as the database"
+
+#: src/components/share/ShareList.tsx
+msgid "partagée le {date}"
+msgstr "shared on {date}"
+
+#: src/components/share/ShareList.tsx
+msgid "partagée le {date}, modifiée depuis"
+msgstr "shared on {date}, changed since"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Partagée le {date}, modifiée depuis."
+msgstr "Shared on {date}, changed since."
+
+#: src/components/share/ShareSheets.tsx
+msgid "Partagée le {date}."
+msgstr "Shared on {date}."
+
+#: src/routes/reglages_.partage.tsx
+msgid "Partager"
+msgstr "Share"
+
+#: src/routes/reglages_.partage.tsx
+#: src/routes/reglages.tsx
+msgid "Partager mes corrections"
+msgstr "Share my corrections"
 
 #: src/components/menu/AwaySheet.tsx
 #: src/components/menu/MealCell.tsx
@@ -2327,6 +2614,10 @@ msgstr "Fish"
 msgid "Porc / Jambon"
 msgstr "Pork / Ham"
 
+#: src/components/share/format.ts
+msgid "pot"
+msgstr "jar"
+
 #: src/routes/stock_.inventaire.tsx
 msgid "pot compté · image figée"
 msgstr "jar counted · picture frozen"
@@ -2338,6 +2629,10 @@ msgstr "lunch jar"
 #: src/components/scan/ResultCards.tsx
 msgid "Pot du soir → toujours végétarien."
 msgstr "Dinner jar → always vegetarian."
+
+#: src/components/share/format.ts
+msgid "Pot et pack"
+msgstr "Jar and pack"
 
 #: src/routes/index.tsx
 msgid "Pot remis en stock"
@@ -2387,6 +2682,10 @@ msgstr "Counted jars of {lineName}"
 msgid "Pots de ce produit comptés"
 msgstr "Counted jars of this product"
 
+#: src/components/share/format.ts
+msgid "Pots du code {code}"
+msgstr "Jars for code {code}"
+
 #: src/routes/produit.$id.tsx
 msgid "Pots en stock"
 msgstr "Jars in stock"
@@ -2394,6 +2693,10 @@ msgstr "Jars in stock"
 #: src/lib/categories.ts
 msgid "Poulet"
 msgstr "Chicken"
+
+#: src/components/share/ShareSteps.tsx
+msgid "Pour ne te proposer que les nouveautés, l'app doit télécharger la base partagée une fois. C'est un petit fichier de quelques kilo-octets."
+msgstr "To only offer what's new, the app needs to download the shared database once. It's a small file of a few kilobytes."
 
 #: src/components/profile/ChildSwitcher.tsx
 msgid "Pour qui ?"
@@ -2406,6 +2709,14 @@ msgstr "Take or choose a photo"
 #: src/components/profile/ProfileForm.tsx
 msgid "Prénom"
 msgstr "First name"
+
+#: src/components/share/ShareSteps.tsx
+msgid "Préparer ta liste"
+msgstr "Preparing your list"
+
+#: src/components/share/ShareSteps.tsx
+msgid "Presque fini."
+msgstr "Almost done."
 
 #: src/server/menu-logic.ts
 msgid "proche de la veille"
@@ -2445,6 +2756,10 @@ msgstr "Products merged"
 msgid "Produits identiques"
 msgstr "Identical products"
 
+#: src/components/share/format.ts
+msgid "produits séparés"
+msgstr "separate products"
+
 #: src/routes/enfants.$id.tsx
 msgid "Profil de {deletedName} supprimé"
 msgstr "{deletedName}'s profile deleted"
@@ -2473,6 +2788,10 @@ msgstr "Offer in {kidName}'s menus"
 #: src/routes/produit.$id.tsx
 msgid "Proposer une correction"
 msgstr "Suggest a correction"
+
+#: src/routes/reglages.tsx
+msgid "Quand tu scannes un pot inconnu, l'app profite des corrections des autres familles."
+msgstr "When you scan an unknown jar, the app benefits from other families' corrections."
 
 #: src/components/menu/NotServedSheet.tsx
 msgid "Que s'est-il passé ?"
@@ -2516,6 +2835,10 @@ msgstr "Searching Open Food Facts…"
 msgid "Recopie l'âge de l'étiquette : « dès 8 mois », « 8 m+ »…"
 msgstr "Copy the age from the label: “from 8 months”, “8 m+”…"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Recopier"
+msgstr "Copy again"
+
 #: src/routes/__root.tsx
 msgid "Réessaie dans un instant."
 msgstr "Try again in a moment."
@@ -2529,6 +2852,7 @@ msgstr "Try again in a moment."
 #: src/routes/index.tsx
 #: src/routes/plannings.$id.tsx
 #: src/routes/produit.$id.tsx
+#: src/routes/reglages_.partage.tsx
 #: src/routes/scan.tsx
 #: src/routes/stock_.inventaire.tsx
 #: src/routes/stock.tsx
@@ -2542,6 +2866,7 @@ msgstr "refused, spat out"
 #: src/components/profile/ChildSwitcher.tsx
 #: src/routes/enfants.$id.tsx
 #: src/routes/plannings.index.tsx
+#: src/routes/reglages_.partage.tsx
 #: src/routes/reglages.tsx
 msgid "Réglages"
 msgstr "Settings"
@@ -2686,9 +3011,21 @@ msgstr "Remove the last barcode?"
 msgid "Retirer un ({label})"
 msgstr "Remove one ({label})"
 
+#: src/components/share/format.ts
+msgid "réunis"
+msgstr "linked"
+
 #: src/routes/index.tsx
 msgid "Revenir à cette semaine"
 msgstr "Back to this week"
+
+#: src/routes/reglages_.partage.tsx
+msgid "Revenir aux Réglages"
+msgstr "Back to Settings"
+
+#: src/routes/reglages_.partage.tsx
+msgid "rien de coché"
+msgstr "nothing ticked"
 
 #: src/components/menu/NotServedSheet.tsx
 msgid "Rien mangé à ce repas."
@@ -2790,17 +3127,27 @@ msgstr "their “Loved”, “So-so”, “Disliked” ratings"
 msgid "ses plannings et ses autorisations d'âge"
 msgstr "their schedules and age permissions"
 
+#: src/routes/reglages.tsx
+msgid "Seules les données des pots sont partagées : jamais le stock, les notes, les menus ni les enfants."
+msgstr "Only the jars' data is shared: never the stock, ratings, menus or children."
+
 #: src/components/menu/PlanningSheet.tsx
 msgid "Seuls aujourd'hui et les jours à venir changent."
 msgstr "Only today and the coming days change."
 
+#: src/components/share/ShareSheets.tsx
+msgid "Si tu l'envoies, un mainteneur comparera avec l'étiquette et tranchera."
+msgstr "If you send it, a maintainer will check the label and decide."
+
 #: src/components/menu/PhotoLightbox.tsx
 #: src/components/scan/NewCodeForm.tsx
+#: src/components/share/format.ts
 msgid "soir"
 msgstr "dinner"
 
 #: src/components/menu/MealCell.tsx
 #: src/components/planning/PlanningGrid.tsx
+#: src/components/share/format.ts
 #: src/routes/index.tsx
 msgid "Soir"
 msgstr "Dinner"
@@ -2886,6 +3233,14 @@ msgstr "Delete {titleName}'s profile"
 msgid "Sur tous les appareils, on efface :"
 msgstr "On all devices, this deletes:"
 
+#: src/routes/reglages_.partage.tsx
+msgid "Téléchargement…"
+msgstr "Downloading…"
+
+#: src/routes/reglages_.partage.tsx
+msgid "Télécharger pour comparer"
+msgstr "Download to compare"
+
 #: src/routes/enfants.index.tsx
 msgid "Terminé"
 msgstr "Done"
@@ -2898,9 +3253,17 @@ msgstr "Finish"
 msgid "Terminer · voir le récapitulatif"
 msgstr "Finish · see the summary"
 
+#: src/components/share/ShareSheets.tsx
+msgid "Toi"
+msgstr "You"
+
 #: src/components/planning/PlanningGrid.tsx
 msgid "Touche « Midi » ou « Soir » pour basculer toute la colonne, ou un jour pour basculer sa ligne."
 msgstr "Tap “Lunch” or “Dinner” to toggle the whole column, or a day to toggle its row."
+
+#: src/components/share/ShareSheets.tsx
+msgid "Touche « Recopier », puis colle-le dans le formulaire qui s'ouvre."
+msgstr "Tap “Copy again”, then paste it in the form that opens."
 
 #: src/routes/produit.$id.tsx
 msgid "Touche la note choisie pour l’enlever."
@@ -2934,6 +3297,10 @@ msgstr "Every dinner"
 msgid "Tout à la maison"
 msgstr "All at home"
 
+#: src/components/share/ShareList.tsx
+msgid "Tout ce que tu as corrigé est déjà dans la base partagée. Merci !"
+msgstr "Everything you corrected is already in the shared database. Thank you!"
+
 #: src/components/product/AgeSheet.tsx
 msgid "Trop grand pour {youngList}, pas tiré au sort sauf si tu l'autorises."
 msgstr "Too old for {youngList}, not drawn unless you allow it."
@@ -2962,6 +3329,30 @@ msgstr "You changed {changedWords} of this profile. If you leave now, these chan
 msgid "Tu consultes la dernière version enregistrée. Les modifications seront possibles au retour du réseau."
 msgstr "You are viewing the last saved version. Changes will be possible when the network is back."
 
+#: src/components/share/ShareSheets.tsx
+msgid "Tu le relis, puis tu l'envoies"
+msgstr "You review it, then send it"
+
+#: src/components/share/ShareList.tsx
+msgid "Tu n'as encore rien corrigé à la main."
+msgstr "You haven't corrected anything by hand yet."
+
+#: src/routes/reglages_.partage.tsx
+msgid "Tu peux quitter cette page."
+msgstr "You can leave this page."
+
+#: src/components/share/ShareSheets.tsx
+msgid "Un clic sur « Submit new issue »."
+msgstr "One click on “Submit new issue”."
+
+#: src/routes/reglages.tsx
+msgid "Un fichier, pour les garder"
+msgstr "A file, to keep them"
+
+#: src/components/share/ShareSheets.tsx
+msgid "Un mainteneur relit"
+msgstr "A maintainer reviews"
+
 #: src/components/scan/NewCodeForm.tsx
 msgid "Un nouveau produit"
 msgstr "A new product"
@@ -2982,6 +3373,7 @@ msgstr "A meal already served is no longer in the cupboard; a meal still to come
 msgid "Une erreur est survenue."
 msgstr "Something went wrong."
 
+#: src/components/share/ShareSteps.tsx
 #: src/routes/reglages.tsx
 msgid "Utiliser la base partagée"
 msgstr "Use the shared database"
@@ -3026,6 +3418,10 @@ msgstr "locked"
 msgid "Version"
 msgstr "Version"
 
+#: src/components/share/ShareSteps.tsx
+msgid "Version du {version}"
+msgstr "Version of {version}"
+
 #: src/routes/index.tsx
 msgid "viande"
 msgstr "meat"
@@ -3033,6 +3429,11 @@ msgstr "meat"
 #: src/routes/scan.tsx
 msgid "Vise le code-barres, le pot est ajouté tout seul."
 msgstr "Point at the barcode, the jar is added on its own."
+
+#: src/components/share/ShareList.tsx
+#: src/routes/reglages.tsx
+msgid "Voir la base partagée"
+msgstr "See the shared database"
 
 #: src/components/menu/PhotoLightbox.tsx
 #: src/components/scan/ResultCards.tsx

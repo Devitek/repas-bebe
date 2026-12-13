@@ -47,7 +47,7 @@ export default defineConfig({
         {
           label: 'Shared corrections',
           translations: { fr: 'Base partagée' },
-          items: [{ slug: 'shared-data' }, { slug: 'shared-data/format' }],
+          items: [{ slug: 'shared-data' }, { slug: 'shared-data/explore' }, { slug: 'shared-data/format' }],
         },
         {
           label: 'Project',

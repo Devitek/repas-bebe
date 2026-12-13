@@ -1,0 +1,313 @@
+---
+// Explorateur de la base partagée (maquettes 41a-c et 42a-f) : recherche,
+// filtres, vue cartes et vue tableau. Les données sont calculées au build
+// (explorer-data.ts) et injectées en JSON ; le script client (sans
+// framework) filtre, trie et affiche.
+import data from '../../../shared-data/corrections.json'
+import logo from '../assets/logo.svg'
+import type { SharedDataV2 } from '../../../shared-data/lib.mjs'
+import { buildItems, categoryLabel, CATEGORY_ORDER, readOffNow, type Lang } from './explorer-data'
+import './explorer.css'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+
+const UI = {
+  en: {
+    intro: [
+      'Every product the shared database corrects, with what it fixes on ',
+      '. The app downloads the same data when the setting is on. Last update: ',
+      '.',
+    ],
+    searchLabel: 'Search the corrections',
+    placeholder: 'Name, brand or barcode',
+    clear: 'Clear',
+    filters: 'Filters',
+    category: 'Category',
+    brand: 'Brand',
+    all: 'All',
+    meal: 'Meal',
+    allMeals: 'All meals',
+    lunch: 'Lunch',
+    dinner: 'Dinner',
+    type: 'Type',
+    added: 'Added',
+    changed: 'Changed',
+    view: 'View',
+    cards: 'Cards',
+    table: 'Table',
+    sort: 'Sort',
+    sortProduct: 'Product',
+    sortType: 'Type',
+    sortConf: 'Most confirmations',
+    product: 'product',
+    products: 'products',
+    change: 'change',
+    changes: 'changes',
+    in: 'in',
+    colProduct: 'Product · field',
+    colBefore: 'Before',
+    colBeforeSrc: '(Open Food Facts)',
+    colAfter: 'After',
+    colAfterSrc: '(shared database)',
+    colType: 'Type',
+    colConf: 'Confirmations',
+    caption: 'Changes made by the shared database, grouped by product',
+    before: 'Before',
+    after: 'After',
+    none: 'Not on Open Food Facts',
+    guess: 'guessed from the name',
+    unknown: 'Not recorded',
+    tAdded: 'Added',
+    tChanged: 'Changed',
+    stale: 'No longer needed',
+    staleNote: ['Open Food Facts now says “', '” too', ', so this correction no longer changes anything. It stays listed until a maintainer removes it. '],
+    suggestRemoving: 'Suggest removing it',
+    confirmation: 'confirmation',
+    confirmations: 'confirmations',
+    corrects: 'Corrects',
+    nothing: 'Nothing different from Open Food Facts',
+    details: 'Details',
+    hideDetails: 'Hide details',
+    whatCorrects: 'What the shared database corrects',
+    field: 'Field',
+    corrected: 'Corrected value',
+    missing: '(missing on Open Food Facts)',
+    barcodes: 'Barcodes',
+    barcode: 'Barcode',
+    jars: 'Jars',
+    linkedNote: 'The jar and its pack are one product: scanning either adds to the same stock.',
+    households: ['household', 'households'],
+    householdsText: [' sent the same correction. The more confirmations, the more reliable the value.', ' sent this correction.'],
+    openOff: 'Open Food Facts',
+    report: 'Report a mistake',
+    noMatch: ['No product matches “', '”'],
+    noMatchFilters: 'No product matches these filters',
+    noMatchText:
+      'The shared database only lists products that someone has corrected. If Open Food Facts gets this jar wrong, suggest a correction: it helps every family.',
+    suggest: 'Suggest a correction',
+    clearSearch: 'Clear the search',
+    clearFilters: 'Clear the filters',
+    searchHelp: 'Search looks in names, brands and barcodes.',
+    sortedProduct: 'Sorted by product.',
+    sortedProductDesc: 'Sorted by product, Z to A.',
+    sortedType: 'Sorted by type, additions first.',
+    sortedTypeDesc: 'Sorted by type, changes first.',
+    sortedConf: 'Sorted by confirmations, most first.',
+    sortedConfAsc: 'Sorted by confirmations, fewest first.',
+    allShown: (n: number) => `All ${n} ${n > 1 ? 'products' : 'product'} shown.`,
+    showing: (a: number, b: number) => `Showing ${a} of ${b} products`,
+    more: (n: number) => `Show ${n} more ${n > 1 ? 'products' : 'product'}`,
+    noscript: 'This explorer needs JavaScript. The whole database is also available as a JSON file: ',
+    newWindow: '(opens in a new tab)',
+  },
+  fr: {
+    intro: [
+      'Chaque produit que corrige la base partagée, avec ce qu’il corrige sur ',
+      '. L’app télécharge ces mêmes données quand le réglage est activé. Dernière mise à jour : ',
+      '.',
+    ],
+    searchLabel: 'Rechercher dans les corrections',
+    placeholder: 'Nom, marque ou code-barres',
+    clear: 'Effacer',
+    filters: 'Filtres',
+    category: 'Catégorie',
+    brand: 'Marque',
+    all: 'Tout',
+    meal: 'Repas',
+    allMeals: 'Tous les repas',
+    lunch: 'Midi',
+    dinner: 'Soir',
+    type: 'Type',
+    added: 'Ajout',
+    changed: 'Modification',
+    view: 'Affichage',
+    cards: 'Cartes',
+    table: 'Tableau',
+    sort: 'Trier',
+    sortProduct: 'Produit',
+    sortType: 'Type',
+    sortConf: 'Plus de confirmations',
+    product: 'produit',
+    products: 'produits',
+    change: 'modification',
+    changes: 'modifications',
+    in: 'dans',
+    colProduct: 'Produit · champ',
+    colBefore: 'Avant',
+    colBeforeSrc: '(Open Food Facts)',
+    colAfter: 'Après',
+    colAfterSrc: '(base partagée)',
+    colType: 'Type',
+    colConf: 'Confirmations',
+    caption: 'Modifications apportées par la base partagée, groupées par produit',
+    before: 'Avant',
+    after: 'Après',
+    none: 'Absent d’Open Food Facts',
+    guess: 'deviné d’après le nom',
+    unknown: 'Non enregistré',
+    tAdded: 'Ajout',
+    tChanged: 'Modification',
+    stale: 'Plus nécessaire',
+    staleNote: ['Open Food Facts dit désormais « ', ' » lui aussi', ' : cette correction ne change plus rien. Elle reste listée jusqu’à ce qu’un mainteneur la retire. '],
+    suggestRemoving: 'Proposer de la retirer',
+    confirmation: 'confirmation',
+    confirmations: 'confirmations',
+    corrects: 'Corrige',
+    nothing: 'Rien de différent d’Open Food Facts',
+    details: 'Détails',
+    hideDetails: 'Masquer les détails',
+    whatCorrects: 'Ce que corrige la base partagée',
+    field: 'Champ',
+    corrected: 'Valeur corrigée',
+    missing: '(absent d’Open Food Facts)',
+    barcodes: 'Codes-barres',
+    barcode: 'Code-barres',
+    jars: 'Pots',
+    linkedNote: 'Le pot et son pack sont un seul produit : scanner l’un ou l’autre ajoute au même stock.',
+    households: ['foyer', 'foyers'],
+    householdsText: [' ont envoyé la même correction. Plus il y a de confirmations, plus la valeur est fiable.', ' a envoyé cette correction.'],
+    openOff: 'Open Food Facts',
+    report: 'Signaler une erreur',
+    noMatch: ['Aucun produit ne correspond à « ', ' »'],
+    noMatchFilters: 'Aucun produit ne correspond à ces filtres',
+    noMatchText:
+      'La base partagée ne liste que les produits que quelqu’un a corrigés. Si Open Food Facts se trompe sur ce pot, propose une correction : elle aide toutes les familles.',
+    suggest: 'Proposer une correction',
+    clearSearch: 'Effacer la recherche',
+    clearFilters: 'Effacer les filtres',
+    searchHelp: 'La recherche porte sur les noms, les marques et les codes-barres.',
+    sortedProduct: 'Trié par produit.',
+    sortedProductDesc: 'Trié par produit, de Z à A.',
+    sortedType: 'Trié par type, ajouts d’abord.',
+    sortedTypeDesc: 'Trié par type, modifications d’abord.',
+    sortedConf: 'Trié par confirmations, du plus grand nombre au plus petit.',
+    sortedConfAsc: 'Trié par confirmations, du plus petit nombre au plus grand.',
+    allShown: (n: number) => (n > 1 ? `Les ${n} produits sont affichés.` : 'Le produit est affiché.'),
+    showing: (a: number, b: number) => `${a} produits affichés sur ${b}`,
+    more: (n: number) => `Afficher ${n} ${n > 1 ? 'produits' : 'produit'} de plus`,
+    noscript: 'Cet explorateur a besoin de JavaScript. Toute la base est aussi disponible dans un fichier JSON : ',
+    newWindow: '(s’ouvre dans un nouvel onglet)',
+  },
+}
+const t = UI[lang]
+
+const shared = data as unknown as SharedDataV2
+const offNow = readOffNow()
+const items = buildItems(shared, lang, offNow)
+const categories = CATEGORY_ORDER.filter((c) => items.some((i) => i.category === c))
+const brands = [...new Set(items.map((i) => i.brand).filter((b): b is string => !!b))].sort((a, b) =>
+  a.localeCompare(b, lang),
+)
+const updated = shared.updated
+  ? new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(`${shared.updated}T00:00:00Z`),
+    )
+  : null
+
+// Fonctions de texte : évaluées ici pour le client (qui reçoit des gabarits)
+const strings = {
+  ...t,
+  allShown: [t.allShown(1), t.allShown(2).replace('2', '{n}')],
+  showing: t.showing(1, 2).replace('1', '{a}').replace('2', '{b}'),
+  more: [t.more(1), t.more(2).replace('2', '{n}')],
+}
+const suggestUrl = 'https://github.com/Devitek/repas-bebe/issues/new?template=correction.yml'
+const payload = JSON.stringify({ lang, items, t: strings, suggestUrl }).replace(/</g, '\\u003c')
+const ext = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v4a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 015 18V8.5A1.5 1.5 0 016.5 7H10"/></svg>`
+---
+
+<div class="ex not-content" data-explorer data-view="cards">
+  <p class="ex-lead">
+    {t.intro[0]}<a href="https://world.openfoodfacts.org/">Open Food Facts</a>{t.intro[1]}{updated}{t.intro[2]}
+  </p>
+
+  <div class="ex-search" role="search">
+    <svg class="ic ic-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <label for={`ex-q-${lang}`} class="vh">{t.searchLabel}</label>
+    <input id={`ex-q-${lang}`} type="search" data-q placeholder={t.placeholder} autocomplete="off" spellcheck="false" />
+    <button type="button" class="ex-clear" data-clear hidden>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg>{t.clear}
+    </button>
+  </div>
+
+  <div class="ex-filters" role="group" aria-label={t.filters}>
+    <label class="ex-sel">
+      <span class="k">{t.category}</span>
+      <select data-cat>
+        <option value="">{t.all}</option>
+        {categories.map((c) => <option value={c}>{categoryLabel(lang, c)}</option>)}
+      </select>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+    </label>
+    <fieldset class="ex-seg">
+      <legend class="vh">{t.meal}</legend>
+      <label><input type="radio" name={`ex-slot-${lang}`} value="" data-slot checked /><span>{t.allMeals}</span></label>
+      <label><input type="radio" name={`ex-slot-${lang}`} value="midi" data-slot /><span>{t.lunch}</span></label>
+      <label><input type="radio" name={`ex-slot-${lang}`} value="soir" data-slot /><span>{t.dinner}</span></label>
+    </fieldset>
+    <label class="ex-sel">
+      <span class="k">{t.brand}</span>
+      <select data-brand>
+        <option value="">{t.all}</option>
+        {brands.map((b) => <option value={b}>{b}</option>)}
+      </select>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+    </label>
+    <fieldset class="ex-type" data-type-filter>
+      <legend class="ex-fl">{t.type}</legend>
+      <span class="ex-seg">
+        <label><input type="radio" name={`ex-type-${lang}`} value="" data-type checked /><span>{t.all}</span></label>
+        <label><input type="radio" name={`ex-type-${lang}`} value="add" data-type /><span>{t.added}</span></label>
+        <label><input type="radio" name={`ex-type-${lang}`} value="chg" data-type /><span>{t.changed}</span></label>
+      </span>
+    </fieldset>
+  </div>
+
+  <div class="ex-bar">
+    <span class="cnt" data-count aria-live="polite"></span>
+    <span class="ex-tools">
+      <label class="ex-sel ex-sort" data-sort-wrap>
+        <span class="k">{t.sort}</span>
+        <select data-sort>
+          <option value="product">{t.sortProduct}</option>
+          <option value="type">{t.sortType}</option>
+          <option value="conf">{t.sortConf}</option>
+        </select>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+      </label>
+      <span class="ex-view" role="group" aria-label={t.view}>
+        <button type="button" data-view-btn="cards" aria-pressed="true">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"></rect><rect x="4" y="13" width="16" height="7" rx="2"></rect></svg>{t.cards}
+        </button>
+        <button type="button" data-view-btn="table" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 6v12"></path></svg>{t.table}
+        </button>
+      </span>
+    </span>
+  </div>
+  <p class="ex-note ex-status" role="status" data-status></p>
+
+  <div data-results></div>
+  <div class="ex-more" data-more></div>
+
+  <noscript>
+    <p class="ex-note">
+      {t.noscript}<a href={`${base}data/corrections-v2.json`}>corrections-v2.json</a>
+    </p>
+  </noscript>
+
+  <template data-icons>
+    <span data-icon="ext" set:html={ext} />
+    <img data-icon="jar" src={logo.src} alt="" width="36" height="36" />
+  </template>
+  <script type="application/json" data-payload set:html={payload} />
+</div>
+
+<script>
+  import { initExplorer } from './explorer-client'
+  for (const root of document.querySelectorAll<HTMLElement>('[data-explorer]')) initExplorer(root)
+</script>

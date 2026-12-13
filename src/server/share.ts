@@ -37,13 +37,19 @@ export const startShareComparison = createServerFn({ method: 'POST' })
 export const listShareCorrections = createServerFn().handler(async () => {
   const peek = peekIndex()
   if (!peek) return { ready: false as const, reason: 'shared' as const }
-  const all = await computeCorrections(peek.index)
-  if (!all) return { ready: false as const, reason: 'off' as const }
+  // Comparaison en cours, ou jamais lancée alors que des fiches manquent
+  const comparison = comparisonState()
+  if (comparison.status === 'running' || (comparison.status === 'idle' && (await missingCount()) > 0)) {
+    return { ready: false as const, reason: 'off' as const }
+  }
+  const { items, skipped } = await computeCorrections(peek.index)
   return {
     ready: true as const,
     sharedAt: peek.at,
-    items: all.filter((c) => c.group !== 'identical'),
-    identical: all.filter((c) => c.group === 'identical').length,
+    items: items.filter((c) => c.group !== 'identical'),
+    identical: items.filter((c) => c.group === 'identical').length,
+    // Produits mis de côté : Open Food Facts n'a pas répondu pour eux
+    skipped,
   }
 })
 

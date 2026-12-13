@@ -10,6 +10,9 @@ y sont souvent incomplets : un nom manquant, un pack vu comme un seul pot, un po
 enregistrés comme deux produits sans lien. Chaque instance de Repas Bébé corrige ça à la main ; la
 **base partagée** permet à tout le monde de profiter d'une correction faite une fois.
 
+Pour voir ce qu'elle contient, [explore les corrections](/repas-bebe/fr/shared-data/explore/) : cherche
+par nom, marque ou code-barres, et compare ce que disait Open Food Facts avec ce que la base corrige.
+
 ## L'utiliser
 
 Dans l'app, **Réglages → Utiliser la base partagée**. Elle est **désactivée par défaut** : tant
@@ -24,6 +27,20 @@ le garde en mémoire 24 heures et s'en sert quand un **code-barres inconnu** est
 
 Les corrections ne modifient jamais les produits déjà dans ton stock. La base ne contient que des
 informations produit (codes-barres, noms, marques, catégories) : rien n'est envoyé depuis ton instance.
+
+## Partager toutes tes corrections
+
+Dans l'app, **Réglages → Partager mes corrections** retrouve tout ce que tu as corrigé à la main : pour
+chaque produit, ce qui diffère d'Open Food Facts et de la base partagée. La comparaison lit Open Food
+Facts code par code, ce qui prend une minute ; elle continue sur ton serveur si tu quittes la page. Si la
+base partagée est désactivée, l'app demande ton accord avant de la télécharger une fois pour comparer
+(le réglage reste désactivé).
+
+Les corrections sont rangées en trois groupes : **Nouvelles**, **Différentes de la base** (un mainteneur
+tranchera) et **Déjà partagées** par ton foyer, depuis n'importe quel appareil. Décoche ce que tu
+préfères garder, puis **Partager** : GitHub s'ouvre avec un lot prérempli, tu le relis et tu l'envoies.
+Seules les données des pots partent : jamais le stock, les notes, les menus ni les enfants. Un compte
+GitHub est nécessaire.
 
 ## Proposer une correction
 
@@ -41,9 +58,13 @@ l'utilisent.
 ## Le parcours d'une correction
 
 1. Un mainteneur vérifie l'issue et ajoute le label `correction-acceptée`.
-2. Une GitHub Action la valide et ouvre une pull request qui l'ajoute à
+2. Une GitHub Action la valide, enregistre ce que disait Open Food Facts à ce moment, et ouvre une pull
+   request qui l'ajoute à
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
-   Si la proposition n'est pas valable, l'action explique pourquoi dans l'issue.
+   Si la proposition n'est pas valable, l'action explique pourquoi dans l'issue. Pour un lot, chaque
+   correction déjà présente avec la même valeur compte comme une **confirmation** ; une valeur
+   différente est listée comme conflit dans la pull request, et la base garde sa valeur jusqu'à ce qu'un
+   mainteneur tranche.
 3. Un mainteneur relit et fusionne la pull request ; le site de documentation publie le nouveau
    fichier.
 

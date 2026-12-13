@@ -127,11 +127,14 @@ export function fingerprintOf(entry: SharedEntry): string {
 }
 
 /**
- * Corrections du foyer (null : comparaison incomplète, des fiches OFF manquent).
- * `shared` : index de la base partagée (code → entrée).
+ * Corrections du foyer. `shared` : index de la base partagée (code → entrée).
+ * Les produits dont une fiche OFF manque (OFF n'a pas répondu) sont mis de
+ * côté et comptés dans `skipped` : ils reviendront à la prochaine comparaison.
  */
-export async function computeCorrections(shared: Map<string, { entry: SharedEntry; units: number }>): Promise<Correction[] | null> {
-  if ((await missingCount()) > 0) return null
+export async function computeCorrections(
+  shared: Map<string, { entry: SharedEntry; units: number }>,
+): Promise<{ items: Correction[]; skipped: number }> {
+  let skipped = 0
   const [rows, codes, snaps, sent] = await Promise.all([
     db.select().from(products).orderBy(asc(products.name)),
     db.select().from(barcodes),
@@ -147,6 +150,10 @@ export async function computeCorrections(shared: Map<string, { entry: SharedEntr
       .map((c) => ({ code: c.code, units: c.unitsPerPack }))
       .sort((a, b) => a.units - b.units || a.code.localeCompare(b.code))
     if (mine.length === 0) continue
+    if (mine.some((m) => !snapBy.has(m.code))) {
+      skipped++
+      continue
+    }
     const c = correctionOf(p, mine, snapBy, shared)
     if (!c) continue
     const s = sentBy.get(p.id)
@@ -160,7 +167,7 @@ export async function computeCorrections(shared: Map<string, { entry: SharedEntr
       fingerprint,
     })
   }
-  return out
+  return { items: out, skipped }
 }
 
 function correctionOf(
