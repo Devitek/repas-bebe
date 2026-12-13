@@ -51,3 +51,4 @@ export function applyLot(
 ): { data: SharedDataV2; report: LotReport }
 export function parseLot(text: string): SharedEntry[]
 export function lotReport(report: LotReport): string
+export function lotFromIssue(body: string): SharedEntry[] | null

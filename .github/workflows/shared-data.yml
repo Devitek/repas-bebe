@@ -1,21 +1,63 @@
 name: Shared corrections
 
-# Quand un mainteneur ajoute le label « correction-acceptée » à une issue de
-# correction, la proposition est ajoutée à shared-data/corrections.json dans
-# une PR (relue et fusionnée par un humain). La base est publiée par le site
-# de documentation.
+# 1. À l'ouverture (ou à la modification) d'une issue de correction : aperçu
+#    en commentaire (ajouts, confirmations, conflits, valeurs à vérifier) et
+#    marche à suivre. Rien n'est modifié.
+# 2. Quand un mainteneur ajoute le label « correction-acceptée » : la
+#    proposition est ajoutée à shared-data/corrections.json dans une PR (relue
+#    et fusionnée par un humain). La base est publiée par le site.
+# Les autres événements d'issues apparaissent comme « skipped » : c'est normal.
 on:
   issues:
-    types: [labeled]
+    types: [opened, edited, labeled]
 
 permissions:
   contents: read
 
 jobs:
+  preview:
+    if: (github.event.action == 'opened' || github.event.action == 'edited') && contains(github.event.issue.labels.*.name, 'shared-data')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # Corps de l'issue : donnée non fiable, passée par variable d'environnement
+      # puis fichier, jamais interpolée dans le script.
+      - name: Preview the proposal
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/issue.md"
+          node shared-data/cli.mjs preview "$RUNNER_TEMP/issue.md" "$RUNNER_TEMP/preview.md"
+          { echo '<!-- apercu-base-partagee -->'; echo '**Aperçu / Preview**'; echo; cat "$RUNNER_TEMP/preview.md"; } > "$RUNNER_TEMP/comment.md"
+
+      # Un seul commentaire d'aperçu par issue, mis à jour
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+            -q '[.[] | select(.body | startswith("<!-- apercu-base-partagee -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          else
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+          fi
+
   open-pr:
     if: github.event.label.name == 'correction-acceptée' && contains(github.event.issue.labels.*.name, 'shared-data')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Lecture d'Open Food Facts code par code (débit limité) : un gros lot prend du temps
+    timeout-minutes: 30
     permissions:
       contents: write
       pull-requests: write

@@ -3,11 +3,12 @@
 //   node shared-data/cli.mjs validate
 //   node shared-data/cli.mjs format
 //   node shared-data/cli.mjs apply-issue <corps de l'issue> [rapport.md]   (affiche le titre de la PR)
+//   node shared-data/cli.mjs preview <corps de l'issue> <aperçu.md>   (rien n'est modifié)
 //   node shared-data/cli.mjs publish <dossier>   (corrections.json v1 et corrections-v2.json)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { applyEntry, applyLot, lotReport, parseIssue, parseLot, serialize, snapshotFor, toV1, validate } from './lib.mjs'
+import { applyEntry, applyLot, lotFromIssue, lotReport, parseIssue, parseLot, serialize, snapshotFor, toV1, validate } from './lib.mjs'
 import { fetchOff } from './off.mjs'
 
 const FILE = fileURLToPath(new URL('./corrections.json', import.meta.url))
@@ -86,6 +87,39 @@ if (cmd === 'validate') {
   if (out) writeFileSync(out, report)
   // Titre de la PR et du commit (« correction pour … » ou « lot de N corrections »)
   console.log(title)
+} else if (cmd === 'preview') {
+  // Aperçu, sans rien écrire ni interroger Open Food Facts : ce que l'intégration produirait
+  const body = readFileSync(arg, 'utf8')
+  const data = load()
+  const lines = []
+  try {
+    const lot = lotFromIssue(body)
+    if (lot) {
+      const { report } = applyLot(data, lot)
+      lines.push(`Lot lisible : **${lot.length}** correction${lot.length > 1 ? 's' : ''}. / Readable batch.`, '', lotReport(report))
+    } else {
+      const entry = parseIssue(body)
+      const next = applyEntry(data, entry)
+      const errors = validate(next)
+      if (errors.length) throw new Error(errors.join('\n'))
+      lines.push('Correction lisible. / Readable correction.', '', '```json', JSON.stringify(entry, null, 2), '```')
+    }
+    lines.push(
+      '',
+      "Pour l'intégrer, un mainteneur ajoute le label `correction-acceptée` : une pull request est alors ouverte. / To apply it, a maintainer adds the `correction-acceptée` label: a pull request is opened.",
+    )
+  } catch (e) {
+    lines.push(
+      'Cette proposition ne peut pas être intégrée telle quelle. / This proposal cannot be applied as is:',
+      '',
+      ...String(e.message)
+        .split('\n')
+        .map((l) => `    ${l}`),
+      '',
+      "Modifie l'issue : l'aperçu sera refait. / Edit the issue: the preview will be refreshed.",
+    )
+  }
+  writeFileSync(out, `${lines.join('\n')}\n`)
 } else if (cmd === 'publish') {
   // Fichiers publiés par le site : v1 pour les apps, v2 pour l'explorateur
   const data = load()
@@ -94,6 +128,6 @@ if (cmd === 'validate') {
   writeFileSync(join(arg, 'corrections-v2.json'), `${JSON.stringify(data)}\n`)
   console.log(`publié dans ${arg}`)
 } else {
-  console.error('usage : cli.mjs validate | format | apply-issue <fichier> [rapport.md] | publish <dossier>')
+  console.error('usage : cli.mjs validate | format | apply-issue <fichier> [rapport.md] | preview <fichier> <aperçu.md> | publish <dossier>')
   process.exit(2)
 }

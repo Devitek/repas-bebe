@@ -53,15 +53,17 @@ You can also fix the product on Open Food Facts itself: it helps every app that 
 
 ## How a correction gets in
 
-1. A maintainer checks the issue and adds the `correction-acceptée` label.
-2. A GitHub Action validates it, records what Open Food Facts said at that time, and opens a pull
+1. A GitHub Action comments on the issue with a **preview**: what would be added, confirmed or
+   completed, and any conflict. Nothing changes yet; editing the issue refreshes the preview.
+2. A maintainer checks the issue and the preview, then adds the `correction-acceptée` label.
+3. A GitHub Action validates it, records what Open Food Facts said at that time, and opens a pull
    request that adds it to
    [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
    If the proposal is invalid, the action explains why in the issue. For a batch, each correction
    already in the database with the same value counts as a **confirmation**; a different value is
    listed as a conflict in the pull request, and the database keeps its value until a maintainer
    decides.
-3. A maintainer reviews and merges the pull request; the documentation site publishes the new file.
+4. A maintainer reviews and merges the pull request; the documentation site publishes the new file.
 
 Every change is a reviewed commit: the history of the database is the history of that file.
 

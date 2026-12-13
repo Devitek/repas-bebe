@@ -162,3 +162,14 @@ describe('version 2', () => {
     expect(() => parseLot('{"corrections":[{"codes":[{"code":"123","units":1}],"name":"x"}]}')).toThrow(/invalide/)
   })
 })
+
+describe('confirmations', () => {
+  it("un lot qui ne fait qu'ajouter un champ complète sans confirmer", () => {
+    const data = toV2({ version: 1, products: [{ codes: [{ code: '3000000000137', units: 1 }], category: 'boeuf' }] }, '2026-12-12')
+    const r = applyLot(data, [{ codes: [{ code: '3000000000137', units: 1 }], minAgeMonths: 15 }])
+    expect(r.report.completed).toHaveLength(1)
+    expect(r.report.confirmed).toHaveLength(0)
+    expect(r.data.products[0].confirmations).toBe(1)
+    expect(r.data.products[0].minAgeMonths).toBe(15)
+  })
+})
