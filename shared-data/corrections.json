@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "products": [
     {
       "codes": [
@@ -489,12 +489,18 @@
           "units": 1
         }
       ],
+      "name": "Panais Potimarron",
       "category": "vege",
       "slot": "soir",
-      "confirmations": 1,
+      "unitSize": "260 g",
+      "minAgeMonths": 15,
+      "confirmations": 2,
       "off": {
         "category": "vege",
-        "slot": "midi"
+        "slot": "midi",
+        "name": "Assiette Gratin Panais Potimarron 260G",
+        "unitSize": null,
+        "minAgeMonths": null
       }
     },
     {
