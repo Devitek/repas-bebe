@@ -15,6 +15,9 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
 docker compose up -d
 ```
 
+L'image tourne sur les machines 64 bits Intel/AMD (`amd64`) et ARM (`arm64`), par exemple un Raspberry
+Pi 4 ou 5 avec un système 64 bits, ou un NAS ARM. Docker choisit la bonne.
+
 L'app répond sur <http://localhost:3000>. Pour la mettre à jour, récupère la nouvelle image et
 redémarre : les migrations passent automatiquement avant le démarrage de l'app.
 
