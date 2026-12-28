@@ -16,7 +16,8 @@ par nom, marque ou code-barres, et compare ce que disait Open Food Facts avec ce
 ## L'utiliser
 
 Dans l'app, **Réglages → Utiliser la base partagée**. Elle est **désactivée par défaut** : tant
-qu'elle l'est, ton serveur ne contacte jamais le site qui la publie.
+qu'elle l'est, ton serveur ne contacte le site qui la publie que si tu demandes à la télécharger, pour
+comparer tes propres corrections.
 
 Une fois activée, le serveur télécharge
 [`corrections.json`](https://devitek.github.io/repas-bebe/data/corrections.json) (quelques kilo-octets),

@@ -14,7 +14,7 @@ are all welcome. Issues and pull requests can be written in English or French.
 
 ## Run it locally
 
-Requirements: Node.js 22 or later, [pnpm](https://pnpm.io/) (the version is pinned in
+Requirements: Node.js 22.19 or later, [pnpm](https://pnpm.io/) (the version is pinned in
 `package.json`), Docker for PostgreSQL.
 
 ```sh
@@ -23,7 +23,7 @@ docker run -d --name repas-bebe-pg -p 5432:5432 \
   postgres:17-alpine
 cp .env.example .env
 pnpm install
-node migrate.mjs
+node --env-file=.env migrate.mjs
 pnpm dev
 ```
 
@@ -59,7 +59,7 @@ docker stop repas-bebe-test
 ## Database changes
 
 Edit `src/db/schema.ts`, then run `pnpm db:generate`: it writes a SQL migration in `drizzle/`.
-Commit both. `node migrate.mjs` applies pending migrations; the Docker image runs the same script.
+Commit both. `node --env-file=.env migrate.mjs` applies pending migrations; the Docker image runs the same script.
 
 ## Pull requests
 
@@ -120,7 +120,7 @@ en anglais.
 
 ## Lancer en local
 
-Prérequis : Node.js 22 ou plus récent, [pnpm](https://pnpm.io/) (version fixée dans `package.json`),
+Prérequis : Node.js 22.19 ou plus récent, [pnpm](https://pnpm.io/) (version fixée dans `package.json`),
 Docker pour PostgreSQL. Les commandes sont celles de [Run it locally](#run-it-locally) ; l'app répond
 sur <http://localhost:3000>. La caméra demande le HTTPS, sauf sur `localhost`.
 
@@ -139,7 +139,7 @@ pour eux (commandes dans [Checks](#checks)), jamais celle de ton instance. Son a
 ## Changer la base de données
 
 Modifie `src/db/schema.ts`, puis `pnpm db:generate` écrit une migration SQL dans `drizzle/`. Commite
-les deux. `node migrate.mjs` applique les migrations en attente ; l'image Docker lance le même script.
+les deux. `node --env-file=.env migrate.mjs` applique les migrations en attente ; l'image Docker lance le même script.
 
 ## Pull requests
 

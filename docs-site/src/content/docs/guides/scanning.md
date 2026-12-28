@@ -7,7 +7,7 @@ description: Add jars to the stock with the camera, packs, unknown products and 
 
 ## Scan a jar
 
-On the **Scanner** tab, **Start the camera** and point it at the barcode. As soon
+On the **Scan** tab, **Start the camera** and point it at the barcode. As soon
 as a code is read, the picture freezes and the phone vibrates: the jar is added once, never twice.
 **Scan the next jar** starts again. You can always type the barcode instead;
 its last digit is checked to catch typos. The app reads product barcodes only: EAN-8, EAN-13 and UPC-A.
