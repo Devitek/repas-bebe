@@ -27,17 +27,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setQueue((q) => [...q, { ...t, id: nextId.current++ }])
   }, [])
 
-  const dismiss = useCallback(() => {
+  // Toast en train de partir : son bouton n'agit plus, et sa durée qui s'achève
+  // au même moment n'emporte pas le suivant.
+  const closing = useRef<number | null>(null)
+  const dismiss = useCallback((id: number) => {
+    if (closing.current === id) return false
+    closing.current = id
     setLeaving(true)
     setTimeout(() => {
       setLeaving(false)
-      setQueue((q) => q.slice(1))
+      setQueue((q) => q.filter((x) => x.id !== id))
     }, 200)
+    return true
   }, [])
 
   useEffect(() => {
     if (!current) return
-    const t = setTimeout(dismiss, current.duration ?? 3000)
+    const t = setTimeout(() => dismiss(current.id), current.duration ?? 3000)
     return () => clearTimeout(t)
   }, [current, dismiss])
 
@@ -52,9 +58,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 className="toast__action"
+                disabled={leaving}
                 onClick={() => {
-                  current.action!.onClick()
-                  dismiss()
+                  if (dismiss(current.id)) current.action!.onClick()
                 }}
               >
                 {current.action.label}

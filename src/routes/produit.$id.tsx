@@ -249,14 +249,17 @@ function ProductPage() {
     }
   }
 
-  const openMerge = (other: { id: number; name: string; imageUrl?: string | null; stock?: number }) => {
+  const openMerge = async (other: { id: number }) => {
     setCodeSheet(null)
     // Les codes de l'autre produit ne sont pas connus ici : la fiche les
     // charge pour afficher la confirmation complète.
-    void getProductDetail({ data: { id: other.id } }).then((o) => {
+    try {
+      const o = await getProductDetail({ data: { id: other.id } })
       if (!o) return
       setMerge({ id: o.product.id, name: o.product.name, imageUrl: o.product.imageUrl, stock: o.product.stock, codes: o.codes })
-    })
+    } catch (e) {
+      toast({ kind: 'erreur', message: isNetworkError(e) ? t`Pas de connexion` : t`La fusion n'a pas pu être faite` })
+    }
   }
 
   const p = detail.product
@@ -597,7 +600,7 @@ function ProductPage() {
                           </div>
                         </div>
                         <div className="dupbox__actions">
-                          <Button variant="confirm" size="sm" onClick={() => openMerge({ id: d.productId, name: d.name })} disabled={busy}>
+                          <Button variant="confirm" size="sm" onClick={() => void openMerge({ id: d.productId })} disabled={busy}>
                             <Trans>Fusionner</Trans>
                           </Button>
                           <Button
@@ -739,7 +742,7 @@ function ProductPage() {
           void refresh()
           toast({ kind: 'succes', message: `✓ ${message}` })
         }}
-        onMergeRequest={(other) => openMerge(other)}
+        onMergeRequest={(other) => void openMerge(other)}
       />
 
       {/* F6 : retirer un code (le dernier : avertissement) */}
