@@ -1344,8 +1344,8 @@ msgid "Désactivé : jamais tiré au sort, mais toujours disponible en remplacem
 msgstr "Off: never drawn, but still available as a replacement."
 
 #: src/components/share/ShareSteps.tsx
-msgid "Désactivé : l'app ne contacte jamais le site qui la publie."
-msgstr "Off: the app never contacts the site that publishes it."
+msgid "Désactivé : l'app ne contacte le site qui la publie que si tu le demandes."
+msgstr "Off: the app only contacts the site that publishes it when you ask."
 
 #: src/components/scan/NewCodeForm.tsx
 msgid "Deviné d'après Open Food Facts : <0>{offAge}</0>. Vérifie avant d'enregistrer."
