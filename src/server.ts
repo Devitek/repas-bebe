@@ -9,4 +9,8 @@ if (parseHosts(process.env.ALLOWED_HOSTS).length === 0) {
   )
 }
 
-export default createServerEntry({ fetch: (request, opts) => handler.fetch(request, opts) })
+export default {
+  ...createServerEntry({ fetch: (request, opts) => handler.fetch(request, opts) }),
+  // Lu par srvx, en octets : les requêtes de l'app font quelques Ko
+  maxRequestBodySize: 1_000_000,
+}
