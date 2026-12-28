@@ -133,7 +133,7 @@
   background: var(--carte);
 }
 .set-radio__input:checked + .set-radio { border: 6px solid var(--accent); }
-.set-radio__input:focus-visible + .set-radio { box-shadow: var(--focus); }
+.set-radio__input:focus-visible + .set-radio { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: var(--focus); }
 
 /* Base partagée */
 .set-shared__switch { align-items: flex-start; padding: 14px 14px 2px; }

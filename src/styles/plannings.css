@@ -45,7 +45,6 @@
   box-shadow: var(--ombre-1);
   color: var(--texte); text-decoration: none;
 }
-.plan-card:focus-visible { box-shadow: var(--focus); outline: none; }
 .plan-card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plan-card__name, .plan-name {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -101,7 +100,6 @@
   text-align: left;
   cursor: pointer;
 }
-.shortcuts__chip:focus-visible { box-shadow: var(--focus); outline: none; }
 @media (hover: hover) {
   .shortcuts__chip:hover { background: var(--ligne-survol); }
 }
@@ -114,7 +112,6 @@
   align-items: center;
 }
 .pgrid button { font-family: var(--font); cursor: pointer; }
-.pgrid button:focus-visible { box-shadow: var(--focus); outline: none; }
 .pgrid__head {
   height: var(--cible);
   display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -164,7 +161,6 @@
 .plan-default.is-modified { box-shadow: inset 0 0 0 2px var(--accent); }
 .plan-default__row { min-height: 64px; padding: 12px 14px; cursor: pointer; }
 .plan-default__row.is-locked { cursor: default; }
-.plan-default__row:focus-visible { box-shadow: var(--focus); outline: none; }
 
 /* Création : bouton « Créer le planning » collé en bas sur mobile */
 .plan__cta {

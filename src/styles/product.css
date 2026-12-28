@@ -238,7 +238,6 @@
 .agebox__chev { margin-left: auto; color: var(--texte-2); font-size: var(--fs-18); line-height: 1; transform: translateY(-3px); }
 .agebox.is-unknown { border-style: dashed; color: var(--texte-3); font-weight: 600; }
 .agebox.is-modified { border: 2px solid var(--accent); padding: 0 13.5px; }
-.agebox:focus-visible { outline: none; box-shadow: var(--focus); }
 
 .agecard .pcard__help { margin-top: -4px; }
 .agecard__fill.btn { height: 48px; }
@@ -262,7 +261,6 @@
   background: var(--carte); color: var(--texte);
   text-align: left;
 }
-.agecheck:focus-visible { outline: none; box-shadow: var(--focus); }
 .agecheck__box {
   width: 24px; height: 24px; flex: none;
   display: grid; place-items: center;
@@ -285,7 +283,6 @@
   border: 1.5px solid var(--bord); border-radius: var(--r-bandeau);
   background: var(--carte); color: var(--texte);
 }
-.agechips__chip:focus-visible { outline: none; box-shadow: var(--focus); }
 .agechips__num { font: 800 var(--fs-16)/1 var(--font); }
 .agechips__unit { font: 600 var(--fs-11)/1.2 var(--font); color: var(--texte-3); }
 .agechips__chip.is-on { border: 2px solid var(--accent); background: var(--accent-tres-doux); color: var(--accent-texte); }
