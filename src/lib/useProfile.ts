@@ -7,6 +7,9 @@ import type { ChildInfo } from './child'
  */
 export function useProfile(): { children: ChildInfo[]; current: ChildInfo | null; several: boolean } {
   const { profile } = useRouteContext({ from: '__root__' })
+  // Absent, malgré le type, quand beforeLoad a échoué (base injoignable) : la
+  // barre de navigation entoure aussi la page d'erreur.
+  if (!profile) return { children: [], current: null, several: false }
   const current = profile.children.find((c) => c.id === profile.currentId) ?? null
   return { children: profile.children, current, several: profile.children.length > 1 }
 }
