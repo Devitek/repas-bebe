@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLingui } from '@lingui/react/macro'
 import { PotIcon } from './ui'
+import { currentOrigin, giveFocusBack, keepTabInside, lockScroll, setOrigin } from '../lib/dialog'
 
 // Photo en grand (voile sombre) : surtitre, nom, méta, puis deux actions.
 export function PhotoZoom({
@@ -24,28 +25,33 @@ export function PhotoZoom({
 }) {
   const { t } = useLingui()
   const titleId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
   useEffect(() => {
-    if (!open) return
-    const back = document.activeElement as HTMLElement | null
+    const panel = panelRef.current
+    if (!open || !panel) return
+    const origin = currentOrigin()
+    setOrigin(panel, origin)
     closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current()
+      keepTabInside(e, panel)
+    }
     document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-      back?.focus?.()
+      unlock()
+      giveFocusBack(panel, origin)
     }
   }, [open])
 
   if (!open || typeof document === 'undefined') return null
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div ref={panelRef} className="lightbox" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="lightbox__veil" onClick={onClose} aria-hidden="true" />
       <div className="lightbox__panel">
         <div className="lightbox__top">
