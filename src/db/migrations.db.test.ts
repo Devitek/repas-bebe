@@ -26,7 +26,7 @@ describe('migrations', () => {
     const before = await applied()
     execFileSync(process.execPath, ['migrate.mjs'], { stdio: 'pipe' })
     expect(await applied()).toBe(before)
-  }, 30_000) // lance un processus : lent sur une machine chargée
+  })
 })
 
 describe('migration 0011 : un menu par enfant et par semaine', () => {

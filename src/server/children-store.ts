@@ -8,7 +8,7 @@ import { getCookie } from '@tanstack/react-start/server'
 import { t } from '@lingui/core/macro'
 import { asc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '../db'
-import type { Conn } from '../db'
+import type { Conn, Tx } from '../db'
 import { childProducts, children, products } from '../db/schema'
 import type { Child, ChildProduct, Product } from '../db/schema'
 import { CHILD_COOKIE } from '../lib/child'
@@ -33,6 +33,20 @@ export async function ensureFirstChild(name: () => string): Promise<Child[]> {
   })
 }
 
+/**
+ * Une action à la fois sur les menus d'un enfant : à deux téléphones, ou sur un
+ * double appui, la seconde attend la première et repart de son résultat. Dans
+ * `fn`, tout lire et écrire avec `tx` (avec `db`, une écriture sur la ligne de
+ * l'enfant attendrait sans fin).
+ */
+export function withChildLock<T>(childId: number, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    // « no key update » : laisse passer les ajouts liés à l'enfant (notes…)
+    await tx.select({ id: children.id }).from(children).where(eq(children.id, childId)).for('no key update')
+    return fn(tx)
+  })
+}
+
 export type ChildState = { children: Child[]; current: Child | null }
 
 /** Enfants et enfant courant (null : plusieurs enfants et aucun choisi). */
@@ -52,9 +66,9 @@ export async function requireChild(): Promise<Child> {
 }
 
 /** Ce que pense l'enfant de ces produits (note, « Proposer dans les menus »). */
-export async function withChildPrefs(childId: number, rows: Product[]): Promise<ChildProduct[]> {
+export async function withChildPrefs(childId: number, rows: Product[], conn: Conn = db): Promise<ChildProduct[]> {
   if (rows.length === 0) return []
-  const prefs = await db
+  const prefs = await conn
     .select()
     .from(childProducts)
     .where(
@@ -73,8 +87,8 @@ export async function withChildPrefs(childId: number, rows: Product[]): Promise<
 }
 
 /** Tous les produits, vus par un enfant. */
-export async function productsForChild(childId: number): Promise<ChildProduct[]> {
-  return withChildPrefs(childId, await db.select().from(products))
+export async function productsForChild(childId: number, conn: Conn = db): Promise<ChildProduct[]> {
+  return withChildPrefs(childId, await conn.select().from(products), conn)
 }
 
 /** Enregistre la note, « Proposer dans les menus » et / ou l'autorisation d'âge d'un enfant. */

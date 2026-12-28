@@ -234,6 +234,8 @@ export type Avatar = (typeof AVATARS)[number]
 export type SkipReason = (typeof skipReasonEnum.enumValues)[number]
 export type Child = typeof children.$inferSelect
 export type Planning = typeof plannings.$inferSelect
+export type Menu = typeof menus.$inferSelect
+export type MenuEntry = typeof menuEntries.$inferSelect
 
 /** Produit vu par un enfant : sa note, « Proposer dans les menus », l'autorisation d'âge. */
 export type ChildProduct = Product & { rating: Rating | null; inMenus: boolean; ageAllowed: boolean }
