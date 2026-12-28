@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { msg, plural } from '@lingui/core/macro'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
@@ -30,7 +30,7 @@ import { PhotoZoom } from '../components/PhotoZoom'
 import { CodeSheet } from '../components/product/CodeSheet'
 import { AgeCard } from '../components/product/AgeCard'
 import type { CodeSheetMode } from '../components/product/CodeSheet'
-import type { Category, Rating } from '../db/schema'
+import type { Rating } from '../db/schema'
 import { ForKid, RatingChoices, useRatingChild } from '../components/rating/Rating'
 import { RATING } from '../lib/ratings'
 import { correctionIssueUrl } from '../lib/project'
@@ -39,6 +39,8 @@ import { formatBarcode } from '../lib/ean'
 import { dayName, joinList } from '../lib/dates'
 import { isNetworkError } from '../lib/errors'
 import { normalizeUnitSize } from '../lib/suggest'
+import { draftCategory, rebaseDraft } from '../lib/productDraft'
+import type { ProductDraft } from '../lib/productDraft'
 
 export type ProductFrom = 'menu' | 'stock' | 'scan'
 
@@ -64,22 +66,6 @@ export const Route = createFileRoute('/produit/$id')({
 })
 
 type Detail = Awaited<ReturnType<typeof getProductDetail>> & {}
-type Draft = {
-  name: string
-  brand: string
-  /** Contenance d'un pot, telle que saisie (« 200 g ») */
-  unitSize: string
-  slot: 'midi' | 'soir'
-  category: Category
-  stock: number
-  units: Record<string, number>
-  rating: Rating | null
-  inMenus: boolean
-  /** Âge recommandé en mois (null : inconnu) */
-  minAge: number | null
-  /** id de l'enfant → pot autorisé dans ses menus malgré l'âge */
-  allowed: Record<number, boolean>
-}
 
 const BACK: Record<ProductFrom, { label: MessageDescriptor; to: '/' | '/stock' | '/scan' }> = {
   menu: { label: msg`Menu`, to: '/' },
@@ -101,7 +87,7 @@ const FIELD_WORDS: Record<string, MessageDescriptor> = {
   allowed: msg`l’autorisation malgré l’âge`,
 }
 
-function toDraft(d: NonNullable<Detail>): Draft {
+function toDraft(d: NonNullable<Detail>): ProductDraft {
   return {
     name: d.product.name,
     brand: d.product.brand ?? '',
@@ -128,7 +114,7 @@ function ProductPage() {
   const toast = useToast()
 
   const original = useMemo(() => toDraft(detail), [detail])
-  const [draft, setDraft] = useState<Draft>(original)
+  const [draft, setDraft] = useState(original)
   const [saving, setSaving] = useState(false)
   const [photo, setPhoto] = useState(false)
   const [codeSheet, setCodeSheet] = useState<CodeSheetMode | null>(null)
@@ -142,17 +128,16 @@ function ProductPage() {
   // Passage en « Pas aimé » : proposer de le retirer des prochains menus
   const [askRemove, setAskRemove] = useState(false)
 
-  // Après une action immédiate (code, fusion…), on recharge la fiche en
-  // gardant les modifications du brouillon encore applicables.
-  useEffect(() => {
-    setDraft((d) => ({
-      ...d,
-      units: Object.fromEntries(detail.codes.map((c) => [c.code, d.units[c.code] ?? c.unitsPerPack])),
-    }))
-  }, [detail])
+  // Fiche rechargée (enregistrement, code, fusion…) : le brouillon garde les
+  // modifications en cours et suit le reste. Fait pendant le rendu, et non dans
+  // un effet, pour que la barre d'enregistrement ne clignote pas.
+  const [loaded, setLoaded] = useState({ id: detail.product.id, original })
+  if (loaded.original !== original) {
+    setLoaded({ id: detail.product.id, original })
+    setDraft(loaded.id === detail.product.id ? rebaseDraft(draft, loaded.original, original) : original)
+  }
 
-  // Le soir force la catégorie Végétarien
-  const effectiveCategory: Category = draft.slot === 'soir' ? 'vege' : draft.category
+  const effectiveCategory = draftCategory(draft)
   // Autorisations malgré l'âge modifiées, enfant par enfant
   const allowIds = new Set([...Object.keys(draft.allowed), ...Object.keys(original.allowed)].map(Number))
   const dirtyAllowed = [...allowIds].filter((id) => !!draft.allowed[id] !== !!original.allowed[id])
@@ -203,15 +188,18 @@ function ProductPage() {
       await saveProduct({
         data: {
           productId: detail.product.id,
-          name: draft.name,
-          brand: draft.brand || null,
+          // Seulement ce qui a changé : le reste a pu être modifié ailleurs
+          // depuis l'ouverture de la fiche (pot scanné, note…)
+          ...(dirty.name ? { name: draft.name } : {}),
+          ...(dirty.brand ? { brand: draft.brand || null } : {}),
           ...(dirty.unitSize ? { unitSize: unitSizeValue ?? null } : {}),
-          slot: draft.slot,
-          category: effectiveCategory,
-          stock: draft.stock,
-          codes: detail.codes.map((c) => ({ code: c.code, unitsPerPack: draft.units[c.code] ?? c.unitsPerPack })),
-          rating: draft.rating,
-          inMenus: draft.inMenus,
+          ...(dirty.slot || dirty.category ? { slot: draft.slot, category: effectiveCategory } : {}),
+          ...(dirty.stock ? { stock: draft.stock } : {}),
+          ...(dirtyCodes.size > 0
+            ? { codes: [...dirtyCodes].map((code) => ({ code, unitsPerPack: draft.units[code] })) }
+            : {}),
+          ...(dirty.rating ? { rating: draft.rating } : {}),
+          ...(dirty.inMenus ? { inMenus: draft.inMenus } : {}),
           ...(dirty.minAge ? { minAgeMonths: draft.minAge } : {}),
           ...(dirtyAllowed.length > 0
             ? { ageAllowed: dirtyAllowed.map((childId) => ({ childId, allowed: !!draft.allowed[childId] })) }

@@ -483,18 +483,22 @@ export const getProductDetail = createServerFn()
     return { product, codes, duplicates, menuSlots, childId: current?.id ?? null, ageAllowedFor }
   })
 
-// Enregistre le brouillon de la fiche : nom, marque, créneau, catégorie,
-// stock (valeur absolue, après un inventaire) et pots par code-barres.
+// Enregistre le brouillon de la fiche. Seuls les champs présents sont écrits :
+// la fiche n'envoie que ce qui a changé, pour ne pas écraser ce qui a été
+// modifié ailleurs entre-temps (pot scanné, note…).
 export const saveProduct = createServerFn({ method: 'POST' })
   .validator(
     (data: {
       productId: number
-      name: string
-      brand: string | null
-      slot: 'midi' | 'soir'
-      category: Category
-      stock: number
-      codes: { code: string; unitsPerPack: number }[]
+      name?: string
+      brand?: string | null
+      // Créneau et catégorie vont ensemble (un pot du soir est végétarien)
+      slot?: 'midi' | 'soir'
+      category?: Category
+      // Valeur absolue, après un comptage
+      stock?: number
+      // Pots par code-barres, pour les codes à changer
+      codes?: { code: string; unitsPerPack: number }[]
       rating?: Rating | null
       inMenus?: boolean
       // Contenance d'un pot (« 200 g » ; null : inconnue)
@@ -505,33 +509,33 @@ export const saveProduct = createServerFn({ method: 'POST' })
     }) => data,
   )
   .handler(async ({ data }) => {
-    const name = data.name.trim()
-    if (!name) throw new Error(t(serverI18n())`Le nom est obligatoire`)
+    const name = data.name?.trim()
+    if (name === '') throw new Error(t(serverI18n())`Le nom est obligatoire`)
     const unitSize = data.unitSize === undefined ? undefined : normalizeUnitSize(data.unitSize)
     if (data.unitSize !== undefined && unitSize === undefined) {
       throw new Error(t(serverI18n())`Contenance illisible : écris par exemple « 200 g ».`)
     }
     const perChild = data.rating !== undefined || data.inMenus !== undefined
     const child = perChild ? await requireChild() : null
+    const set = {
+      ...(name !== undefined ? { name } : {}),
+      ...(data.brand !== undefined ? { brand: data.brand?.trim() || null } : {}),
+      // Les pots du soir sont toujours végé
+      ...(data.slot && data.category
+        ? { slot: data.slot, category: data.slot === 'soir' ? ('vege' as const) : data.category }
+        : {}),
+      ...(data.stock !== undefined ? { stock: Math.max(0, Math.round(data.stock)) } : {}),
+      ...(data.minAgeMonths !== undefined ? { minAgeMonths: cleanAge(data.minAgeMonths) } : {}),
+      ...(unitSize !== undefined ? { unitSize } : {}),
+    }
     await db.transaction(async (tx) => {
-      await tx
-        .update(products)
-        .set({
-          name,
-          brand: data.brand?.trim() || null,
-          slot: data.slot,
-          // Les pots du soir sont toujours végé
-          category: data.slot === 'soir' ? 'vege' : data.category,
-          stock: Math.max(0, Math.round(data.stock)),
-          ...(data.minAgeMonths !== undefined ? { minAgeMonths: cleanAge(data.minAgeMonths) } : {}),
-          ...(unitSize !== undefined ? { unitSize } : {}),
-        })
-        .where(eq(products.id, data.productId))
+      // Drizzle refuse une mise à jour sans aucun champ
+      if (Object.keys(set).length > 0) await tx.update(products).set(set).where(eq(products.id, data.productId))
       for (const a of data.ageAllowed ?? []) {
         await setChildPrefs(a.childId, data.productId, { ageAllowed: a.allowed }, tx)
       }
       if (child) await setChildPrefs(child.id, data.productId, { rating: data.rating, inMenus: data.inMenus }, tx)
-      for (const c of data.codes) {
+      for (const c of data.codes ?? []) {
         await tx
           .update(barcodes)
           .set({ unitsPerPack: Math.max(1, Math.min(12, Math.round(c.unitsPerPack))) })
