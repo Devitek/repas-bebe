@@ -3405,6 +3405,7 @@ msgid "Un repas déjà servi n'est plus dans le placard ; un repas à venir y es
 msgstr "A meal already served is no longer in the cupboard; a meal still to come is still there and will be deducted from the count."
 
 #: src/lib/errors.ts
+#: src/start.ts
 msgid "Une erreur est survenue."
 msgstr "Something went wrong."
 

@@ -9,6 +9,7 @@ import { barcodes, menuEntries, products } from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { normalizeUnitSize } from '../../shared-data/off.mjs'
 import { setChildPrefs } from './children-store'
+import { UserError } from './errors'
 
 // Âge recommandé saisi : 1 à 48 mois, sinon inconnu.
 export function cleanAge(n: number | null | undefined): number | null {
@@ -20,11 +21,11 @@ export function cleanAge(n: number | null | undefined): number | null {
  * au produit conservé, puis le doublon est supprimé.
  */
 export async function mergeInto(keepId: number, dropId: number, i18n: I18n) {
-  if (keepId === dropId) throw new Error(t(i18n)`Produits identiques`)
+  if (keepId === dropId) throw new UserError(t(i18n)`Produits identiques`)
   return db.transaction(async (tx) => {
     const [drop] = await tx.select().from(products).where(eq(products.id, dropId))
     const [keep] = await tx.select({ id: products.id }).from(products).where(eq(products.id, keepId))
-    if (!drop || !keep) throw new Error(t(i18n)`Produit à fusionner introuvable`)
+    if (!drop || !keep) throw new UserError(t(i18n)`Produit à fusionner introuvable`)
     await tx.update(barcodes).set({ productId: keepId }).where(eq(barcodes.productId, dropId))
     // Notes et choix des enfants : ceux du produit conservé priment, ceux du
     // produit absorbé complètent (la suppression en cascade les perdrait).
@@ -96,10 +97,10 @@ export type ProductChanges = {
  */
 export async function saveChanges(data: ProductChanges, childId: number | null, i18n: I18n) {
   const name = data.name?.trim()
-  if (name === '') throw new Error(t(i18n)`Le nom est obligatoire`)
+  if (name === '') throw new UserError(t(i18n)`Le nom est obligatoire`)
   const unitSize = data.unitSize === undefined ? undefined : normalizeUnitSize(data.unitSize)
   if (data.unitSize !== undefined && unitSize === undefined) {
-    throw new Error(t(i18n)`Contenance illisible : écris par exemple « 200 g ».`)
+    throw new UserError(t(i18n)`Contenance illisible : écris par exemple « 200 g ».`)
   }
   const set = {
     ...(name !== undefined ? { name } : {}),

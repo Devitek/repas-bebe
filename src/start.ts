@@ -2,7 +2,10 @@
 // fonctions serveur, routes serveur). Les fichiers de l'app, eux, sont servis
 // avant par srvx.
 import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start'
+import { t } from '@lingui/core/macro'
+import { hideInternalErrors } from './server/errors'
 import { isHostAllowed, parseHosts } from './server/hosts'
+import { serverI18n } from './server/i18n-server'
 
 // En-têtes de sécurité. Pas de règle script-src : le rendu serveur insère des
 // scripts dans la page. « same-origin » et non « no-referrer » : la protection
@@ -31,4 +34,15 @@ const hosts = createMiddleware().server(({ request, next }) => {
 // requêtes d'autres sites dès que ce fichier existe.
 const csrf = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn' })
 
-export const startInstance = createStart(() => ({ requestMiddleware: [headers, hosts, csrf] }))
+// Fonctions serveur : les erreurs internes restent dans le journal
+const errors = createMiddleware({ type: 'function' }).server(({ next }) =>
+  hideInternalErrors(
+    () => next(),
+    () => t(serverI18n())`Une erreur est survenue.`,
+  ),
+)
+
+export const startInstance = createStart(() => ({
+  requestMiddleware: [headers, hosts, csrf],
+  functionMiddleware: [errors],
+}))

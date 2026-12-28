@@ -13,6 +13,7 @@ import { childProducts, children, products } from '../db/schema'
 import type { Child, ChildProduct, Product } from '../db/schema'
 import { CHILD_COOKIE } from '../lib/child'
 import { serverI18n } from './i18n-server'
+import { UserError } from './errors'
 
 export async function listChildren(conn: Conn = db): Promise<Child[]> {
   return conn.select().from(children).orderBy(asc(children.createdAt), asc(children.id))
@@ -61,7 +62,7 @@ export async function resolveChild(): Promise<ChildState> {
 /** Enfant courant, ou erreur traduite s'il faut d'abord en choisir un. */
 export async function requireChild(): Promise<Child> {
   const { current } = await resolveChild()
-  if (!current) throw new Error(t(serverI18n())`Choisis d'abord pour quel enfant.`)
+  if (!current) throw new UserError(t(serverI18n())`Choisis d'abord pour quel enfant.`)
   return current
 }
 

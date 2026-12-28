@@ -10,10 +10,8 @@ export const Route = createFileRoute('/api/ready')({
           await pingDb()
           return Response.json({ status: 'ready' })
         } catch (err) {
-          return Response.json(
-            { status: 'unavailable', error: err instanceof Error ? err.message : 'db error' },
-            { status: 503 },
-          )
+          console.error('[base] ne répond pas :', err)
+          return Response.json({ status: 'unavailable' }, { status: 503 })
         }
       },
     },
