@@ -15,6 +15,9 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
 docker compose up -d
 ```
 
+L'image tourne sur les machines 64 bits Intel/AMD (`amd64`) et ARM (`arm64`), par exemple un Raspberry
+Pi 4 ou 5 avec un système 64 bits, ou un NAS ARM. Docker choisit la bonne.
+
 L'app répond sur <http://localhost:3000>. Pour la mettre à jour, récupère la nouvelle image et
 redémarre : les migrations passent automatiquement avant le démarrage de l'app.
 
@@ -23,9 +26,10 @@ docker compose pull && docker compose up -d
 ```
 
 :::tip[Figer une version]
-`ghcr.io/devitek/repas-bebe:latest` suit la branche principale. Pour choisir quand mettre à jour,
-utilise une version publiée (par exemple `ghcr.io/devitek/repas-bebe:1.8.0`) avec la variable
-`REPAS_BEBE_IMAGE` dans `.env`. Voir les [versions](https://github.com/Devitek/repas-bebe/releases).
+`ghcr.io/devitek/repas-bebe:latest` est la dernière
+[version publiée](https://github.com/Devitek/repas-bebe/releases). Pour choisir quand mettre à jour,
+indique une version (par exemple `ghcr.io/devitek/repas-bebe:1.11.6`) dans la variable `REPAS_BEBE_IMAGE`
+de `.env`. Le tag `main` suit le développement : il peut être instable.
 :::
 
 ## La servir en HTTPS

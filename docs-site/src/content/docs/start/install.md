@@ -15,6 +15,9 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
 docker compose up -d
 ```
 
+The image runs on 64-bit Intel/AMD (`amd64`) and ARM (`arm64`) machines, such as a Raspberry Pi 4 or 5
+with a 64-bit system, or an ARM NAS. Docker picks the right one.
+
 The app answers on <http://localhost:3000>. To update, pull the new image and restart: migrations run
 automatically before the app starts.
 
@@ -23,9 +26,9 @@ docker compose pull && docker compose up -d
 ```
 
 :::tip[Pin a version]
-`ghcr.io/devitek/repas-bebe:latest` follows the main branch. To update deliberately, use a release tag
-(for example `ghcr.io/devitek/repas-bebe:1.8.0`) through the `REPAS_BEBE_IMAGE` variable in `.env`.
-See the [releases](https://github.com/Devitek/repas-bebe/releases).
+`ghcr.io/devitek/repas-bebe:latest` is the last [release](https://github.com/Devitek/repas-bebe/releases).
+To update deliberately, use a version (for example `ghcr.io/devitek/repas-bebe:1.11.6`) through the
+`REPAS_BEBE_IMAGE` variable in `.env`. The `main` tag follows development: it may break.
 :::
 
 ## Serve it over HTTPS
