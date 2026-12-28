@@ -25,7 +25,7 @@ export const setSharedCorrections = createServerFn({ method: 'POST' })
       .values({ key: SHARED_KEY, value: String(data.enabled) })
       .onConflictDoUpdate({ target: settings.key, set: { value: String(data.enabled) } })
     if (!data.enabled) resetSharedCache()
-    const loaded = data.enabled ? await loadIndex() : null
+    const loaded = data.enabled ? await loadIndex({ force: true }) : null
     return { enabled: data.enabled, products: loaded?.count ?? null }
   })
 
