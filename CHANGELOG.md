@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.3](https://github.com/Devitek/repas-bebe/compare/v1.11.2...v1.11.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* ne plus perdre de données sur la fiche, à la fusion et au scan ([#75](https://github.com/Devitek/repas-bebe/issues/75)) ([a0ecc32](https://github.com/Devitek/repas-bebe/commit/a0ecc3291eb6ac6c7d10af3c62f6794d86ac6ada))
+* rendre la consultation hors ligne fiable ([#78](https://github.com/Devitek/repas-bebe/issues/78)) ([75bdc6d](https://github.com/Devitek/repas-bebe/commit/75bdc6de917d4b5a93fe92dfeb63baf8335c9477))
+
 ## [1.11.2](https://github.com/Devitek/repas-bebe/compare/v1.11.1...v1.11.2) (2026-12-28)
 
 
