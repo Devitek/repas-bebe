@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.6](https://github.com/Devitek/repas-bebe/compare/v1.11.5...v1.11.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* contrôler et enregistrer les données en une fois ([#91](https://github.com/Devitek/repas-bebe/issues/91)) ([710c7a3](https://github.com/Devitek/repas-bebe/commit/710c7a30847b9acd30a67f4132beddab6dfc60d4))
+* menu plus rapide, caméra et messages plus fiables ([#94](https://github.com/Devitek/repas-bebe/issues/94)) ([454a981](https://github.com/Devitek/repas-bebe/commit/454a9812180a940fc5de1eb71d0506b51d8cc1c8))
+
 ## [1.11.5](https://github.com/Devitek/repas-bebe/compare/v1.11.4...v1.11.5) (2026-12-28)
 
 
