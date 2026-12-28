@@ -13,11 +13,8 @@ import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
 import { serverI18n } from './i18n-server'
 import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './children-store'
-
-// Âge recommandé saisi : 1 à 48 mois, sinon inconnu.
-function cleanAge(n: number | null | undefined): number | null {
-  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 48 ? n : null
-}
+import { cleanAge, mergeInto, saveChanges } from './products-store'
+import type { ProductChanges } from './products-store'
 
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
@@ -370,55 +367,7 @@ export const clearDismissedDuplicates = createServerFn({ method: 'POST' }).handl
 // rattachés au produit conservé, puis le doublon est supprimé.
 export const mergeProducts = createServerFn({ method: 'POST' })
   .validator((data: { keepId: number; dropId: number }) => data)
-  .handler(async ({ data }) => {
-    const i18n = serverI18n()
-    if (data.keepId === data.dropId) throw new Error(t(i18n)`Produits identiques`)
-    return db.transaction(async (tx) => {
-      const [drop] = await tx.select().from(products).where(eq(products.id, data.dropId))
-      const [keep] = await tx.select({ id: products.id }).from(products).where(eq(products.id, data.keepId))
-      if (!drop || !keep) throw new Error(t(i18n)`Produit à fusionner introuvable`)
-      await tx.update(barcodes).set({ productId: data.keepId }).where(eq(barcodes.productId, data.dropId))
-      // Notes et choix des enfants : ceux du produit conservé priment, ceux du
-      // produit absorbé complètent (la suppression en cascade les perdrait).
-      await tx.execute(sql`
-        INSERT INTO child_products (child_id, product_id, rating, in_menus, age_allowed)
-        SELECT child_id, ${data.keepId}::int, rating, in_menus, age_allowed FROM child_products WHERE product_id = ${data.dropId}
-        ON CONFLICT (child_id, product_id) DO UPDATE SET
-          rating = COALESCE(child_products.rating, EXCLUDED.rating),
-          in_menus = child_products.in_menus AND EXCLUDED.in_menus,
-          age_allowed = child_products.age_allowed OR EXCLUDED.age_allowed`)
-      await tx
-        .update(menuEntries)
-        .set({ productId: data.keepId })
-        .where(eq(menuEntries.productId, data.dropId))
-      // Les refus du produit absorbé sont reportés sur le produit conservé
-      // (sinon la suppression en cascade les perdrait).
-      await tx.execute(sql`
-        INSERT INTO dismissed_duplicates (product_a, product_b)
-        SELECT LEAST(${data.keepId}::int, other), GREATEST(${data.keepId}::int, other)
-        FROM (
-          SELECT CASE WHEN product_a = ${data.dropId} THEN product_b ELSE product_a END AS other
-          FROM dismissed_duplicates
-          WHERE product_a = ${data.dropId} OR product_b = ${data.dropId}
-        ) s
-        WHERE other <> ${data.keepId}
-        ON CONFLICT DO NOTHING`)
-      const [kept] = await tx
-        .update(products)
-        .set({
-          stock: sql`${products.stock} + ${drop.stock}`,
-          // Le produit conservé prime, le doublon complète ce qui lui manque
-          brand: sql`COALESCE(${products.brand}, ${drop.brand})`,
-          imageUrl: sql`COALESCE(${products.imageUrl}, ${drop.imageUrl})`,
-          unitSize: sql`COALESCE(${products.unitSize}, ${drop.unitSize})`,
-          minAgeMonths: sql`COALESCE(${products.minAgeMonths}, ${drop.minAgeMonths})`,
-        })
-        .where(eq(products.id, data.keepId))
-        .returning()
-      await tx.delete(products).where(eq(products.id, data.dropId))
-      return kept
-    })
-  })
+  .handler(({ data }) => mergeInto(data.keepId, data.dropId, serverI18n()))
 
 export const deleteProduct = createServerFn({ method: 'POST' })
   .validator((data: { productId: number }) => data)
@@ -489,65 +438,13 @@ export const getProductDetail = createServerFn()
     return { product, codes, duplicates, menuSlots, childId: current?.id ?? null, ageAllowedFor }
   })
 
-// Enregistre le brouillon de la fiche. Seuls les champs présents sont écrits :
-// la fiche n'envoie que ce qui a changé, pour ne pas écraser ce qui a été
-// modifié ailleurs entre-temps (pot scanné, note…).
+// Enregistre le brouillon de la fiche.
 export const saveProduct = createServerFn({ method: 'POST' })
-  .validator(
-    (data: {
-      productId: number
-      name?: string
-      brand?: string | null
-      // Créneau et catégorie vont ensemble (un pot du soir est végétarien)
-      slot?: 'midi' | 'soir'
-      category?: Category
-      // Valeur absolue, après un comptage
-      stock?: number
-      // Pots par code-barres, pour les codes à changer
-      codes?: { code: string; unitsPerPack: number }[]
-      rating?: Rating | null
-      inMenus?: boolean
-      // Contenance d'un pot (« 200 g » ; null : inconnue)
-      unitSize?: string | null
-      // Âge recommandé (mois, null = inconnu) et autorisations de chaque enfant
-      minAgeMonths?: number | null
-      ageAllowed?: { childId: number; allowed: boolean }[]
-    }) => data,
-  )
+  .validator((data: ProductChanges) => data)
   .handler(async ({ data }) => {
-    const name = data.name?.trim()
-    if (name === '') throw new Error(t(serverI18n())`Le nom est obligatoire`)
-    const unitSize = data.unitSize === undefined ? undefined : normalizeUnitSize(data.unitSize)
-    if (data.unitSize !== undefined && unitSize === undefined) {
-      throw new Error(t(serverI18n())`Contenance illisible : écris par exemple « 200 g ».`)
-    }
     const perChild = data.rating !== undefined || data.inMenus !== undefined
     const child = perChild ? await requireChild() : null
-    const set = {
-      ...(name !== undefined ? { name } : {}),
-      ...(data.brand !== undefined ? { brand: data.brand?.trim() || null } : {}),
-      // Les pots du soir sont toujours végé
-      ...(data.slot && data.category
-        ? { slot: data.slot, category: data.slot === 'soir' ? ('vege' as const) : data.category }
-        : {}),
-      ...(data.stock !== undefined ? { stock: Math.max(0, Math.round(data.stock)) } : {}),
-      ...(data.minAgeMonths !== undefined ? { minAgeMonths: cleanAge(data.minAgeMonths) } : {}),
-      ...(unitSize !== undefined ? { unitSize } : {}),
-    }
-    await db.transaction(async (tx) => {
-      // Drizzle refuse une mise à jour sans aucun champ
-      if (Object.keys(set).length > 0) await tx.update(products).set(set).where(eq(products.id, data.productId))
-      for (const a of data.ageAllowed ?? []) {
-        await setChildPrefs(a.childId, data.productId, { ageAllowed: a.allowed }, tx)
-      }
-      if (child) await setChildPrefs(child.id, data.productId, { rating: data.rating, inMenus: data.inMenus }, tx)
-      for (const c of data.codes ?? []) {
-        await tx
-          .update(barcodes)
-          .set({ unitsPerPack: Math.max(1, Math.min(12, Math.round(c.unitsPerPack))) })
-          .where(and(eq(barcodes.code, c.code), eq(barcodes.productId, data.productId)))
-      }
-    })
+    await saveChanges(data, child?.id ?? null, serverI18n())
     return { ok: true }
   })
 

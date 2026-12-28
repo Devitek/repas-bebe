@@ -1187,7 +1187,7 @@ msgstr "unreadable jar size"
 msgid "Contenance illisible"
 msgstr "Unreadable jar size"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Contenance illisible : écris par exemple « 200 g »."
 msgstr "Unreadable jar size: write for example “200 g”."
 
@@ -1892,7 +1892,7 @@ msgid "le nom"
 msgstr "the name"
 
 #: src/routes/produit.$id.tsx
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Le nom est obligatoire"
 msgstr "The name is required"
 
@@ -2765,7 +2765,7 @@ msgstr "similar to lunch"
 msgid "proche du soir"
 msgstr "similar to dinner"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Produit à fusionner introuvable"
 msgstr "Product to merge not found"
 
@@ -2783,7 +2783,7 @@ msgstr "Product not found"
 msgid "Produits fusionnés"
 msgstr "Products merged"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Produits identiques"
 msgstr "Identical products"
 
