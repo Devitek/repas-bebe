@@ -17,7 +17,12 @@ le HTTPS.
 ## Hors ligne
 
 Une fois installée, les pages déjà ouvertes (menu de chaque semaine, stock, fiches) restent lisibles
-sans réseau, dans leur dernière version enregistrée ; un bandeau l'indique. Les modifications (scan,
-stock, remplacement, note) demandent le réseau et affichent sinon « Pas de connexion · Réessayer ».
+sans réseau, dans leur dernière version enregistrée ; un bandeau l'indique. C'est aussi le cas
+quand le téléphone a du réseau mais ne peut pas joindre ton serveur, par exemple au magasin avec une
+instance limitée au réseau de la maison. Les modifications (scan, stock, remplacement, note) demandent
+le réseau et affichent sinon « Pas de connexion · Réessayer ».
 
-Au retour du réseau, l'app affiche toujours des données à jour.
+Avec plusieurs enfants, seules les pages du dernier enfant choisi sont gardées : changer d'enfant efface
+les copies.
+
+Quand le serveur est de nouveau joignable, le bandeau disparaît et la page se met à jour toute seule.

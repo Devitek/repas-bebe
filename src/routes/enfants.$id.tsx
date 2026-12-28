@@ -15,7 +15,7 @@ import type { ProfileDraft } from '../components/profile/draft'
 import { deleteChild, updateChild } from '../server/children'
 import { listPlannings } from '../server/plannings'
 import { useChildrenLocal, writeChildLocal } from '../lib/child'
-import { refreshProfile } from '../lib/profile'
+import { forgetChild, refreshProfile } from '../lib/profile'
 import { useProfile } from '../lib/useProfile'
 import { isoLocal, joinList } from '../lib/dates'
 import { errorText } from '../lib/errors'
@@ -86,6 +86,7 @@ function EditChild({
   const router = useRouter()
   const navigate = useNavigate()
   const toast = useToast()
+  const { current } = useProfile()
   const local = useChildrenLocal()[child.id]
 
   // Valeurs enregistrées (serveur + téléphone) et modifications en cours
@@ -165,7 +166,8 @@ function EditChild({
       setConfirmDelete(false)
       // On quitte la page avant de recharger les profils (sinon « Profil introuvable » s'afficherait)
       await navigate({ to: '/reglages' })
-      await refreshProfile(router)
+      if (child.id === current?.id) await forgetChild(router)
+      else await refreshProfile(router)
       const deletedName = child.name
       toast({
         kind: 'neutre',

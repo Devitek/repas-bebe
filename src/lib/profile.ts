@@ -4,6 +4,7 @@
 import type { AnyRouter } from '@tanstack/react-router'
 import { getProfileState } from '../server/children'
 import { clearCurrentChildCookie, setCurrentChildCookie } from './child'
+import { cachePageForOffline, clearOfflinePages } from './pwa'
 
 export type ProfileState = Awaited<ReturnType<typeof getProfileState>>
 
@@ -25,12 +26,16 @@ export async function refreshProfile(router: AnyRouter) {
 /** Choisit l'enfant courant (cookie de session) puis recharge. */
 export async function chooseChild(router: AnyRouter, id: number) {
   setCurrentChildCookie(id)
+  await clearOfflinePages()
   await refreshProfile(router)
+  // La page affichée, elle, reste consultable hors ligne pour le nouvel enfant
+  cachePageForOffline(router.state.location.href)
 }
 
 /** Oublie l'enfant courant (la mire s'affichera s'il y a plusieurs enfants). */
 export async function forgetChild(router: AnyRouter) {
   clearCurrentChildCookie()
+  await clearOfflinePages()
   await refreshProfile(router)
 }
 

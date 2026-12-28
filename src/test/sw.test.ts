@@ -62,6 +62,72 @@ describe('service worker : pages', () => {
   })
 })
 
+// Copies faites hors du chargement d'une page : à l'installation, et à la
+// demande de l'app (message « cache-page »)
+describe('service worker : copies', () => {
+  function load(network: (url: string) => Promise<Response>) {
+    const store = new Map<string, Map<string, Response>>()
+    const caches = {
+      open: async (name: string) => {
+        const entries = store.get(name) ?? new Map<string, Response>()
+        store.set(name, entries)
+        return {
+          put: async (key: string, res: Response) => void entries.set(key, res),
+          addAll: async (urls: string[]) => urls.forEach((u) => entries.set(u, new Response())),
+        }
+      },
+      delete: async (name: string) => store.delete(name),
+    }
+    const listeners: Record<string, (event: unknown) => void> = {}
+    const self = {
+      location: { origin: 'https://repas.example' },
+      addEventListener: (type: string, listener: (event: unknown) => void) => (listeners[type] = listener),
+      skipWaiting: () => {},
+    }
+    runInNewContext(readFileSync('public/sw.js', 'utf8'), { self, caches, fetch: network, URL, Response, setTimeout })
+    const send = async (type: string, data?: unknown) => {
+      let done: Promise<unknown> | undefined
+      listeners[type]({ data, waitUntil: (p: Promise<unknown>) => (done = p) })
+      await done
+    }
+    const copies = (prefix: string) =>
+      [...store].filter(([name]) => name.startsWith(prefix)).flatMap(([, entries]) => [...entries.keys()])
+    return { store, send, copies }
+  }
+  const html = (redirected: boolean) => {
+    const res = new Response('<script src="/assets/app.js"></script>', { headers: { 'content-type': 'text/html' } })
+    return Object.defineProperty(res, 'redirected', { value: redirected })
+  }
+
+  it("à l'installation, ne copie pas une page redirigée mais garde ses fichiers", async () => {
+    const direct = load(async () => html(false))
+    await direct.send('install')
+    expect(direct.copies('rb-pages-')).toEqual(['/'])
+    const redirected = load(async () => html(true))
+    await redirected.send('install')
+    expect(redirected.copies('rb-pages-')).toEqual([])
+    expect(redirected.copies('rb-assets-')).toContain('/assets/app.js')
+  })
+
+  it('à la demande, ne copie pas une page redirigée', async () => {
+    const direct = load(async () => html(false))
+    await direct.send('message', { type: 'cache-page', path: '/stock' })
+    expect(direct.copies('rb-pages-')).toEqual(['/stock'])
+    const redirected = load(async () => html(true))
+    await redirected.send('message', { type: 'cache-page', path: '/stock' })
+    expect(redirected.copies('rb-pages-')).toEqual([])
+  })
+
+  it("oublie une réponse arrivée après un changement d'enfant", async () => {
+    const sw = load(async () => {
+      for (const name of [...sw.store.keys()]) sw.store.delete(name) // l'app efface les copies
+      return html(false)
+    })
+    await sw.send('message', { type: 'cache-page', path: '/stock' })
+    expect(sw.copies('rb-pages-')).toEqual([])
+  })
+})
+
 describe('service worker : lectures (fonctions serveur)', () => {
   // Réponses de TanStack Start, statut 200 dans les deux cas
   const answer = (key: string) => {
