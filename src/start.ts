@@ -4,6 +4,19 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start'
 import { isHostAllowed, parseHosts } from './server/hosts'
 
+// En-têtes de sécurité. Pas de règle script-src : le rendu serveur insère des
+// scripts dans la page. « same-origin » et non « no-referrer » : la protection
+// `csrf` ci-dessous se sert de Referer quand le navigateur n'envoie rien d'autre.
+const headers = createMiddleware().server(async ({ next }) => {
+  const result = await next()
+  const h = result.response.headers
+  h.set('content-security-policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
+  h.set('x-frame-options', 'DENY')
+  h.set('x-content-type-options', 'nosniff')
+  h.set('referrer-policy', 'same-origin')
+  return result
+})
+
 const hosts = createMiddleware().server(({ request, next }) => {
   if (!isHostAllowed(request.url, parseHosts(process.env.ALLOWED_HOSTS))) {
     return new Response('Hôte non autorisé / Host not allowed', {
@@ -18,4 +31,4 @@ const hosts = createMiddleware().server(({ request, next }) => {
 // requêtes d'autres sites dès que ce fichier existe.
 const csrf = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn' })
 
-export const startInstance = createStart(() => ({ requestMiddleware: [hosts, csrf] }))
+export const startInstance = createStart(() => ({ requestMiddleware: [headers, hosts, csrf] }))
