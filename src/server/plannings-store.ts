@@ -7,6 +7,8 @@ import type { Conn } from '../db'
 import { children, plannings, weekPlans } from '../db/schema'
 import type { Planning } from '../db/schema'
 import { ALL_HOME_MASK } from '../lib/planning'
+import { withChildLock } from './children-store'
+import { UserError } from './errors'
 
 /**
  * Plannings d'un enfant. Un enfant sans planning reçoit « Tous les repas »,
@@ -73,4 +75,33 @@ export async function saveWeekHome(
     .insert(weekPlans)
     .values({ childId, weekStart, planningId, homeMask: mask })
     .onConflictDoUpdate({ target: [weekPlans.childId, weekPlans.weekStart], set: { planningId, homeMask: mask } })
+}
+
+/** Crée (sans id) ou modifie un planning, et le choisit par défaut si demandé. */
+export function storePlanning(
+  childId: number,
+  data: { id?: number; name: string; homeMask: number; isDefault: boolean },
+  i18n: I18n,
+): Promise<number> {
+  const { name, homeMask } = data
+  return withChildLock(childId, async (tx) => {
+    const { defaultId } = await ensurePlannings(tx, childId, i18n)
+    let id = data.id
+    if (id) {
+      const [updated] = await tx
+        .update(plannings)
+        .set({ name, homeMask })
+        .where(and(eq(plannings.id, id), eq(plannings.childId, childId)))
+        .returning()
+      if (!updated) throw new UserError(t(i18n)`Ce planning n'existe plus.`)
+    } else {
+      const [created] = await tx.insert(plannings).values({ childId, name, homeMask }).returning()
+      id = created.id
+    }
+    // Le planning par défaut ne se retire qu'en en choisissant un autre
+    if (data.isDefault && id !== defaultId) {
+      await tx.update(children).set({ defaultPlanningId: id }).where(eq(children.id, childId))
+    }
+    return id
+  })
 }

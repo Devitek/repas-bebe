@@ -6,7 +6,7 @@ import { registerBarcode } from '../../server/products'
 import { normalizeUnitSize, suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
 import { CATEGORY } from '../../lib/categories'
 import { formatBarcode } from '../../lib/ean'
-import { isNetworkError } from '../../lib/errors'
+import { errorText, isNetworkError } from '../../lib/errors'
 import { ageLabel } from '../../lib/child'
 import { ChildAvatar } from '../ChildAvatar'
 import { AgeBox, AgeSheet, ageFit, useFromAgeLabel, useKidAges } from '../product/AgeSheet'
@@ -152,7 +152,7 @@ export function NewCodeForm({
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être enregistré`,
+        message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
         action: { label: t`Réessayer`, onClick: () => void save() },
       })
     } finally {

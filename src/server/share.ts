@@ -4,7 +4,8 @@ import { db } from '../db'
 import { sharedSent } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { loadIndex, peekIndex, sharedEnabled } from './shared-store'
-import { comparisonState, computeCorrections, markSent, missingCount, startComparison, unmarkSent } from './share-store'
+import { comparisonState, computeCorrections, markSent, missingCount, restoreSent, startComparison } from './share-store'
+import type { SentMark } from './share-store'
 import { UserError } from './errors'
 
 // ---------- « Partager mes corrections » (Réglages) ----------
@@ -72,13 +73,8 @@ export const markShared = createServerFn({ method: 'POST' })
 
 /** « Je ne l'ai pas envoyé » : rétablit l'état d'avant l'envoi. */
 export const undoShared = createServerFn({ method: 'POST' })
-  .validator(
-    (data: { productIds: number[]; previous: { productId: number; fingerprint: string; sentAt: string }[] }) => data,
-  )
+  .validator((data: { productIds: number[]; previous: SentMark[] }) => data)
   .handler(async ({ data }) => {
-    await unmarkSent(data.productIds)
-    for (const p of data.previous) {
-      await db.insert(sharedSent).values({ productId: p.productId, fingerprint: p.fingerprint, sentAt: new Date(p.sentAt) })
-    }
+    await restoreSent(data.productIds, data.previous)
     return { ok: true }
   })

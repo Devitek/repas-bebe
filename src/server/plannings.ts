@@ -2,11 +2,11 @@ import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db'
-import { children, plannings } from '../db/schema'
+import { plannings } from '../db/schema'
 import { ALL_HOME_MASK } from '../lib/planning'
 import { serverI18n } from './i18n-server'
 import { requireChild } from './children-store'
-import { ensurePlannings } from './plannings-store'
+import { ensurePlannings, storePlanning } from './plannings-store'
 import { UserError } from './errors'
 
 // ---------- Plannings nommés de l'enfant courant ----------
@@ -45,23 +45,7 @@ export const savePlanning = createServerFn({ method: 'POST' })
     if (!Number.isInteger(data.homeMask) || data.homeMask < 0 || data.homeMask > ALL_HOME_MASK) {
       throw new UserError(t(i18n)`Planning invalide`)
     }
-    const { defaultId } = await ensurePlannings(db, child.id, serverI18n())
-    let id = data.id
-    if (id) {
-      const [updated] = await db
-        .update(plannings)
-        .set({ name, homeMask: data.homeMask })
-        .where(and(eq(plannings.id, id), eq(plannings.childId, child.id)))
-        .returning()
-      if (!updated) throw new UserError(t(i18n)`Ce planning n'existe plus.`)
-    } else {
-      const [created] = await db.insert(plannings).values({ childId: child.id, name, homeMask: data.homeMask }).returning()
-      id = created.id
-    }
-    // Le planning par défaut ne se retire qu'en en choisissant un autre
-    if (data.isDefault && id !== defaultId) {
-      await db.update(children).set({ defaultPlanningId: id }).where(eq(children.id, child.id))
-    }
+    const id = await storePlanning(child.id, { ...data, name }, i18n)
     return { id }
   })
 

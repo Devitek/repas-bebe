@@ -236,6 +236,18 @@ export async function markSent(items: { productId: number; fingerprint: string }
   }
 }
 
-export async function unmarkSent(productIds: number[]) {
-  if (productIds.length) await db.delete(sharedSent).where(inArray(sharedSent.productId, productIds))
+export type SentMark = { productId: number; fingerprint: string; sentAt: string }
+
+/** Oublie un envoi et rétablit les marques d'avant, en une fois. */
+export async function restoreSent(productIds: number[], previous: SentMark[]) {
+  await db.transaction(async (tx) => {
+    if (productIds.length) await tx.delete(sharedSent).where(inArray(sharedSent.productId, productIds))
+    for (const { productId, fingerprint, sentAt } of previous) {
+      const mark = { fingerprint, sentAt: new Date(sentAt) }
+      await tx
+        .insert(sharedSent)
+        .values({ productId, ...mark })
+        .onConflictDoUpdate({ target: sharedSent.productId, set: mark })
+    }
+  })
 }

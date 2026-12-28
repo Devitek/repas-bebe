@@ -1,12 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
-import { eq, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { db } from '../db'
-import { AVATARS, children, products } from '../db/schema'
+import { AVATARS, children } from '../db/schema'
 import type { Avatar } from '../db/schema'
 import { serverI18n } from './i18n-server'
-import { childById, resolveChild } from './children-store'
-import { upcomingMeals } from './meals-store'
+import { resolveChild } from './children-store'
+import { removeChild } from './meals-store'
 import { UserError } from './errors'
 
 // ---------- Profils enfants ----------
@@ -57,19 +57,5 @@ export const deleteChild = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new UserError(t(i18n)`Date invalide`)
-    const child = await childById(data.id)
-    if (!child) return { returned: 0 }
-    const upcoming = await upcomingMeals(data.today, data.served, data.id)
-    const byProduct = new Map<number, number>()
-    for (const m of upcoming) byProduct.set(m.productId, (byProduct.get(m.productId) ?? 0) + 1)
-    await db.transaction(async (tx) => {
-      for (const [productId, n] of byProduct) {
-        await tx
-          .update(products)
-          .set({ stock: sql`${products.stock} + ${n}` })
-          .where(eq(products.id, productId))
-      }
-      await tx.delete(children).where(eq(children.id, data.id))
-    })
-    return { returned: upcoming.length }
+    return { returned: await removeChild(data.id, data.today, data.served) }
   })

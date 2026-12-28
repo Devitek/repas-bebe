@@ -916,10 +916,6 @@ msgstr "This code already belongs to “{otherName}”. Move it here, or merge t
 msgid "Ce code est déjà rattaché à « {productName} »."
 msgstr "This code is already attached to “{productName}”."
 
-#: src/components/scan/NewCodeForm.tsx
-msgid "Ce code n'a pas pu être enregistré"
-msgstr "This code could not be saved"
-
 #: src/server/products.ts
 msgid "Ce code n'est pas un code-barres de produit."
 msgstr "This is not a product barcode."
@@ -936,6 +932,10 @@ msgstr "This code will be attached to this product: one stock, no duplicate."
 msgid "Ce code-barres correspond à…"
 msgstr "This barcode matches…"
 
+#: src/server/products-store.ts
+msgid "Ce code-barres est déjà enregistré."
+msgstr "This barcode is already registered."
+
 #: src/server/menu-store.ts
 msgid "Ce menu a été remplacé entre-temps : recharge la page."
 msgstr "This menu has been replaced in the meantime: reload the page."
@@ -945,7 +945,7 @@ msgid "Ce nom est trop long."
 msgstr "This name is too long."
 
 #: src/server/menu-store.ts
-#: src/server/plannings.ts
+#: src/server/plannings-store.ts
 msgid "Ce planning n'existe plus."
 msgstr "This schedule no longer exists."
 
@@ -1283,7 +1283,7 @@ msgid "Date de naissance"
 msgstr "Date of birth"
 
 #: src/server/children.ts
-#: src/server/inventory.ts
+#: src/server/inventory-store.ts
 #: src/server/menu-store.ts
 msgid "Date invalide"
 msgstr "Invalid date"
@@ -2262,7 +2262,7 @@ msgstr "number of jars"
 msgid "Nombre de pots avec ce code"
 msgstr "Number of jars with this code"
 
-#: src/server/inventory.ts
+#: src/server/inventory-store.ts
 msgid "Nombre de pots invalide"
 msgstr "Invalid number of jars"
 
@@ -2777,6 +2777,7 @@ msgid "Produit déjà en stock"
 msgstr "Product already in stock"
 
 #: src/routes/produit.$id.tsx
+#: src/server/products-store.ts
 #: src/server/products.ts
 msgid "Produit introuvable"
 msgstr "Product not found"

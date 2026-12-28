@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { validate } from '../../shared-data/lib.mjs'
 import { db } from '../db'
-import { barcodes, offSnapshots } from '../db/schema'
+import { barcodes, offSnapshots, sharedSent } from '../db/schema'
 import { addProduct } from '../test/db-fixtures'
-import { computeCorrections, missingCount } from './share-store'
+import { computeCorrections, markSent, missingCount, restoreSent } from './share-store'
 
 const nobody = new Map()
 
@@ -28,5 +28,21 @@ describe('computeCorrections', () => {
     expect(await missingCount()).toBe(0)
     await addProduct({}, ['3000000000014'])
     expect(await missingCount()).toBe(1)
+  })
+})
+
+describe('restoreSent', () => {
+  it("rétablit les marques d'avant l'envoi, ou rien si une écriture échoue", async () => {
+    const [a, b] = [await addProduct({ name: 'A' }), await addProduct({ name: 'B' })]
+    const previous = [{ productId: a.id, fingerprint: 'avant', sentAt: '2026-12-01T10:00:00.000Z' }]
+    await markSent([a, b].map((p) => ({ productId: p.id, fingerprint: 'envoi' })))
+
+    await expect(restoreSent([a.id, b.id], [...previous, { ...previous[0], productId: 999 }])).rejects.toThrow()
+    expect(await db.select().from(sharedSent)).toHaveLength(2)
+
+    await restoreSent([a.id, b.id], previous)
+    // Appuyé deux fois : même résultat
+    await restoreSent([a.id, b.id], previous)
+    expect(await db.select().from(sharedSent)).toEqual([{ ...previous[0], sentAt: new Date(previous[0].sentAt) }])
   })
 })

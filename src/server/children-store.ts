@@ -110,8 +110,3 @@ export async function setChildPrefs(
     .values({ childId, productId, ...set })
     .onConflictDoUpdate({ target: [childProducts.childId, childProducts.productId], set })
 }
-
-export async function childById(id: number): Promise<Child | undefined> {
-  const [c] = await db.select().from(children).where(eq(children.id, id))
-  return c
-}
