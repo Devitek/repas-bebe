@@ -48,6 +48,10 @@ msgstr "(menu not confirmed). It will not ask “Did they like it?”."
 msgid "(menu validé). Il ne demandera pas « Il a aimé ? »."
 msgstr "(menu confirmed). It will not ask “Did they like it?”."
 
+#: src/routes/scan.tsx
+msgid "{added, plural, one {# pot ajouté} other {# pots ajoutés}}"
+msgstr "{added, plural, one {# jar added} other {# jars added}}"
+
 #: src/routes/index.tsx
 msgid "{adjusted, plural, one {· # ajustement} other {· # ajustements}}"
 msgstr "{adjusted, plural, one {· # change} other {· # changes}}"
@@ -230,6 +234,18 @@ msgstr "{invPots, plural, one {# jar already counted on this phone.} other {# ja
 #: src/components/rating/RatingSheet.tsx
 msgid "{kidName} a aimé ?"
 msgstr "Did {kidName} like it?"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{knownCount, plural, one {# pot compté} other {# pots comptés}}"
+msgstr "{knownCount, plural, one {# jar counted} other {# jars counted}}"
+
+#: src/routes/scan.tsx
+msgid "{knownName} : {addedText}, {stock} en stock"
+msgstr "{knownName}: {addedText}, {stock} in stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{knownName} : {knownText}"
+msgstr "{knownName}: {knownText}"
 
 #: src/components/scan/ResultCards.tsx
 msgid "{meta} · stock : <0>{stock}</0>"
@@ -1140,6 +1156,10 @@ msgstr "Barcode next to <0>{siblingCode}</0> and similar name."
 #: src/components/scan/NewCodeForm.tsx
 msgid "Code-barres voisin de <0>{siblingCode}</0>."
 msgstr "Barcode next to <0>{siblingCode}</0>."
+
+#: src/components/share/ShareSteps.tsx
+msgid "Codes comparés à Open Food Facts"
+msgstr "Barcodes compared with Open Food Facts"
 
 #: src/routes/produit.$id.tsx
 msgid "Codes-barres"
@@ -2114,6 +2134,14 @@ msgstr "Brand"
 #: src/components/stock/StockRow.tsx
 msgid "Marque inconnue"
 msgstr "Unknown brand"
+
+#: src/components/menu/MealCell.tsx
+msgid "Marquer « Pas servi » le midi de {day}"
+msgstr "Mark {day}'s lunch “Not served”"
+
+#: src/components/menu/MealCell.tsx
+msgid "Marquer « Pas servi » le soir de {day}"
+msgstr "Mark {day}'s dinner “Not served”"
 
 #: src/routes/stock.tsx
 msgid "Même marque, nom proche"

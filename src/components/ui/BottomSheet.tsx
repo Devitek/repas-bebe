@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLingui } from '@lingui/react/macro'
+import { currentOrigin, giveFocusBack, keepTabInside, lockScroll, setOrigin, useWideScreen } from '../../lib/dialog'
+import type { Origin } from '../../lib/dialog'
 
 const ANIM_MS = 240
 const SWIPE_CLOSE_PX = 90
@@ -9,7 +11,8 @@ const SWIPE_CLOSE_PX = 90
 // Feuille du bas : voile, poignée, balayage vers le bas, Échap.
 // À partir de 900 px, elle devient un panneau latéral (CSS).
 // `inlineDesktop` : sur ordinateur, panneau sans voile à côté du contenu
-// (le Menu garde sa grille visible, comme la maquette M-D).
+// (le Menu garde sa grille visible, comme la maquette M-D). Sur téléphone, la
+// feuille reste modale : un voile couvre la page.
 export function BottomSheet({
   open,
   onClose,
@@ -36,12 +39,15 @@ export function BottomSheet({
 }) {
   const { t } = useLingui()
   const titleId = useId()
-  const [mounted, setMounted] = useState(open)
+  const modal = !useWideScreen() || !inlineDesktop
+  // Toujours monté après un premier rendu : l'origine du focus est lue avant
+  // qu'un champ en `autoFocus` ne le prenne
+  const [mounted, setMounted] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [drag, setDrag] = useState(0)
   const startY = useRef<number | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const returnFocus = useRef<HTMLElement | null>(null)
+  const returnFocus = useRef<Origin | null>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
@@ -49,7 +55,7 @@ export function BottomSheet({
   // la sortie une classe `is-leaving` le temps de l'animation inverse.
   useEffect(() => {
     if (open) {
-      returnFocus.current = document.activeElement as HTMLElement | null
+      if (!panelRef.current?.contains(document.activeElement)) returnFocus.current = currentOrigin()
       setLeaving(false)
       setMounted(true)
       return
@@ -60,51 +66,34 @@ export function BottomSheet({
     const timer = setTimeout(() => {
       setMounted(false)
       setLeaving(false)
-      returnFocus.current?.focus?.()
+      giveFocusBack(panelRef.current, returnFocus.current)
     }, ANIM_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // Focus initial + Échap + piège de tabulation simple
+  // Focus initial (sauf si un champ de la feuille l'a déjà) + Échap + tabulation
   useEffect(() => {
     if (!open || !mounted) return
     const panel = panelRef.current
-    panel?.focus()
+    if (!panel) return
+    if (returnFocus.current) setOrigin(panel, returnFocus.current)
+    if (!panel.contains(document.activeElement)) panel.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
         onCloseRef.current()
       }
-      if (e.key === 'Tab' && panel && !inlineDesktop) {
-        const f = panel.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])',
-        )
-        if (f.length === 0) return
-        const first = f[0]
-        const last = f[f.length - 1]
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault()
-          last.focus()
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault()
-          first.focus()
-        }
-      }
+      if (modal) keepTabInside(e, panel)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, mounted, inlineDesktop])
+  }, [open, mounted, modal])
 
   // Bloque le défilement de la page derrière la feuille (mobile)
   useEffect(() => {
-    if (!mounted || inlineDesktop) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [mounted, inlineDesktop])
+    if (mounted && modal) return lockScroll()
+  }, [mounted, modal])
 
   if (!mounted || typeof document === 'undefined') return null
 
@@ -131,7 +120,7 @@ export function BottomSheet({
         ref={panelRef}
         className="sheet"
         role="dialog"
-        aria-modal={inlineDesktop ? undefined : true}
+        aria-modal={modal ? true : undefined}
         aria-labelledby={titleId}
         tabIndex={-1}
         style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}

@@ -112,7 +112,9 @@
 
 /* ---------- Feuille « Remplacer » ---------- */
 .alt-list { display: flex; flex-direction: column; background: var(--carte); border-radius: var(--r-carte); overflow: hidden; }
+.alt-items { list-style: none; margin: 0; padding: 0; }
 .alt {
+  width: 100%;
   display: flex; gap: 10px; align-items: center;
   min-height: 60px;
   padding: 10px var(--e-3);
@@ -120,7 +122,7 @@
   background: var(--carte); color: var(--texte);
   text-align: left;
 }
-.alt:first-child { border-top: none; }
+.alt-list > .alt-items:first-child > li:first-child > .alt { border-top: none; }
 .alt--suggested { background: var(--suggestion-bg); }
 .alt:disabled { cursor: progress; opacity: .7; }
 @media (hover: hover) { .alt:hover:not(:disabled) { background: var(--ligne-survol); } }
@@ -132,6 +134,8 @@
 /* Pots trop grands pour l'enfant (33a) : atténués, étiquette d'âge */
 .alt--too-big .thumb, .alt--too-big .alt__name { opacity: .6; }
 .remark--age { border-color: var(--alerte-texte); color: var(--alerte-texte); font-weight: 700; }
+/* Contour vers l'intérieur : la liste coupe ce qui dépasse */
+.alt:focus-visible, .alt-more:focus-visible { outline-offset: -2px; }
 .alt-sep {
   display: flex; flex-direction: column; gap: 2px;
   padding: 10px var(--e-3) 8px;
@@ -303,7 +307,6 @@ a.weeknav__arrow:hover { color: var(--texte); background: var(--ligne-survol); }
 .plan-pill__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-pill__adj { color: var(--texte-3); font-weight: 600; white-space: nowrap; }
 .plan-pill .mico:last-child { color: var(--texte-2); }
-button.plan-pill:focus-visible { outline: none; box-shadow: var(--focus); }
 .plan-pill.is-open { border-color: var(--accent); }
 .plan-pill.is-static { border-style: dashed; color: var(--texte-2); }
 .plan-pill.is-static::after { display: none; }
@@ -366,7 +369,6 @@ button.plan-pill:focus-visible { outline: none; box-shadow: var(--focus); }
 }
 .act .mico { color: var(--texte-2); }
 .act:disabled { cursor: progress; opacity: .7; }
-.act:focus-visible { outline: none; box-shadow: var(--focus); }
 @media (hover: hover) { .act:hover:not(:disabled) { background: var(--ligne-survol); } }
 .act__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .act__title { font: 800 var(--fs-14)/1.2 var(--font); }
@@ -385,7 +387,7 @@ button.plan-pill:focus-visible { outline: none; box-shadow: var(--focus); }
   cursor: pointer;
 }
 .plan-opt.is-on { border: 2px solid var(--accent); padding: 9.5px 13.5px; }
-.plan-opt:has(.set-radio__input:focus-visible) { box-shadow: var(--focus); }
+.plan-opt:has(.set-radio__input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: var(--focus); }
 .plan-opt__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plan-opt__title {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;

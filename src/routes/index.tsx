@@ -523,6 +523,7 @@ function MenuPage() {
                 ? () => openNotServed(e.id)
                 : undefined
         }
+        skipOnly={readOnly}
         onZoom={() => setPhotoId(e.id)}
         onRate={() => setRateId(e.id)}
       />

@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { msg, plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { scanBarcode, listProducts } from '../server/products'
 import { BarcodeField, Button, LoadingLine, useToast } from '../components/ui'
@@ -69,6 +70,12 @@ function ScanPage() {
     void lookup(code)
   }
 
+  const known = result?.kind === 'known' ? result.data : null
+  const knownName = known?.product.name
+  const added = known?.added ?? 0
+  const stock = known?.product.stock ?? 0
+  const addedText = i18n._(msg({ message: plural(added, { one: '# pot ajouté', other: '# pots ajoutés' }) }))
+  const announcement = known ? t`${knownName} : ${addedText}, ${stock} en stock` : ''
   const showNextBar = result?.kind === 'known' || result?.kind === 'saved'
 
   return (
@@ -88,6 +95,10 @@ function ScanPage() {
 
       <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!result} />
 
+      {/* Lecteurs d'écran : toujours présent, sinon l'annonce peut être manquée */}
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
       <div className="scan__results">
         {result?.kind === 'loading' && (
           <div className="result-card">

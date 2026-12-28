@@ -27,6 +27,7 @@ export function MealCell({
   reintegrated = false,
   onAway,
   onReplace,
+  skipOnly = false,
   onZoom,
   onRate,
 }: {
@@ -41,13 +42,26 @@ export function MealCell({
   reintegrated?: boolean
   onAway?: () => void
   onReplace?: () => void
+  /** Semaine passée : la case n'ouvre que « Pas servi ». */
+  skipOnly?: boolean
   onZoom: () => void
   onRate: () => void
 }) {
   const { t, i18n } = useLingui()
   const slot = entry.slot === 'midi' ? 'midi' : 'soir'
   const day = dayName(i18n, entry.day)
-  const replaceLabel = slot === 'midi' ? t`Remplacer le midi de ${day}` : t`Remplacer le soir de ${day}`
+  // Lecteurs d'écran : ce que fait la case, en plus de son contenu
+  const action = (
+    <span className="sr-only">
+      {skipOnly
+        ? slot === 'midi'
+          ? t`Marquer « Pas servi » le midi de ${day}`
+          : t`Marquer « Pas servi » le soir de ${day}`
+        : slot === 'midi'
+          ? t`Remplacer le midi de ${day}`
+          : t`Remplacer le soir de ${day}`}
+    </span>
+  )
   if (away) {
     const planningName = away.planningName
     const content = (
@@ -133,8 +147,11 @@ export function MealCell({
       {showSlotLabel && <span className="cell__slot">{slot === 'midi' ? <Trans>Midi</Trans> : <Trans>Soir</Trans>}</span>}
       {empty ? (
         onReplace ? (
-          <button type="button" className="cell__main cell__empty" onClick={onReplace} aria-label={replaceLabel}>
-            <Trans>Aucun pot disponible</Trans>
+          <button type="button" className="cell__main cell__empty" onClick={onReplace}>
+            <span>
+              <Trans>Aucun pot disponible</Trans>
+            </span>
+            {action}
           </button>
         ) : (
           <div className="cell__main cell__empty">
@@ -169,8 +186,9 @@ export function MealCell({
               </>
             )
             return onReplace ? (
-              <button type="button" className="cell__main" onClick={onReplace} aria-label={replaceLabel}>
+              <button type="button" className="cell__main" onClick={onReplace}>
                 {content}
+                {action}
               </button>
             ) : (
               <div className="cell__main">{content}</div>

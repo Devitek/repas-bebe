@@ -16,12 +16,20 @@ export function useToast() {
   return useContext(ToastContext)
 }
 
-// File d'attente : un toast à la fois, en haut (loin du pouce), 3 s.
+const SHORT_MS = 3000
+// Avec un bouton : le temps de l'atteindre, au clavier ou au lecteur d'écran
+const ACTION_MS = 8000
+
+// File d'attente : un toast à la fois, en haut (loin du pouce), 3 s. Avec un
+// bouton, 8 s, sauf si un autre message attend derrière ; jamais tant que le
+// focus est dessus.
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [queue, setQueue] = useState<ToastItem[]>([])
   const [leaving, setLeaving] = useState(false)
   const nextId = useRef(1)
+  const [focused, setFocused] = useState<number | null>(null)
   const current = queue[0]
+  const waiting = queue.length > 1
 
   const show = useCallback((t: ToastInput) => {
     setQueue((q) => [...q, { ...t, id: nextId.current++ }])
@@ -42,10 +50,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!current) return
-    const t = setTimeout(() => dismiss(current.id), current.duration ?? 3000)
+    if (!current || focused === current.id) return
+    const ms = current.duration ?? (current.action && !waiting ? ACTION_MS : SHORT_MS)
+    const t = setTimeout(() => dismiss(current.id), ms)
     return () => clearTimeout(t)
-  }, [current, dismiss])
+  }, [current, waiting, focused, dismiss])
 
   return (
     <ToastContext.Provider value={show}>
@@ -59,6 +68,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 className="toast__action"
                 disabled={leaving}
+                onFocus={() => setFocused(current.id)}
+                onBlur={() => setFocused(null)}
                 onClick={() => {
                   if (dismiss(current.id)) current.action!.onClick()
                 }}
