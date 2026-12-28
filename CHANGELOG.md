@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.7](https://github.com/Devitek/repas-bebe/compare/v1.11.6...v1.11.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* **confidentialité:** servir les polices depuis l'app ([#96](https://github.com/Devitek/repas-bebe/issues/96)) ([b7f611a](https://github.com/Devitek/repas-bebe/commit/b7f611a8fe9e1344836de2b310f1dcd892038cf8))
+
 ## [1.11.6](https://github.com/Devitek/repas-bebe/compare/v1.11.5...v1.11.6) (2026-12-28)
 
 
