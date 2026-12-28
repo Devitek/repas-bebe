@@ -38,11 +38,23 @@ pnpm typecheck
 node shared-data/cli.mjs validate
 pnpm i18n:check
 pnpm test
+pnpm test:db # needs a throwaway database, see below
 pnpm build
 ```
 
 Logic that can be tested without a browser or a database (menu rotation, barcodes, matching) lives
 in pure modules (`src/server/menu-logic.ts`, `src/lib/`) with tests next to them (`*.test.ts`).
+
+Database writes live in `src/server/*-store.ts` and are tested on a real PostgreSQL database
+(`*.db.test.ts`). **These tests erase the whole database** they run on: start one just for them, never
+use the one of your instance. Its address only comes from `TEST_DATABASE_URL`.
+
+```sh
+docker run -d --rm --name repas-bebe-test -p 127.0.0.1:55432:5432 \
+  -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test postgres:17-alpine
+TEST_DATABASE_URL=postgres://test:test@localhost:55432/test pnpm test:db
+docker stop repas-bebe-test
+```
 
 ## Database changes
 
@@ -114,10 +126,15 @@ sur <http://localhost:3000>. La caméra demande le HTTPS, sauf sur `localhost`.
 
 ## Vérifications
 
-La CI lance `pnpm typecheck`, `node shared-data/cli.mjs validate`, `pnpm i18n:check`, `pnpm test` et `pnpm build` sur
-chaque pull request : lance-les avant de pousser. La logique testable sans navigateur ni base
-(rotation des menus, codes-barres, rapprochements) vit dans des modules purs (`src/server/menu-logic.ts`,
-`src/lib/`), avec leurs tests à côté (`*.test.ts`).
+La CI lance `pnpm typecheck`, `node shared-data/cli.mjs validate`, `pnpm i18n:check`, `pnpm test`,
+`pnpm test:db` et `pnpm build` sur chaque pull request : lance-les avant de pousser. La logique
+testable sans navigateur ni base (rotation des menus, codes-barres, rapprochements) vit dans des
+modules purs (`src/server/menu-logic.ts`, `src/lib/`), avec leurs tests à côté (`*.test.ts`).
+
+Les écritures en base vivent dans `src/server/*-store.ts` et sont testées sur une vraie base PostgreSQL
+(`*.db.test.ts`). **Ces tests effacent toute la base** sur laquelle ils tournent : lances-en une rien que
+pour eux (commandes dans [Checks](#checks)), jamais celle de ton instance. Son adresse vient seulement de
+`TEST_DATABASE_URL`.
 
 ## Changer la base de données
 

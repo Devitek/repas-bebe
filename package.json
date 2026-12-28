@@ -26,6 +26,7 @@
     "db:migrate": "drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "test:watch": "vitest",
     "i18n:extract": "lingui extract --clean",
     "i18n:check": "node scripts/i18n-check.mjs"

@@ -1187,7 +1187,7 @@ msgstr "contenance illisible"
 msgid "Contenance illisible"
 msgstr "Contenance illisible"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Contenance illisible : écris par exemple « 200 g »."
 msgstr "Contenance illisible : écris par exemple « 200 g »."
 
@@ -1892,7 +1892,7 @@ msgid "le nom"
 msgstr "le nom"
 
 #: src/routes/produit.$id.tsx
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Le nom est obligatoire"
 msgstr "Le nom est obligatoire"
 
@@ -2765,7 +2765,7 @@ msgstr "proche du midi"
 msgid "proche du soir"
 msgstr "proche du soir"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Produit à fusionner introuvable"
 msgstr "Produit à fusionner introuvable"
 
@@ -2783,7 +2783,7 @@ msgstr "Produit introuvable"
 msgid "Produits fusionnés"
 msgstr "Produits fusionnés"
 
-#: src/server/products.ts
+#: src/server/products-store.ts
 msgid "Produits identiques"
 msgstr "Produits identiques"
 
