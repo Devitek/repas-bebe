@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { BarcodeField, BottomSheet, Button, Stepper } from '../ui'
 import { useCamera } from '../scan/useCamera'
 import { addBarcode, moveBarcode, replaceBarcode } from '../../server/products'
-import { digitsOnly, eanStatus } from '../../lib/ean'
+import { canonicalEan, digitsOnly, eanStatus } from '../../lib/ean'
 import { isNetworkError } from '../../lib/errors'
 
 export type CodeSheetMode =
@@ -38,7 +38,7 @@ export function CodeSheet({
   const [busy, setBusy] = useState(false)
   const [shown, setShown] = useState<CodeSheetMode | null>(mode)
   const camera = useCamera(camId, (code) => {
-    setValue(digitsOnly(code))
+    setValue(canonicalEan(code) ?? digitsOnly(code))
     setError(null)
     setTaken(null)
   })
@@ -77,7 +77,7 @@ export function CodeSheet({
           : t`Modifier le code du pot unitaire`
   const status = eanStatus(value)
   const localError = status === 'invalid' ? INVALID : null
-  const canSave = status === 'valid' && !busy
+  const canSave = !!canonicalEan(value) && !busy
 
   const save = async () => {
     setBusy(true)

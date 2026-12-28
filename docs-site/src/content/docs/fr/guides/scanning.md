@@ -10,7 +10,7 @@ description: Ajouter des pots au stock avec la caméra, packs, produits inconnus
 Dans l'onglet **Scanner**, « Démarrer la caméra » puis vise le code-barres. Dès qu'un code est lu,
 l'image se fige et le téléphone vibre : le pot est ajouté une fois, jamais deux. « Scanner le pot
 suivant » relance la lecture. Tu peux toujours taper le code-barres ; son dernier chiffre est vérifié
-pour éviter les fautes de frappe.
+pour éviter les fautes de frappe. L'app ne lit que les codes de produits : EAN-8, EAN-13 et UPC-A.
 
 La caméra demande le HTTPS (voir [Installation](/repas-bebe/fr/start/install/)).
 

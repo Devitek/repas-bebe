@@ -4,8 +4,12 @@ import { db } from '../db'
 import { sharedSent } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { loadIndex, peekIndex, sharedEnabled } from './shared-store'
-import { comparisonState, computeCorrections, markSent, missingCount, startComparison, unmarkSent } from './share-store'
+import { comparisonState, computeCorrections, markSent, missingCount, restoreSent, startComparison } from './share-store'
+import type { SentMark } from './share-store'
 import { UserError } from './errors'
+import { bool, id, isoInstant, list, optional, text } from './input'
+
+const markInput = (m: { productId: number; fingerprint: string }) => ({ productId: id(m?.productId), fingerprint: text(m.fingerprint, 64) })
 
 // ---------- « Partager mes corrections » (Réglages) ----------
 
@@ -25,7 +29,7 @@ export const getShareStatus = createServerFn().handler(async () => {
  * `download: true` (accord explicite) ; le réglage reste désactivé.
  */
 export const startShareComparison = createServerFn({ method: 'POST' })
-  .validator((data: { download?: boolean }) => data)
+  .validator((data: { download?: boolean }) => ({ download: optional(data?.download, bool) }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     if (!(await sharedEnabled()) && !data.download && !peekIndex()) return { needsConsent: true as const }
@@ -59,7 +63,7 @@ export const listShareCorrections = createServerFn().handler(async () => {
  * précédent, pour « Je ne l'ai pas envoyé ».
  */
 export const markShared = createServerFn({ method: 'POST' })
-  .validator((data: { items: { productId: number; fingerprint: string }[] }) => data)
+  .validator((data: { items: { productId: number; fingerprint: string }[] }) => ({ items: list(data?.items, markInput) }))
   .handler(async ({ data }) => {
     const before = await db.select().from(sharedSent)
     const ids = new Set(data.items.map((i) => i.productId))
@@ -72,13 +76,11 @@ export const markShared = createServerFn({ method: 'POST' })
 
 /** « Je ne l'ai pas envoyé » : rétablit l'état d'avant l'envoi. */
 export const undoShared = createServerFn({ method: 'POST' })
-  .validator(
-    (data: { productIds: number[]; previous: { productId: number; fingerprint: string; sentAt: string }[] }) => data,
-  )
+  .validator((data: { productIds: number[]; previous: SentMark[] }) => ({
+    productIds: list(data?.productIds, id),
+    previous: list(data.previous, (p) => ({ ...markInput(p), sentAt: isoInstant(p.sentAt) })),
+  }))
   .handler(async ({ data }) => {
-    await unmarkSent(data.productIds)
-    for (const p of data.previous) {
-      await db.insert(sharedSent).values({ productId: p.productId, fingerprint: p.fingerprint, sentAt: new Date(p.sentAt) })
-    }
+    await restoreSent(data.productIds, data.previous)
     return { ok: true }
   })

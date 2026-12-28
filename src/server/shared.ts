@@ -1,5 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { asc } from 'drizzle-orm'
+import { canonicalEan } from '../lib/ean'
+import { bool } from './input'
 import { db } from '../db'
 import { barcodes, products, settings } from '../db/schema'
 import { serialize } from '../../shared-data/lib.mjs'
@@ -16,7 +18,7 @@ export const getSharedSettings = createServerFn().handler(async () => {
 })
 
 export const setSharedCorrections = createServerFn({ method: 'POST' })
-  .validator((data: { enabled: boolean }) => data)
+  .validator((data: { enabled: boolean }) => ({ enabled: bool(data?.enabled) }))
   .handler(async ({ data }) => {
     await db
       .insert(settings)
@@ -35,7 +37,13 @@ export const exportProducts = createServerFn().handler(async () => {
   const codes = await db.select().from(barcodes).orderBy(asc(barcodes.unitsPerPack), asc(barcodes.code))
   const list: SharedEntry[] = rows
     .map((p) => ({
-      codes: codes.filter((c) => c.productId === p.id).map((c) => ({ code: c.code, units: c.unitsPerPack })),
+      // Un code qui n'est pas un EAN rendrait tout le fichier invalide
+      codes: codes
+        .filter((c) => c.productId === p.id)
+        .flatMap((c) => {
+          const code = canonicalEan(c.code)
+          return code ? [{ code, units: c.unitsPerPack }] : []
+        }),
       name: p.name,
       ...(p.brand ? { brand: p.brand } : {}),
       category: p.category,

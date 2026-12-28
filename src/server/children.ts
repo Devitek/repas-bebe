@@ -1,13 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
-import { eq, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { db } from '../db'
-import { AVATARS, children, products } from '../db/schema'
+import { AVATARS, children } from '../db/schema'
 import type { Avatar } from '../db/schema'
 import { serverI18n } from './i18n-server'
-import { childById, resolveChild } from './children-store'
-import { upcomingMeals } from './meals-store'
+import { resolveChild } from './children-store'
+import { removeChild } from './meals-store'
 import { UserError } from './errors'
+import { id, isoDate, servedInput, text } from './input'
 
 // ---------- Profils enfants ----------
 
@@ -23,6 +24,9 @@ export const getProfileState = createServerFn().handler(async () => {
   }
 })
 
+// Types et taille ; checkProfile donne ensuite un message précis
+const profileInput = (data: { name: string; avatar: string }) => ({ name: text(data?.name, 1000), avatar: text(data?.avatar, 100) })
+
 function checkProfile(data: { name: string; avatar: string }) {
   const i18n = serverI18n()
   const name = data.name.trim()
@@ -33,14 +37,14 @@ function checkProfile(data: { name: string; avatar: string }) {
 }
 
 export const createChild = createServerFn({ method: 'POST' })
-  .validator((data: { name: string; avatar: string }) => data)
+  .validator((data: { name: string; avatar: string }) => profileInput(data))
   .handler(async ({ data }) => {
     const [child] = await db.insert(children).values(checkProfile(data)).returning()
     return toInfo(child)
   })
 
 export const updateChild = createServerFn({ method: 'POST' })
-  .validator((data: { id: number; name: string; avatar: string }) => data)
+  .validator((data: { id: number; name: string; avatar: string }) => ({ id: id(data?.id), ...profileInput(data) }))
   .handler(async ({ data }) => {
     const [child] = await db.update(children).set(checkProfile(data)).where(eq(children.id, data.id)).returning()
     if (!child) throw new UserError(t(serverI18n())`Ce profil n'existe plus.`)
@@ -53,23 +57,11 @@ export const updateChild = createServerFn({ method: 'POST' })
  * validés, pas encore servis) reviennent dans le stock.
  */
 export const deleteChild = createServerFn({ method: 'POST' })
-  .validator((data: { id: number; today: string; served: { midi: boolean; soir: boolean } }) => data)
+  .validator((data: { id: number; today: string; served: { midi: boolean; soir: boolean } }) => ({
+    id: id(data?.id),
+    today: isoDate(data.today),
+    served: servedInput(data.served),
+  }))
   .handler(async ({ data }) => {
-    const i18n = serverI18n()
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new UserError(t(i18n)`Date invalide`)
-    const child = await childById(data.id)
-    if (!child) return { returned: 0 }
-    const upcoming = await upcomingMeals(data.today, data.served, data.id)
-    const byProduct = new Map<number, number>()
-    for (const m of upcoming) byProduct.set(m.productId, (byProduct.get(m.productId) ?? 0) + 1)
-    await db.transaction(async (tx) => {
-      for (const [productId, n] of byProduct) {
-        await tx
-          .update(products)
-          .set({ stock: sql`${products.stock} + ${n}` })
-          .where(eq(products.id, productId))
-      }
-      await tx.delete(children).where(eq(children.id, data.id))
-    })
-    return { returned: upcoming.length }
+    return { returned: await removeChild(data.id, data.today, data.served) }
   })

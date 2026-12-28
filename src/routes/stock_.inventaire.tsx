@@ -14,9 +14,9 @@ import type { UnknownResult } from '../components/scan/types'
 import { packLabel } from '../components/scan/types'
 import { potTotal, useInventorySession } from '../lib/inventorySession'
 import type { InventoryLine } from '../lib/inventorySession'
-import { digitsOnly, eanStatus, formatBarcode } from '../lib/ean'
+import { canonicalEan, formatBarcode } from '../lib/ean'
 import { dayName, isoLocal, joinList } from '../lib/dates'
-import { isNetworkError } from '../lib/errors'
+import { errorText, isNetworkError } from '../lib/errors'
 import { normalize } from '../lib/suggest'
 
 export const Route = createFileRoute('/stock_/inventaire')({
@@ -69,7 +69,7 @@ function InventoryPage() {
       camera.resume()
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être lu`,
+        message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
         action: { label: t`Réessayer`, onClick: () => void lookup(code) },
       })
     }
@@ -86,8 +86,8 @@ function InventoryPage() {
   }
 
   const submitManual = () => {
-    const code = digitsOnly(manual)
-    if (code.length < 8 || eanStatus(code) === 'invalid') return
+    const code = canonicalEan(manual)
+    if (!code) return
     setManual('')
     void lookup(code)
   }
@@ -233,7 +233,7 @@ function InventoryPage() {
               type="submit"
               variant="dark"
               className="manual__ok"
-              disabled={digitsOnly(manual).length < 8 || eanStatus(manual) === 'invalid'}
+              disabled={!canonicalEan(manual)}
             >
               <Trans>OK</Trans>
             </Button>

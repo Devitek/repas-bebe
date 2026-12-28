@@ -6,11 +6,15 @@ import { registerBarcode } from '../../server/products'
 import { normalizeUnitSize, suggestFromName, suggestUnits, unitSizeFrom } from '../../lib/suggest'
 import { CATEGORY } from '../../lib/categories'
 import { formatBarcode } from '../../lib/ean'
-import { isNetworkError } from '../../lib/errors'
+import { errorText, isNetworkError } from '../../lib/errors'
 import { ageLabel } from '../../lib/child'
 import { ChildAvatar } from '../ChildAvatar'
 import { AgeBox, AgeSheet, ageFit, useFromAgeLabel, useKidAges } from '../product/AgeSheet'
 import type { Category, ProductRow, SavedResult, Slot, UnknownResult } from './types'
+
+// Longueur d'un nom ou d'une marque (limite de la base partagée) : Open Food
+// Facts en a parfois de plus longs
+const MAX_TEXT = 120
 
 // B — code inconnu : aperçu Open Food Facts, rapprochement, choix
 // « produit déjà en stock » / « nouveau produit », compteur de pots (1 à 12,
@@ -57,8 +61,8 @@ export function NewCodeForm({
   const [choice, setChoice] = useState<'existing' | 'new'>(top ? 'existing' : 'new')
   const [existingId, setExistingId] = useState<number | null>(top?.productId ?? null)
   const [query, setQuery] = useState('')
-  const [name, setName] = useState(sharedName ?? off?.name ?? '')
-  const [brand, setBrand] = useState(shared?.brand ?? off?.brand ?? '')
+  const [name, setName] = useState((sharedName ?? off?.name ?? '').slice(0, MAX_TEXT))
+  const [brand, setBrand] = useState((shared?.brand ?? off?.brand ?? '').slice(0, MAX_TEXT))
   // Contenance d'un pot : préremplie (base partagée, puis Open Food Facts), modifiable
   const [unitSizeText, setUnitSizeText] = useState(shared?.unitSize ?? unitSizeFrom(off?.quantity) ?? '')
   const unitSizeValue = normalizeUnitSize(unitSizeText)
@@ -152,7 +156,7 @@ export function NewCodeForm({
     } catch (e) {
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être enregistré`,
+        message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
         action: { label: t`Réessayer`, onClick: () => void save() },
       })
     } finally {
@@ -353,12 +357,13 @@ export function NewCodeForm({
             <TextField
               label={t`Nom`}
               value={name}
+              maxLength={MAX_TEXT}
               placeholder={t`Nom inscrit sur le pot`}
               highlight={!!off && !off.name && !name.trim()}
               autoFocus={!!off && !off.name}
               onChange={(e) => setName(e.target.value)}
             />
-            <TextField label={t`Marque`} value={brand} placeholder={t`Marque`} onChange={(e) => setBrand(e.target.value)} />
+            <TextField label={t`Marque`} value={brand} maxLength={MAX_TEXT} placeholder={t`Marque`} onChange={(e) => setBrand(e.target.value)} />
             <TextField
               label={t`Contenance d'un pot`}
               value={unitSizeText}

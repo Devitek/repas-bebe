@@ -2,12 +2,13 @@ import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db'
-import { children, plannings } from '../db/schema'
+import { plannings } from '../db/schema'
 import { ALL_HOME_MASK } from '../lib/planning'
 import { serverI18n } from './i18n-server'
 import { requireChild } from './children-store'
-import { ensurePlannings } from './plannings-store'
+import { ensurePlannings, storePlanning } from './plannings-store'
 import { UserError } from './errors'
+import { bool, id, int, optional, text } from './input'
 
 // ---------- Plannings nommés de l'enfant courant ----------
 
@@ -25,7 +26,7 @@ export const listPlannings = createServerFn().handler(async () => {
 })
 
 export const getPlanning = createServerFn()
-  .validator((data: { id: number }) => data)
+  .validator((data: { id: number }) => ({ id: id(data?.id) }))
   .handler(async ({ data }) => {
     const child = await requireChild()
     const { list, defaultId } = await ensurePlannings(db, child.id, serverI18n())
@@ -35,38 +36,23 @@ export const getPlanning = createServerFn()
 
 /** Crée (sans id) ou modifie un planning de l'enfant courant. */
 export const savePlanning = createServerFn({ method: 'POST' })
-  .validator((data: { id?: number; name: string; homeMask: number; isDefault: boolean }) => data)
+  .validator((data: { id?: number; name: string; homeMask: number; isDefault: boolean }) => ({
+    id: optional(data?.id, id),
+    name: text(data?.name, 1000),
+    homeMask: int(data.homeMask, 0, ALL_HOME_MASK),
+    isDefault: bool(data.isDefault),
+  }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
-    const name = data.name.trim()
+    const { name } = data
     if (!name) throw new UserError(t(i18n)`Donne un nom au planning.`)
     if (name.length > 40) throw new UserError(t(i18n)`Ce nom est trop long.`)
-    if (!Number.isInteger(data.homeMask) || data.homeMask < 0 || data.homeMask > ALL_HOME_MASK) {
-      throw new UserError(t(i18n)`Planning invalide`)
-    }
-    const { defaultId } = await ensurePlannings(db, child.id, serverI18n())
-    let id = data.id
-    if (id) {
-      const [updated] = await db
-        .update(plannings)
-        .set({ name, homeMask: data.homeMask })
-        .where(and(eq(plannings.id, id), eq(plannings.childId, child.id)))
-        .returning()
-      if (!updated) throw new UserError(t(i18n)`Ce planning n'existe plus.`)
-    } else {
-      const [created] = await db.insert(plannings).values({ childId: child.id, name, homeMask: data.homeMask }).returning()
-      id = created.id
-    }
-    // Le planning par défaut ne se retire qu'en en choisissant un autre
-    if (data.isDefault && id !== defaultId) {
-      await db.update(children).set({ defaultPlanningId: id }).where(eq(children.id, child.id))
-    }
-    return { id }
+    return { id: await storePlanning(child.id, data, i18n) }
   })
 
 export const deletePlanning = createServerFn({ method: 'POST' })
-  .validator((data: { id: number }) => data)
+  .validator((data: { id: number }) => ({ id: id(data?.id) }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()

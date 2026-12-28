@@ -916,14 +916,9 @@ msgstr "Ce code appartient déjà à « {otherName} ». Tu veux le déplacer ici
 msgid "Ce code est déjà rattaché à « {productName} »."
 msgstr "Ce code est déjà rattaché à « {productName} »."
 
-#: src/components/scan/NewCodeForm.tsx
-msgid "Ce code n'a pas pu être enregistré"
-msgstr "Ce code n'a pas pu être enregistré"
-
-#: src/routes/scan.tsx
-#: src/routes/stock_.inventaire.tsx
-msgid "Ce code n'a pas pu être lu"
-msgstr "Ce code n'a pas pu être lu"
+#: src/server/products.ts
+msgid "Ce code n'est pas un code-barres de produit."
+msgstr "Ce code n'est pas un code-barres de produit."
 
 #: src/components/product/CodeSheet.tsx
 msgid "Ce code ne semble pas valide : le dernier chiffre ne correspond pas. Compare avec l'étiquette."
@@ -937,6 +932,10 @@ msgstr "Ce code sera rattaché à ce produit : un seul stock, pas de doublon."
 msgid "Ce code-barres correspond à…"
 msgstr "Ce code-barres correspond à…"
 
+#: src/server/products-store.ts
+msgid "Ce code-barres est déjà enregistré."
+msgstr "Ce code-barres est déjà enregistré."
+
 #: src/server/menu-store.ts
 msgid "Ce menu a été remplacé entre-temps : recharge la page."
 msgstr "Ce menu a été remplacé entre-temps : recharge la page."
@@ -946,7 +945,7 @@ msgid "Ce nom est trop long."
 msgstr "Ce nom est trop long."
 
 #: src/server/menu-store.ts
-#: src/server/plannings.ts
+#: src/server/plannings-store.ts
 msgid "Ce planning n'existe plus."
 msgstr "Ce planning n'existe plus."
 
@@ -1283,8 +1282,6 @@ msgstr "Dans les menus de la semaine"
 msgid "Date de naissance"
 msgstr "Date de naissance"
 
-#: src/server/children.ts
-#: src/server/inventory.ts
 #: src/server/menu-store.ts
 msgid "Date invalide"
 msgstr "Date invalide"
@@ -1382,6 +1379,10 @@ msgstr "Documentation"
 #: src/server/plannings.ts
 msgid "Donne un nom au planning."
 msgstr "Donne un nom au planning."
+
+#: src/server/input.ts
+msgid "Donnée invalide"
+msgstr "Donnée invalide"
 
 #: src/routes/stock.tsx
 msgid "Doublons probables"
@@ -2263,7 +2264,7 @@ msgstr "nombre de pots"
 msgid "Nombre de pots avec ce code"
 msgstr "Nombre de pots avec ce code"
 
-#: src/server/inventory.ts
+#: src/server/inventory-store.ts
 msgid "Nombre de pots invalide"
 msgstr "Nombre de pots invalide"
 
@@ -2323,10 +2324,6 @@ msgstr "Note du pot"
 #: src/components/rating/useRate.tsx
 msgid "Note effacée : {name}"
 msgstr "Note effacée : {name}"
-
-#: src/server/products.ts
-msgid "Note inconnue"
-msgstr "Note inconnue"
 
 #: src/components/rating/Rating.tsx
 msgid "Noter"
@@ -2601,10 +2598,6 @@ msgstr "Planning de la semaine :"
 msgid "Planning introuvable"
 msgstr "Planning introuvable"
 
-#: src/server/plannings.ts
-msgid "Planning invalide"
-msgstr "Planning invalide"
-
 #: src/components/menu/MealCell.tsx
 msgid "planning supprimé"
 msgstr "planning supprimé"
@@ -2778,6 +2771,7 @@ msgid "Produit déjà en stock"
 msgstr "Produit déjà en stock"
 
 #: src/routes/produit.$id.tsx
+#: src/server/products-store.ts
 #: src/server/products.ts
 msgid "Produit introuvable"
 msgstr "Produit introuvable"

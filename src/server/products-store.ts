@@ -3,9 +3,11 @@
 // sont testées sur une vraie base (products-store.db.test.ts).
 import type { I18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { db } from '../db'
-import { barcodes, menuEntries, products } from '../db/schema'
+import type { Conn, Tx } from '../db'
+import { barcodes, dismissedDuplicates, menuEntries, products } from '../db/schema'
+import { storedForms } from '../lib/ean'
 import type { Category, Rating } from '../db/schema'
 import { normalizeUnitSize } from '../../shared-data/off.mjs'
 import { setChildPrefs } from './children-store'
@@ -14,6 +16,121 @@ import { UserError } from './errors'
 // Âge recommandé saisi : 1 à 48 mois, sinon inconnu.
 export function cleanAge(n: number | null | undefined): number | null {
   return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 48 ? n : null
+}
+
+/**
+ * Change le stock de plusieurs pots (jamais sous 0). Toujours dans l'ordre des
+ * identifiants : deux enfants servis en même temps ne se bloquent pas.
+ */
+export async function changeStock(tx: Tx, changes: [productId: number, delta: number][]) {
+  const byProduct = new Map<number, number>()
+  for (const [id, delta] of changes) byProduct.set(id, (byProduct.get(id) ?? 0) + delta)
+  for (const [id, delta] of [...byProduct].sort(([a], [b]) => a - b)) {
+    if (delta === 0) continue
+    await tx
+      .update(products)
+      .set({ stock: sql`GREATEST(${products.stock} + ${delta}, 0)` })
+      .where(eq(products.id, id))
+  }
+}
+
+// Enregistre des paires refusées (ordre normalisé a < b, sans doublon).
+export async function dismissPairs(conn: Conn, pairs: [number, number][]) {
+  const rows = pairs
+    .filter(([a, b]) => a !== b)
+    .map(([a, b]) => ({ productA: Math.min(a, b), productB: Math.max(a, b) }))
+  if (rows.length === 0) return
+  await conn.insert(dismissedDuplicates).values(rows).onConflictDoNothing()
+}
+
+export type NewBarcode = {
+  code: string
+  unitsPerPack: number
+  existingProductId?: number
+  // Photo OFF du code rattaché, pour compléter un produit qui n'en a pas
+  imageUrl?: string
+  // Contenance d'un pot (« 200 g »), pour compléter un produit qui n'en a pas
+  unitSize?: string
+  // Candidats proposés au scan mais refusés (« nouveau produit ») :
+  // la fusion avec eux ne sera plus proposée.
+  rejectedCandidateIds?: number[]
+  newProduct?: {
+    name: string
+    brand?: string
+    imageUrl?: string
+    unitSize?: string
+    category: Category
+    slot: 'midi' | 'soir'
+    minAgeMonths?: number | null
+  }
+}
+
+/**
+ * Enregistre un code-barres (forme canonique) et ajoute ses pots au stock, pour
+ * un nouveau produit ou un produit existant. Tout ou rien : un second essai après
+ * une réponse perdue ne crée pas de produit et n'ajoute pas de pots.
+ */
+export async function registerCode(data: NewBarcode, i18n: I18n) {
+  return db.transaction(async (tx) => {
+    const [taken] = await tx.select().from(barcodes).where(inArray(barcodes.code, storedForms(data.code)))
+    const alreadyTaken = () => new UserError(t(i18n)`Ce code-barres est déjà enregistré.`)
+    if (taken) throw alreadyTaken()
+
+    let productId: number
+    if (data.existingProductId) {
+      productId = data.existingProductId
+      const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.id, productId))
+      if (!existing) throw new UserError(t(i18n)`Produit introuvable`)
+      if (data.imageUrl) {
+        await tx
+          .update(products)
+          .set({ imageUrl: data.imageUrl })
+          .where(and(eq(products.id, productId), isNull(products.imageUrl)))
+      }
+      const unitSize = normalizeUnitSize(data.unitSize)
+      if (unitSize) {
+        await tx
+          .update(products)
+          .set({ unitSize })
+          .where(and(eq(products.id, productId), isNull(products.unitSize)))
+      }
+    } else if (data.newProduct) {
+      if (!data.newProduct.name) throw new UserError(t(i18n)`Le nom est obligatoire`)
+      const [p] = await tx
+        .insert(products)
+        .values({
+          name: data.newProduct.name,
+          brand: data.newProduct.brand ?? null,
+          imageUrl: data.newProduct.imageUrl ?? null,
+          unitSize: normalizeUnitSize(data.newProduct.unitSize) ?? null,
+          // Les pots du soir sont toujours végé
+          category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
+          slot: data.newProduct.slot,
+          minAgeMonths: cleanAge(data.newProduct.minAgeMonths),
+          stock: 0,
+        })
+        .returning()
+      productId = p.id
+      await dismissPairs(tx, (data.rejectedCandidateIds ?? []).map((id) => [id, p.id]))
+    } else {
+      throw new Error('existingProductId ou newProduct requis')
+    }
+
+    // Enregistré au même instant par un autre appareil : l'erreur annule tout
+    const [added] = await tx
+      .insert(barcodes)
+      .values({ code: data.code, productId, unitsPerPack: data.unitsPerPack })
+      .onConflictDoNothing()
+      .returning()
+    if (!added) throw alreadyTaken()
+
+    const [updated] = await tx
+      .update(products)
+      .set({ stock: sql`${products.stock} + ${data.unitsPerPack}` })
+      .where(eq(products.id, productId))
+      .returning()
+    return { product: { id: updated.id, name: updated.name, stock: updated.stock }, added: data.unitsPerPack }
+  })
 }
 
 /**

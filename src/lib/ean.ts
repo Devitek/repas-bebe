@@ -42,3 +42,25 @@ export function eanStatus(code: string): EanStatus {
 export function isValidEan(code: string): boolean {
   return eanStatus(code) === 'valid'
 }
+
+/**
+ * Code-barres de produit sous sa forme enregistrée : EAN-8 ou EAN-13. Un UPC-A
+ * (12 chiffres, produits américains) est un EAN-13 qui commence par 0. null :
+ * ce n'est pas un code de produit.
+ */
+export function canonicalEan(text: string): string | null {
+  if (/[^\d\s-]/.test(text)) return null
+  const d = digitsOnly(text)
+  const code = d.length === 12 ? `0${d}` : d
+  return isValidEan(code) ? code : null
+}
+
+/**
+ * Formes sous lesquelles un code a pu être enregistré, de la plus proche à la
+ * plus lointaine : d'anciennes versions gardaient le code tel que lu.
+ */
+export function storedForms(text: string): string[] {
+  const ean = canonicalEan(text)
+  const upc = ean?.length === 13 && ean.startsWith('0') ? ean.slice(1) : null
+  return [...new Set([text.trim(), ean, upc].filter((c) => c !== null))]
+}

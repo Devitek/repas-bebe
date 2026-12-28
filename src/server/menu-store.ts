@@ -6,7 +6,7 @@
 // enfant. Ce qui sert à décider est relu après le verrou, avec `tx`.
 import type { I18n } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
-import { and, asc, count, eq, gte, isNotNull, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, eq, gte, isNotNull, ne, or } from 'drizzle-orm'
 import { db } from '../db'
 import type { Conn, Tx } from '../db'
 import { children, menuEntries, menus, products } from '../db/schema'
@@ -16,6 +16,7 @@ import type { Slot } from '../lib/planning'
 import { productsForChild, withChildLock } from './children-store'
 import { addDays, generateWeekPlan, mondayOf, rankAlternatives, suitsAge } from './menu-logic'
 import { ensurePlannings, saveWeekHome, weekHome } from './plannings-store'
+import { changeStock } from './products-store'
 import { UserError } from './errors'
 
 // ---------- Semaines ----------
@@ -168,22 +169,6 @@ async function withEntryLock<T>(
     if (!entry) throw new UserError(t(i18n)`Créneau introuvable`)
     return fn(tx, menu, entry)
   })
-}
-
-/**
- * Change le stock de plusieurs pots (jamais sous 0). Toujours dans l'ordre des
- * identifiants : deux enfants servis en même temps ne se bloquent pas.
- */
-async function changeStock(tx: Tx, changes: [productId: number, delta: number][]) {
-  const byProduct = new Map<number, number>()
-  for (const [id, delta] of changes) byProduct.set(id, (byProduct.get(id) ?? 0) + delta)
-  for (const [id, delta] of [...byProduct].sort(([a], [b]) => a - b)) {
-    if (delta === 0) continue
-    await tx
-      .update(products)
-      .set({ stock: sql`GREATEST(${products.stock} + ${delta}, 0)` })
-      .where(eq(products.id, id))
-  }
 }
 
 /** Tire au sort le menu d'une semaine, à la place du brouillon s'il y en a un. */

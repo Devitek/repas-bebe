@@ -1,21 +1,80 @@
 import { createServerFn } from '@tanstack/react-start'
 import { t } from '@lingui/core/macro'
-import { eq, sql, asc, and, isNull, inArray } from 'drizzle-orm'
+import { eq, sql, asc, and, inArray } from 'drizzle-orm'
 import { db } from '../db'
-import { products, barcodes, menus, menuEntries, dismissedDuplicates, children, childProducts } from '../db/schema'
+import {
+  products,
+  barcodes,
+  menus,
+  menuEntries,
+  dismissedDuplicates,
+  children,
+  childProducts,
+  categoryEnum,
+  ratingEnum,
+  slotEnum,
+} from '../db/schema'
 import type { Category, Rating } from '../db/schema'
 import { findCandidates, findDuplicatePairs } from '../lib/match'
-import { fetchOff, normalizeUnitSize, offValues } from '../../shared-data/off.mjs'
+import { fetchOff, offValues } from '../../shared-data/off.mjs'
 import { saveOffSnapshot } from './share-store'
 import type { Candidate, CodeRef } from '../lib/match'
-import { digitsOnly, isValidEan } from '../lib/ean'
+import { canonicalEan, storedForms } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
 import { serverI18n } from './i18n-server'
 import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './children-store'
-import { cleanAge, mergeInto, saveChanges } from './products-store'
-import type { ProductChanges } from './products-store'
+import { dismissPairs, mergeInto, registerCode, saveChanges } from './products-store'
+import type { NewBarcode, ProductChanges } from './products-store'
 import { UserError } from './errors'
+import { MAX_NAME, MAX_STOCK, MAX_UNITS, bool, id, imageUrl, int, list, nullable, oneOf, optional, text } from './input'
+
+// ---------- Données reçues ----------
+
+// D'anciens codes sont du texte libre : large, mais pas sans limite
+const MAX_CODE = 200
+
+const classInput = (data: { slot: 'midi' | 'soir'; category: Category }) => ({
+  slot: oneOf(data.slot, slotEnum.enumValues),
+  category: oneOf(data.category, categoryEnum.enumValues),
+})
+const ageInput = (value: number | null) => nullable(value, (n) => int(n, 1, 48))
+
+const newBarcodeInput = (data: NewBarcode): NewBarcode => ({
+  code: text(data?.code, MAX_CODE),
+  unitsPerPack: int(data.unitsPerPack, 1, MAX_UNITS),
+  existingProductId: optional(data.existingProductId, id),
+  imageUrl: imageUrl(data.imageUrl) ?? undefined,
+  unitSize: optional(data.unitSize, (s) => text(s, MAX_NAME)),
+  rejectedCandidateIds: optional(data.rejectedCandidateIds, (ids) => list(ids, id)),
+  newProduct: optional(data.newProduct, (p: NonNullable<NewBarcode['newProduct']>) => ({
+    name: text(p?.name, MAX_NAME),
+    brand: optional(p.brand, (b) => text(b, MAX_NAME)),
+    imageUrl: imageUrl(p.imageUrl) ?? undefined,
+    unitSize: optional(p.unitSize, (s) => text(s, MAX_NAME)),
+    ...classInput(p),
+    minAgeMonths: optional(p.minAgeMonths, ageInput),
+  })),
+})
+
+const changesInput = (data: ProductChanges): ProductChanges => ({
+  productId: id(data?.productId),
+  name: optional(data.name, (n) => text(n, MAX_NAME)),
+  brand: optional(data.brand, (b) => nullable(b, (v) => text(v, MAX_NAME))),
+  // Créneau et catégorie vont ensemble : l'un sans l'autre est refusé
+  ...(data.slot !== undefined || data.category !== undefined
+    ? classInput({ slot: data.slot!, category: data.category! })
+    : {}),
+  stock: optional(data.stock, (n) => int(n, 0, MAX_STOCK)),
+  codes: optional(data.codes, (codes) =>
+    list(codes, (c) => ({ code: text(c?.code, MAX_CODE), unitsPerPack: int(c.unitsPerPack, 1, MAX_UNITS) })),
+  ),
+  rating: optional(data.rating, (r) => nullable(r, (v) => oneOf(v, ratingEnum.enumValues))),
+  inMenus: optional(data.inMenus, bool),
+  unitSize: optional(data.unitSize, (s) => nullable(s, (v) => text(v, MAX_NAME))),
+  minAgeMonths: optional(data.minAgeMonths, ageInput),
+  ageAllowed: optional(data.ageAllowed, (a) => list(a, (x) => ({ childId: id(x?.childId), allowed: bool(x.allowed) }))),
+})
 
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
@@ -38,15 +97,6 @@ async function visibleDuplicates() {
     (p) => !refused.has(`${Math.min(p.keepId, p.dropId)}-${Math.max(p.keepId, p.dropId)}`),
   )
   return { pairs, dismissedCount: dismissed.length }
-}
-
-// Enregistre des paires refusées (ordre normalisé a < b, sans doublon).
-async function dismissPairs(pairs: [number, number][]) {
-  const rows = pairs
-    .filter(([a, b]) => a !== b)
-    .map(([a, b]) => ({ productA: Math.min(a, b), productB: Math.max(a, b) }))
-  if (rows.length === 0) return
-  await db.insert(dismissedDuplicates).values(rows).onConflictDoNothing()
 }
 
 export type ScanResult =
@@ -91,15 +141,26 @@ export type ScanResult =
       } | null
     }
 
+// Code déjà enregistré, sous la forme lue ou une forme équivalente.
+async function findBarcode(text: string) {
+  const forms = storedForms(text)
+  const rows = await db.select().from(barcodes).where(inArray(barcodes.code, forms))
+  return rows.sort((a, b) => forms.indexOf(a.code) - forms.indexOf(b.code))[0]
+}
+
+// Code inconnu : seul un vrai code de produit est cherché puis enregistré.
+function requireEan(text: string): string {
+  const code = canonicalEan(text)
+  if (!code) throw new UserError(t(serverI18n())`Ce code n'est pas un code-barres de produit.`)
+  return code
+}
+
 // Scan d'un code-barres : si connu → incrémente le stock,
 // sinon → lookup Open Food Facts pour pré-remplir le formulaire.
 export const scanBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { code: string }) => data)
+  .validator((data: { code: string }) => ({ code: text(data?.code, MAX_CODE) }))
   .handler(async ({ data }): Promise<ScanResult> => {
-    const code = data.code.trim()
-    const existing = await db.query.barcodes.findFirst({
-      where: eq(barcodes.code, code),
-    })
+    const existing = await findBarcode(data.code)
 
     if (existing) {
       const [updated] = await db
@@ -123,7 +184,7 @@ export const scanBarcode = createServerFn({ method: 'POST' })
       }
     }
 
-    return unknownResult(code)
+    return unknownResult(requireEan(data.code))
   })
 
 // Code inconnu : recherche Open Food Facts et rapprochements possibles.
@@ -198,11 +259,10 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
 // Lecture d'un code-barres SANS toucher au stock (inventaire) : produit et
 // nombre de pots du code, ou code inconnu (même réponse que le scan).
 export const lookupBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { code: string }) => data)
+  .validator((data: { code: string }) => ({ code: text(data?.code, MAX_CODE) }))
   .handler(async ({ data }): Promise<ScanResult> => {
-    const code = data.code.trim()
-    const existing = await db.query.barcodes.findFirst({ where: eq(barcodes.code, code) })
-    if (!existing) return unknownResult(code)
+    const existing = await findBarcode(data.code)
+    if (!existing) return unknownResult(requireEan(data.code))
     const [p] = await db.select().from(products).where(eq(products.id, existing.productId))
     return {
       status: 'known',
@@ -224,81 +284,8 @@ export const lookupBarcode = createServerFn({ method: 'POST' })
 // - soit en créant un nouveau produit
 // - soit en le liant à un produit existant (cas du pack de 2)
 export const registerBarcode = createServerFn({ method: 'POST' })
-  .validator(
-    (data: {
-      code: string
-      unitsPerPack: number
-      existingProductId?: number
-      // Photo OFF du code rattaché, pour compléter un produit qui n'en a pas
-      imageUrl?: string
-      // Contenance d'un pot (« 200 g »), pour compléter un produit qui n'en a pas
-      unitSize?: string
-      // Candidats proposés au scan mais refusés (« nouveau produit ») :
-      // la fusion avec eux ne sera plus proposée.
-      rejectedCandidateIds?: number[]
-      newProduct?: {
-        name: string
-        brand?: string
-        imageUrl?: string
-        unitSize?: string
-        category: Category
-        slot: 'midi' | 'soir'
-        minAgeMonths?: number | null
-      }
-    }) => data,
-  )
-  .handler(async ({ data }) => {
-    let productId: number
-    if (data.existingProductId) {
-      productId = data.existingProductId
-      if (data.imageUrl) {
-        await db
-          .update(products)
-          .set({ imageUrl: data.imageUrl })
-          .where(and(eq(products.id, productId), isNull(products.imageUrl)))
-      }
-      const unitSize = normalizeUnitSize(data.unitSize)
-      if (unitSize) {
-        await db
-          .update(products)
-          .set({ unitSize })
-          .where(and(eq(products.id, productId), isNull(products.unitSize)))
-      }
-    } else if (data.newProduct) {
-      const [p] = await db
-        .insert(products)
-        .values({
-          name: data.newProduct.name,
-          brand: data.newProduct.brand ?? null,
-          imageUrl: data.newProduct.imageUrl ?? null,
-          unitSize: normalizeUnitSize(data.newProduct.unitSize) ?? null,
-          // Les pots du soir sont toujours végé
-          category: data.newProduct.slot === 'soir' ? 'vege' : data.newProduct.category,
-          slot: data.newProduct.slot,
-          minAgeMonths: cleanAge(data.newProduct.minAgeMonths),
-          stock: 0,
-        })
-        .returning()
-      productId = p.id
-      await dismissPairs((data.rejectedCandidateIds ?? []).map((id) => [id, p.id]))
-    } else {
-      throw new Error('existingProductId ou newProduct requis')
-    }
-
-    await db.insert(barcodes).values({
-      code: data.code.trim(),
-      productId,
-      unitsPerPack: data.unitsPerPack,
-    })
-
-    const [updated] = await db
-      .update(products)
-      .set({ stock: sql`${products.stock} + ${data.unitsPerPack}` })
-      .where(eq(products.id, productId))
-      .returning()
-
-    return { product: { id: updated.id, name: updated.name, stock: updated.stock }, added: data.unitsPerPack }
-  })
+  .validator(newBarcodeInput)
+  .handler(({ data }) => registerCode({ ...data, code: requireEan(data.code) }, serverI18n()))
 
 // Produits avec la note de l'enfant courant (aucune s'il n'est pas choisi).
 export const listProducts = createServerFn().handler(async () => {
@@ -320,7 +307,10 @@ export const listProducts = createServerFn().handler(async () => {
 })
 
 export const adjustStock = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; delta: number }) => data)
+  .validator((data: { productId: number; delta: number }) => ({
+    productId: id(data?.productId),
+    delta: int(data.delta, -999, 999),
+  }))
   .handler(async ({ data }) => {
     const [updated] = await db
       .update(products)
@@ -332,7 +322,10 @@ export const adjustStock = createServerFn({ method: 'POST' })
 
 // Corriger la catégorie / le créneau d'un produit mal classé
 export const updateProduct = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; category: Category; slot: 'midi' | 'soir' }) => data)
+  .validator((data: { productId: number; category: Category; slot: 'midi' | 'soir' }) => ({
+    productId: id(data?.productId),
+    ...classInput(data),
+  }))
   .handler(async ({ data }) => {
     const [updated] = await db
       .update(products)
@@ -352,9 +345,12 @@ export const listDuplicates = createServerFn().handler(async () => visibleDuplic
 
 // « Ce ne sont pas les mêmes produits » : la paire n'est plus proposée.
 export const dismissDuplicate = createServerFn({ method: 'POST' })
-  .validator((data: { productA: number; productB: number }) => data)
+  .validator((data: { productA: number; productB: number }) => ({
+    productA: id(data?.productA),
+    productB: id(data.productB),
+  }))
   .handler(async ({ data }) => {
-    await dismissPairs([[data.productA, data.productB]])
+    await dismissPairs(db, [[data.productA, data.productB]])
     return { ok: true }
   })
 
@@ -367,11 +363,11 @@ export const clearDismissedDuplicates = createServerFn({ method: 'POST' }).handl
 // Fusionne `dropId` dans `keepId` : codes-barres, stock et menus sont
 // rattachés au produit conservé, puis le doublon est supprimé.
 export const mergeProducts = createServerFn({ method: 'POST' })
-  .validator((data: { keepId: number; dropId: number }) => data)
+  .validator((data: { keepId: number; dropId: number }) => ({ keepId: id(data?.keepId), dropId: id(data.dropId) }))
   .handler(({ data }) => mergeInto(data.keepId, data.dropId, serverI18n()))
 
 export const deleteProduct = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number }) => data)
+  .validator((data: { productId: number }) => ({ productId: id(data?.productId) }))
   .handler(async ({ data }) => {
     await db.delete(products).where(eq(products.id, data.productId))
     return { ok: true }
@@ -382,7 +378,7 @@ export const deleteProduct = createServerFn({ method: 'POST' })
 // Tout ce qu'affiche la fiche : produit, codes-barres, doublons probables
 // (hors refus) et place dans le menu de la semaine en cours.
 export const getProductDetail = createServerFn()
-  .validator((data: { id: number }) => data)
+  .validator((data: { id: number }) => ({ id: id(data?.id) }))
   .handler(async ({ data }) => {
     const [plain] = await db.select().from(products).where(eq(products.id, data.id))
     if (!plain) return null
@@ -441,7 +437,7 @@ export const getProductDetail = createServerFn()
 
 // Enregistre le brouillon de la fiche.
 export const saveProduct = createServerFn({ method: 'POST' })
-  .validator((data: ProductChanges) => data)
+  .validator(changesInput)
   .handler(async ({ data }) => {
     const perChild = data.rating !== undefined || data.inMenus !== undefined
     const child = perChild ? await requireChild() : null
@@ -454,40 +450,49 @@ export type BarcodeResult =
   | { status: 'invalid' }
   | { status: 'taken'; takenBy: { id: number; name: string } }
 
-async function checkNewCode(code: string, productId: number): Promise<BarcodeResult> {
-  if (!isValidEan(code)) return { status: 'invalid' }
+// `replaced` : code que le nouveau remplace, peut-être le même sous une autre forme.
+async function checkNewCode(code: string | null, replaced?: string): Promise<BarcodeResult> {
+  if (!code) return { status: 'invalid' }
   const [owner] = await db
     .select({ id: products.id, name: products.name })
     .from(barcodes)
     .innerJoin(products, eq(barcodes.productId, products.id))
-    .where(eq(barcodes.code, code))
+    .where(inArray(barcodes.code, storedForms(code).filter((c) => c !== replaced)))
   if (owner) return { status: 'taken', takenBy: owner }
   return { status: 'ok' }
 }
 
 // Ajoute un code-barres au produit (ex. celui du pack). Le stock ne change pas.
 export const addBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; code: string; unitsPerPack: number }) => data)
+  .validator((data: { productId: number; code: string; unitsPerPack: number }) => ({
+    productId: id(data?.productId),
+    code: text(data.code, MAX_CODE),
+    unitsPerPack: int(data.unitsPerPack, 1, MAX_UNITS),
+  }))
   .handler(async ({ data }): Promise<BarcodeResult> => {
-    const code = digitsOnly(data.code)
-    const check = await checkNewCode(code, data.productId)
-    if (check.status !== 'ok') return check
+    const code = canonicalEan(data.code)
+    const check = await checkNewCode(code)
+    if (!code || check.status !== 'ok') return check
     await db.insert(barcodes).values({
       code,
       productId: data.productId,
-      unitsPerPack: Math.max(1, Math.min(12, Math.round(data.unitsPerPack))),
+      unitsPerPack: data.unitsPerPack,
     })
     return { status: 'ok' }
   })
 
 // Remplace un code (« Modifier » / « Rescanner »), en gardant ses pots par code.
 export const replaceBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; oldCode: string; newCode: string }) => data)
+  .validator((data: { productId: number; oldCode: string; newCode: string }) => ({
+    productId: id(data?.productId),
+    oldCode: text(data.oldCode, MAX_CODE),
+    newCode: text(data.newCode, MAX_CODE),
+  }))
   .handler(async ({ data }): Promise<BarcodeResult> => {
-    const code = digitsOnly(data.newCode)
+    const code = canonicalEan(data.newCode)
     if (code === data.oldCode) return { status: 'ok' }
-    const check = await checkNewCode(code, data.productId)
-    if (check.status !== 'ok') return check
+    const check = await checkNewCode(code, data.oldCode)
+    if (!code || check.status !== 'ok') return check
     await db
       .update(barcodes)
       .set({ code })
@@ -496,7 +501,10 @@ export const replaceBarcode = createServerFn({ method: 'POST' })
   })
 
 export const removeBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; code: string }) => data)
+  .validator((data: { productId: number; code: string }) => ({
+    productId: id(data?.productId),
+    code: text(data.code, MAX_CODE),
+  }))
   .handler(async ({ data }) => {
     await db.delete(barcodes).where(and(eq(barcodes.code, data.code), eq(barcodes.productId, data.productId)))
     return { ok: true }
@@ -505,9 +513,14 @@ export const removeBarcode = createServerFn({ method: 'POST' })
 // « Déplacer le code ici » : le code appartenait à un autre produit.
 // `replaceCode` : en modification, l'ancien code du produit est retiré.
 export const moveBarcode = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; code: string; unitsPerPack?: number; replaceCode?: string }) => data)
+  .validator((data: { productId: number; code: string; unitsPerPack?: number; replaceCode?: string }) => ({
+    productId: id(data?.productId),
+    code: text(data.code, MAX_CODE),
+    unitsPerPack: optional(data.unitsPerPack, (n) => int(n, 1, MAX_UNITS)),
+    replaceCode: optional(data.replaceCode, (c) => text(c, MAX_CODE)),
+  }))
   .handler(async ({ data }) => {
-    const code = digitsOnly(data.code)
+    const code = requireEan(data.code)
     await db.transaction(async (tx) => {
       if (data.replaceCode && data.replaceCode !== code) {
         await tx
@@ -518,24 +531,24 @@ export const moveBarcode = createServerFn({ method: 'POST' })
         .update(barcodes)
         .set({
           productId: data.productId,
-          ...(data.unitsPerPack ? { unitsPerPack: Math.max(1, Math.min(12, data.unitsPerPack)) } : {}),
+          ...(data.unitsPerPack ? { unitsPerPack: data.unitsPerPack } : {}),
         })
-        .where(eq(barcodes.code, code))
+        .where(inArray(barcodes.code, storedForms(code)))
     })
     return { ok: true }
   })
 
 // ---------- Note du pot ----------
 
-const RATINGS: Rating[] = ['adore', 'bof', 'pas_aime']
-
 // Note immédiate (depuis le menu) : la note de l'enfant courant pour ce pot,
 // valable partout. Renvoie la note précédente pour « Annuler ».
 export const rateProduct = createServerFn({ method: 'POST' })
-  .validator((data: { productId: number; rating: Rating | null }) => data)
+  .validator((data: { productId: number; rating: Rating | null }) => ({
+    productId: id(data?.productId),
+    rating: nullable(data.rating, (n) => oneOf(n, ratingEnum.enumValues)),
+  }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
-    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new UserError(t(i18n)`Note inconnue`)
     const child = await requireChild()
     const [plain] = await db.select().from(products).where(eq(products.id, data.productId))
     if (!plain) throw new UserError(t(i18n)`Produit introuvable`)

@@ -5,11 +5,57 @@ import { barcodes, dismissedDuplicates, menuEntries, menus, products } from '../
 import { createI18n } from '../lib/i18n'
 import { addChild, addProduct, getPrefs, getProduct } from '../test/db-fixtures'
 import { setChildPrefs } from './children-store'
-import { mergeInto, saveChanges } from './products-store'
+import { mergeInto, registerCode, saveChanges } from './products-store'
+import type { NewBarcode } from './products-store'
 
 const fr = createI18n('fr')
 const CODE_A = '3000000000014'
 const CODE_B = '3000000000021'
+
+describe('registerCode', () => {
+  const pot: NewBarcode = {
+    code: CODE_A,
+    unitsPerPack: 2,
+    newProduct: { name: 'Purée Acme', category: 'boeuf', slot: 'midi' },
+  }
+  const TAKEN = 'Ce code-barres est déjà enregistré.'
+
+  it('crée le produit, son code et ses pots', async () => {
+    const other = await addProduct({ name: 'Compote Globex' })
+    expect(await registerCode({ ...pot, rejectedCandidateIds: [other.id] }, fr)).toMatchObject({ product: { stock: 2 }, added: 2 })
+    expect(await db.select().from(barcodes)).toMatchObject([{ code: CODE_A, unitsPerPack: 2 }])
+    expect(await db.select().from(dismissedDuplicates)).toHaveLength(1)
+  })
+
+  it('un second essai ne crée rien et n’ajoute pas de pots', async () => {
+    await registerCode(pot, fr)
+    await expect(registerCode(pot, fr)).rejects.toThrow(TAKEN)
+    await expect(registerCode(pot, createI18n('en'))).rejects.toThrow('This barcode is already registered.')
+    expect(await db.select().from(products)).toMatchObject([{ stock: 2 }])
+  })
+
+  it('deux appareils en même temps ne créent qu’un produit', async () => {
+    for (let i = 0; i < 10; i++) {
+      await db.delete(products)
+      const results = await Promise.allSettled([registerCode(pot, fr), registerCode(pot, fr)])
+      expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected'])
+      expect(await db.select().from(products)).toMatchObject([{ stock: 2 }])
+    }
+  })
+
+  it('rattache un code à un produit existant, en complétant ce qui lui manque', async () => {
+    const existing = await addProduct({ stock: 3, unitSize: '130 g' }, [CODE_B])
+    const data = { code: CODE_A, unitsPerPack: 4, existingProductId: existing.id, unitSize: '200 g', imageUrl: 'https://example.com/pot.jpg' }
+    await registerCode(data, fr)
+    expect(await getProduct(existing.id)).toMatchObject({ stock: 7, unitSize: '130 g', imageUrl: data.imageUrl })
+    await expect(registerCode({ ...data, code: '3000000000038', existingProductId: 999 }, fr)).rejects.toThrow('Produit introuvable')
+  })
+
+  it('reconnaît un UPC-A enregistré sans son 0', async () => {
+    await addProduct({}, ['300000000001'])
+    await expect(registerCode({ ...pot, code: '0300000000001' }, fr)).rejects.toThrow(TAKEN)
+  })
+})
 
 describe('mergeInto', () => {
   it('additionne les stocks et rattache codes, menus et refus', async () => {
