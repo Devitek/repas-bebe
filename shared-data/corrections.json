@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-15",
+  "updated": "2026-12-28",
   "products": [
     {
       "codes": [
@@ -311,7 +311,7 @@
           "units": 2
         }
       ],
-      "name": "Petits pois, maïs et riz, dès 6 mois, certifié AB",
+      "name": "Petits pois, maïs et riz",
       "category": "vege",
       "slot": "soir",
       "unitSize": "200 g",
