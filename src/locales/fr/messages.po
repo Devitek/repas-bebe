@@ -920,10 +920,9 @@ msgstr "Ce code est déjà rattaché à « {productName} »."
 msgid "Ce code n'a pas pu être enregistré"
 msgstr "Ce code n'a pas pu être enregistré"
 
-#: src/routes/scan.tsx
-#: src/routes/stock_.inventaire.tsx
-msgid "Ce code n'a pas pu être lu"
-msgstr "Ce code n'a pas pu être lu"
+#: src/server/products.ts
+msgid "Ce code n'est pas un code-barres de produit."
+msgstr "Ce code n'est pas un code-barres de produit."
 
 #: src/components/product/CodeSheet.tsx
 msgid "Ce code ne semble pas valide : le dernier chiffre ne correspond pas. Compare avec l'étiquette."

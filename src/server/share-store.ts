@@ -7,14 +7,14 @@
 // 2. Corrections : pour chaque produit, ce qui diffère de ce que l'app déduit
 //    d'OFF, comparé à la base partagée et à ce que le foyer a déjà envoyé.
 import { createHash } from 'node:crypto'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { asc, inArray } from 'drizzle-orm'
 import { db } from '../db'
 import { barcodes, offSnapshots, products, sharedSent } from '../db/schema'
 import type { Product } from '../db/schema'
 import { fetchOff, normalize, offValues } from '../../shared-data/off.mjs'
 import type { OffProduct } from '../../shared-data/off.mjs'
 import type { SharedEntry } from '../../shared-data/lib.mjs'
-import { loadIndex } from './shared-store'
+import { canonicalEan } from '../lib/ean'
 
 // ---------- Fiches Open Food Facts ----------
 
@@ -38,7 +38,8 @@ export async function saveOffSnapshot(code: string, product: OffProduct | null) 
 async function missingCodes(): Promise<string[]> {
   const all = await db.select({ code: barcodes.code }).from(barcodes).orderBy(asc(barcodes.code))
   const known = new Set((await db.select({ code: offSnapshots.code }).from(offSnapshots)).map((r) => r.code))
-  return all.map((r) => r.code).filter((c) => !known.has(c))
+  // Un code qui n'est pas celui d'un produit n'a pas de fiche
+  return all.map((r) => r.code).filter((c) => canonicalEan(c) && !known.has(c))
 }
 
 // ---------- Comparaison en arrière-plan ----------
@@ -72,7 +73,7 @@ export async function startComparison() {
       for (let attempt = 0; attempt < 3 && !ok; attempt++) {
         await pause(1200 * 2 ** attempt)
         try {
-          await saveOffSnapshot(code, await fetchOff(code))
+          await saveOffSnapshot(code, await fetchOff(canonicalEan(code) ?? code))
           ok = true
         } catch {
           // OFF ne répond pas ou limite le débit : nouvel essai, plus tard
@@ -128,8 +129,9 @@ export function fingerprintOf(entry: SharedEntry): string {
 
 /**
  * Corrections du foyer. `shared` : index de la base partagée (code → entrée).
- * Les produits dont une fiche OFF manque (OFF n'a pas répondu) sont mis de
- * côté et comptés dans `skipped` : ils reviendront à la prochaine comparaison.
+ * Mis de côté et comptés dans `skipped` : les produits dont une fiche OFF manque
+ * (OFF n'a pas répondu ; ils reviendront à la prochaine comparaison), et ceux
+ * dont un code n'est pas un EAN, que la base partagée refuse (tout le lot avec).
  */
 export async function computeCorrections(
   shared: Map<string, { entry: SharedEntry; units: number }>,
@@ -150,11 +152,19 @@ export async function computeCorrections(
       .map((c) => ({ code: c.code, units: c.unitsPerPack }))
       .sort((a, b) => a.units - b.units || a.code.localeCompare(b.code))
     if (mine.length === 0) continue
-    if (mine.some((m) => !snapBy.has(m.code))) {
+    if (mine.some((m) => canonicalEan(m.code) && !snapBy.has(m.code))) {
       skipped++
       continue
     }
-    const c = correctionOf(p, mine, snapBy, shared)
+    // Forme acceptée par la base partagée (un UPC-A de 12 chiffres prend un 0)
+    const eans = new Map(mine.map((m) => [canonicalEan(m.code), m]))
+    if (eans.has(null)) {
+      skipped++
+      continue
+    }
+    const codesSent = [...eans].map(([code, m]) => ({ code: code!, units: m.units }))
+    const snapByEan = new Map([...eans].map(([code, m]) => [code!, snapBy.get(m.code) ?? null]))
+    const c = correctionOf(p, codesSent, snapByEan, shared)
     if (!c) continue
     const s = sentBy.get(p.id)
     const fingerprint = fingerprintOf(c.entry)
@@ -217,11 +227,6 @@ function correctionOf(
   return { productId: p.id, name: p.name, brand: p.brand, imageUrl: p.imageUrl, entry, fields, group }
 }
 
-/** Index de la base partagée, en la téléchargeant si besoin (avec l'accord du foyer). */
-export async function sharedIndexForComparison() {
-  return (await loadIndex())?.index ?? null
-}
-
 export async function markSent(items: { productId: number; fingerprint: string }[]) {
   for (const it of items) {
     await db
@@ -233,9 +238,4 @@ export async function markSent(items: { productId: number; fingerprint: string }
 
 export async function unmarkSent(productIds: number[]) {
   if (productIds.length) await db.delete(sharedSent).where(inArray(sharedSent.productId, productIds))
-}
-
-export async function sharedSentFor(productId: number) {
-  const [row] = await db.select().from(sharedSent).where(eq(sharedSent.productId, productId))
-  return row ?? null
 }

@@ -8,8 +8,8 @@ import { CameraView } from '../components/scan/CameraView'
 import { KnownCard, SavedCard } from '../components/scan/ResultCards'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
 import type { KnownResult, SavedResult, UnknownResult } from '../components/scan/types'
-import { digitsOnly, eanStatus, formatBarcode } from '../lib/ean'
-import { isNetworkError } from '../lib/errors'
+import { canonicalEan, formatBarcode } from '../lib/ean'
+import { errorText, isNetworkError } from '../lib/errors'
 
 export const Route = createFileRoute('/scan')({
   loader: async () => ({ products: await listProducts() }),
@@ -26,7 +26,7 @@ type Result =
 const VIEW_ID = 'scanner-view'
 
 function ScanPage() {
-  const { t } = useLingui()
+  const { t, i18n } = useLingui()
   const { products } = Route.useLoaderData()
   const router = useRouter()
   const toast = useToast()
@@ -43,7 +43,7 @@ function ScanPage() {
       setResult(null)
       toast({
         kind: 'erreur',
-        message: isNetworkError(e) ? t`Pas de connexion` : t`Ce code n'a pas pu être lu`,
+        message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
         action: { label: t`Réessayer`, onClick: () => void lookup(code) },
       })
     }
@@ -60,8 +60,8 @@ function ScanPage() {
   }
 
   const submitManual = () => {
-    const code = digitsOnly(manual)
-    if (code.length < 8 || eanStatus(code) === 'invalid') return
+    const code = canonicalEan(manual)
+    if (!code) return
     setManual('')
     void lookup(code)
   }
@@ -140,7 +140,7 @@ function ScanPage() {
               type="submit"
               variant="dark"
               className="manual__ok"
-              disabled={digitsOnly(manual).length < 8 || eanStatus(manual) === 'invalid'}
+              disabled={!canonicalEan(manual)}
             >
               <Trans>OK</Trans>
             </Button>

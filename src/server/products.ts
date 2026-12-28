@@ -8,7 +8,7 @@ import { findCandidates, findDuplicatePairs } from '../lib/match'
 import { fetchOff, normalizeUnitSize, offValues } from '../../shared-data/off.mjs'
 import { saveOffSnapshot } from './share-store'
 import type { Candidate, CodeRef } from '../lib/match'
-import { digitsOnly, isValidEan } from '../lib/ean'
+import { canonicalEan, storedForms } from '../lib/ean'
 import { mondayOf } from './menu-logic'
 import { lookupShared } from './shared-store'
 import { serverI18n } from './i18n-server'
@@ -91,15 +91,26 @@ export type ScanResult =
       } | null
     }
 
+// Code déjà enregistré, sous la forme lue ou une forme équivalente.
+async function findBarcode(text: string) {
+  const forms = storedForms(text)
+  const rows = await db.select().from(barcodes).where(inArray(barcodes.code, forms))
+  return rows.sort((a, b) => forms.indexOf(a.code) - forms.indexOf(b.code))[0]
+}
+
+// Code inconnu : seul un vrai code de produit est cherché puis enregistré.
+function requireEan(text: string): string {
+  const code = canonicalEan(text)
+  if (!code) throw new UserError(t(serverI18n())`Ce code n'est pas un code-barres de produit.`)
+  return code
+}
+
 // Scan d'un code-barres : si connu → incrémente le stock,
 // sinon → lookup Open Food Facts pour pré-remplir le formulaire.
 export const scanBarcode = createServerFn({ method: 'POST' })
   .validator((data: { code: string }) => data)
   .handler(async ({ data }): Promise<ScanResult> => {
-    const code = data.code.trim()
-    const existing = await db.query.barcodes.findFirst({
-      where: eq(barcodes.code, code),
-    })
+    const existing = await findBarcode(data.code)
 
     if (existing) {
       const [updated] = await db
@@ -123,7 +134,7 @@ export const scanBarcode = createServerFn({ method: 'POST' })
       }
     }
 
-    return unknownResult(code)
+    return unknownResult(requireEan(data.code))
   })
 
 // Code inconnu : recherche Open Food Facts et rapprochements possibles.
@@ -200,9 +211,8 @@ async function unknownResult(code: string): Promise<Extract<ScanResult, { status
 export const lookupBarcode = createServerFn({ method: 'POST' })
   .validator((data: { code: string }) => data)
   .handler(async ({ data }): Promise<ScanResult> => {
-    const code = data.code.trim()
-    const existing = await db.query.barcodes.findFirst({ where: eq(barcodes.code, code) })
-    if (!existing) return unknownResult(code)
+    const existing = await findBarcode(data.code)
+    if (!existing) return unknownResult(requireEan(data.code))
     const [p] = await db.select().from(products).where(eq(products.id, existing.productId))
     return {
       status: 'known',
@@ -248,6 +258,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
     }) => data,
   )
   .handler(async ({ data }) => {
+    const code = requireEan(data.code)
     let productId: number
     if (data.existingProductId) {
       productId = data.existingProductId
@@ -286,7 +297,7 @@ export const registerBarcode = createServerFn({ method: 'POST' })
     }
 
     await db.insert(barcodes).values({
-      code: data.code.trim(),
+      code,
       productId,
       unitsPerPack: data.unitsPerPack,
     })
@@ -454,13 +465,14 @@ export type BarcodeResult =
   | { status: 'invalid' }
   | { status: 'taken'; takenBy: { id: number; name: string } }
 
-async function checkNewCode(code: string, productId: number): Promise<BarcodeResult> {
-  if (!isValidEan(code)) return { status: 'invalid' }
+// `replaced` : code que le nouveau remplace, peut-être le même sous une autre forme.
+async function checkNewCode(code: string | null, replaced?: string): Promise<BarcodeResult> {
+  if (!code) return { status: 'invalid' }
   const [owner] = await db
     .select({ id: products.id, name: products.name })
     .from(barcodes)
     .innerJoin(products, eq(barcodes.productId, products.id))
-    .where(eq(barcodes.code, code))
+    .where(inArray(barcodes.code, storedForms(code).filter((c) => c !== replaced)))
   if (owner) return { status: 'taken', takenBy: owner }
   return { status: 'ok' }
 }
@@ -469,9 +481,9 @@ async function checkNewCode(code: string, productId: number): Promise<BarcodeRes
 export const addBarcode = createServerFn({ method: 'POST' })
   .validator((data: { productId: number; code: string; unitsPerPack: number }) => data)
   .handler(async ({ data }): Promise<BarcodeResult> => {
-    const code = digitsOnly(data.code)
-    const check = await checkNewCode(code, data.productId)
-    if (check.status !== 'ok') return check
+    const code = canonicalEan(data.code)
+    const check = await checkNewCode(code)
+    if (!code || check.status !== 'ok') return check
     await db.insert(barcodes).values({
       code,
       productId: data.productId,
@@ -484,10 +496,10 @@ export const addBarcode = createServerFn({ method: 'POST' })
 export const replaceBarcode = createServerFn({ method: 'POST' })
   .validator((data: { productId: number; oldCode: string; newCode: string }) => data)
   .handler(async ({ data }): Promise<BarcodeResult> => {
-    const code = digitsOnly(data.newCode)
+    const code = canonicalEan(data.newCode)
     if (code === data.oldCode) return { status: 'ok' }
-    const check = await checkNewCode(code, data.productId)
-    if (check.status !== 'ok') return check
+    const check = await checkNewCode(code, data.oldCode)
+    if (!code || check.status !== 'ok') return check
     await db
       .update(barcodes)
       .set({ code })
@@ -507,7 +519,7 @@ export const removeBarcode = createServerFn({ method: 'POST' })
 export const moveBarcode = createServerFn({ method: 'POST' })
   .validator((data: { productId: number; code: string; unitsPerPack?: number; replaceCode?: string }) => data)
   .handler(async ({ data }) => {
-    const code = digitsOnly(data.code)
+    const code = requireEan(data.code)
     await db.transaction(async (tx) => {
       if (data.replaceCode && data.replaceCode !== code) {
         await tx
@@ -520,7 +532,7 @@ export const moveBarcode = createServerFn({ method: 'POST' })
           productId: data.productId,
           ...(data.unitsPerPack ? { unitsPerPack: Math.max(1, Math.min(12, data.unitsPerPack)) } : {}),
         })
-        .where(eq(barcodes.code, code))
+        .where(inArray(barcodes.code, storedForms(code)))
     })
     return { ok: true }
   })
