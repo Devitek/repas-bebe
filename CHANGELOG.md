@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.11.8](https://github.com/Devitek/repas-bebe/compare/v1.11.7...v1.11.8) (2026-12-28)
+
+
+### Bug Fixes
+
+* compose plus sûr, fuseau horaire et guide de sauvegarde ([#108](https://github.com/Devitek/repas-bebe/issues/108)) ([8d94533](https://github.com/Devitek/repas-bebe/commit/8d94533fc8f6fd8ff84bb30e9c8b9d27e4829782))
+* navigation au clavier et lecteurs d'écran ([#112](https://github.com/Devitek/repas-bebe/issues/112)) ([5167105](https://github.com/Devitek/repas-bebe/commit/516710569916d4428751fa5e33a5116c46c6bfe4))
+* **partage:** dire quand l'app contacte la base partagée ([#110](https://github.com/Devitek/repas-bebe/issues/110)) ([58f1686](https://github.com/Devitek/repas-bebe/commit/58f1686bc27186c7f37362728b1641a66034dae8))
+
 ## [1.11.7](https://github.com/Devitek/repas-bebe/compare/v1.11.6...v1.11.7) (2026-12-28)
 
 
