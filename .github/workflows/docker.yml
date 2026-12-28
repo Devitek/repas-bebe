@@ -1,8 +1,9 @@
 name: Docker image
 
 # Publie l'image sur GHCR :
-# - à chaque push sur main : latest, main, sha-<commit> ;
-# - à chaque release (appelé par release.yml) : X.Y.Z, X.Y, vX.Y.Z.
+# - à chaque push sur main : main, sha-<commit> (développement) ;
+# - à chaque release (appelé par release.yml) : X.Y.Z, X.Y, vX.Y.Z et latest ;
+# - à la main, avec un tag : ses versions seulement, latest ne bouge pas.
 on:
   push:
     branches: [main]
@@ -57,11 +58,14 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # Une release ne retague jamais latest, main ni sha-*
+          # latest : la règle ci-dessous décide seule (sinon l'action l'ajoute aussi)
+          flavor: latest=false
+          # github.event_name est celui du workflow appelant : « push » pour une
+          # release. Republier à la main une ancienne version ne déplace pas latest.
           tags: |
             type=ref,event=branch,enable=${{ inputs.tag == '' }}
             type=sha,enable=${{ inputs.tag == '' }}
-            type=raw,value=latest,enable=${{ inputs.tag == '' && github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ inputs.tag != '' && github.event_name != 'workflow_dispatch' }}
             type=raw,value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
             type=semver,pattern={{version}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
             type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}

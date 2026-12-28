@@ -23,9 +23,10 @@ docker compose pull && docker compose up -d
 ```
 
 :::tip[Figer une version]
-`ghcr.io/devitek/repas-bebe:latest` suit la branche principale. Pour choisir quand mettre à jour,
-utilise une version publiée (par exemple `ghcr.io/devitek/repas-bebe:1.8.0`) avec la variable
-`REPAS_BEBE_IMAGE` dans `.env`. Voir les [versions](https://github.com/Devitek/repas-bebe/releases).
+`ghcr.io/devitek/repas-bebe:latest` est la dernière
+[version publiée](https://github.com/Devitek/repas-bebe/releases). Pour choisir quand mettre à jour,
+indique une version (par exemple `ghcr.io/devitek/repas-bebe:1.11.6`) dans la variable `REPAS_BEBE_IMAGE`
+de `.env`. Le tag `main` suit le développement : il peut être instable.
 :::
 
 ## La servir en HTTPS
