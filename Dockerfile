@@ -1,5 +1,8 @@
+# Tout s'exécute sur la machine qui construit, même pour une autre architecture
+# (BUILDPLATFORM) : émulée, la construction arm64 est lente et peut se bloquer.
+
 # ---- pnpm (Node 25+ ne fournit plus corepack) ----
-FROM node:26-alpine AS pnpm
+FROM --platform=$BUILDPLATFORM node:26-alpine AS pnpm
 WORKDIR /app
 COPY package.json ./
 RUN npm install -g "$(node -p "require('./package.json').packageManager")"
@@ -12,11 +15,14 @@ COPY . .
 RUN pnpm build
 
 # ---- Dépendances de prod uniquement ----
+# Modules natifs de l'architecture de l'image (Docker dit amd64, Node.js x64)
 FROM pnpm AS prod-deps
+ARG TARGETARCH
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile --prod --os=linux --libc=musl --cpu="${TARGETARCH/amd64/x64}"
 
 # ---- Image finale ----
+# Aucun RUN ici : il s'exécuterait dans l'architecture de l'image
 FROM node:26-alpine
 WORKDIR /app
 ENV NODE_ENV=production
