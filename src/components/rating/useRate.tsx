@@ -16,6 +16,22 @@ export function useRate() {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
+  const undo = async (productId: number, previous: Rating | null) => {
+    try {
+      await rateProduct({ data: { productId, rating: previous } })
+      await router.invalidate()
+    } catch (e) {
+      failed(e, () => void undo(productId, previous))
+    }
+  }
+
+  const failed = (e: unknown, retry: () => void) =>
+    toast({
+      kind: 'erreur',
+      message: isNetworkError(e) ? t`Pas de connexion` : t`La note n'a pas pu être enregistrée`,
+      action: { label: t`Réessayer`, onClick: retry },
+    })
+
   const rate = async (product: { productId: number; name: string }, rating: Rating | null): Promise<boolean> => {
     setBusy(true)
     try {
@@ -35,18 +51,13 @@ export function useRate() {
           ),
           action: {
             label: t`Annuler`,
-            onClick: () =>
-              void rateProduct({ data: { productId: product.productId, rating: previous } }).then(() => router.invalidate()),
+            onClick: () => void undo(product.productId, previous),
           },
         })
       }
       return true
     } catch (e) {
-      toast({
-        kind: 'erreur',
-        message: isNetworkError(e) ? t`Pas de connexion` : t`La note n'a pas pu être enregistrée`,
-        action: { label: t`Réessayer`, onClick: () => void rate(product, rating) },
-      })
+      failed(e, () => void rate(product, rating))
       return false
     } finally {
       setBusy(false)

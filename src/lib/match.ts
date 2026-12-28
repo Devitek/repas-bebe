@@ -43,10 +43,22 @@ const STOPWORDS = new Set([
   'bebe', 'bio', 'mois', 'pot', 'pots', 'petits', 'legumes',
 ])
 
-function tokens(s: string | null | undefined): string[] {
-  return normalize(s ?? '')
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 3 && !STOPWORDS.has(t) && !/^\d+$/.test(t))
+// Mots déjà découpés, par nom : le tirage d'un menu compare les mêmes noms des
+// milliers de fois. Vidé au-delà de quelques milliers de noms (mémoire bornée).
+const MAX_REMEMBERED = 5000
+const remembered = new Map<string, readonly string[]>()
+
+function tokens(s: string | null | undefined): readonly string[] {
+  const name = s ?? ''
+  let words = remembered.get(name)
+  if (!words) {
+    words = normalize(name)
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length >= 3 && !STOPWORDS.has(t) && !/^\d+$/.test(t))
+    if (remembered.size >= MAX_REMEMBERED) remembered.clear()
+    remembered.set(name, words)
+  }
+  return words
 }
 
 // Part des mots du nom le plus court retrouvés dans l'autre

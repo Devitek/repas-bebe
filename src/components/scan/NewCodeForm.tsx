@@ -157,7 +157,8 @@ export function NewCodeForm({
       toast({
         kind: 'erreur',
         message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
-        action: { label: t`Réessayer`, onClick: () => void save() },
+        // Refus du serveur (code déjà enregistré…) : réessayer n'y changerait rien
+        action: isNetworkError(e) ? { label: t`Réessayer`, onClick: () => void save() } : undefined,
       })
     } finally {
       setSaving(false)

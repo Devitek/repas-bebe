@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { scanBarcode, listProducts } from '../server/products'
 import { BarcodeField, Button, LoadingLine, useToast } from '../components/ui'
-import { useCamera } from '../components/scan/useCamera'
+import { RETRY_DELAY_MS, useCamera } from '../components/scan/useCamera'
 import { CameraView } from '../components/scan/CameraView'
 import { KnownCard, SavedCard } from '../components/scan/ResultCards'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
@@ -34,6 +34,8 @@ function ScanPage() {
   const [manual, setManual] = useState('')
 
   const lookup = async (code: string) => {
+    // Déjà figée après une lecture ; pas après « Réessayer » ou une saisie
+    camera.pause()
     setResult({ kind: 'loading', code })
     try {
       const res = await scanBarcode({ data: { code } })
@@ -41,6 +43,7 @@ function ScanPage() {
       if (res.status === 'known') void router.invalidate()
     } catch (e) {
       setResult(null)
+      camera.resume(RETRY_DELAY_MS)
       toast({
         kind: 'erreur',
         message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),

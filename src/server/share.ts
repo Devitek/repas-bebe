@@ -33,7 +33,7 @@ export const startShareComparison = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     if (!(await sharedEnabled()) && !data.download && !peekIndex()) return { needsConsent: true as const }
-    if (!(await loadIndex())) throw new UserError(t(i18n)`La base partagée n'a pas pu être téléchargée, réessaie dans un instant.`)
+    if (!(await loadIndex({ force: true }))) throw new UserError(t(i18n)`La base partagée n'a pas pu être téléchargée, réessaie dans un instant.`)
     await startComparison()
     return { needsConsent: false as const, comparison: comparisonState() }
   })
