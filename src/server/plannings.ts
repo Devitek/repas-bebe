@@ -8,6 +8,7 @@ import { serverI18n } from './i18n-server'
 import { requireChild } from './children-store'
 import { ensurePlannings, storePlanning } from './plannings-store'
 import { UserError } from './errors'
+import { bool, id, int, optional, text } from './input'
 
 // ---------- Plannings nommés de l'enfant courant ----------
 
@@ -25,7 +26,7 @@ export const listPlannings = createServerFn().handler(async () => {
 })
 
 export const getPlanning = createServerFn()
-  .validator((data: { id: number }) => data)
+  .validator((data: { id: number }) => ({ id: id(data?.id) }))
   .handler(async ({ data }) => {
     const child = await requireChild()
     const { list, defaultId } = await ensurePlannings(db, child.id, serverI18n())
@@ -35,22 +36,23 @@ export const getPlanning = createServerFn()
 
 /** Crée (sans id) ou modifie un planning de l'enfant courant. */
 export const savePlanning = createServerFn({ method: 'POST' })
-  .validator((data: { id?: number; name: string; homeMask: number; isDefault: boolean }) => data)
+  .validator((data: { id?: number; name: string; homeMask: number; isDefault: boolean }) => ({
+    id: optional(data?.id, id),
+    name: text(data?.name, 1000),
+    homeMask: int(data.homeMask, 0, ALL_HOME_MASK),
+    isDefault: bool(data.isDefault),
+  }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
-    const name = data.name.trim()
+    const { name } = data
     if (!name) throw new UserError(t(i18n)`Donne un nom au planning.`)
     if (name.length > 40) throw new UserError(t(i18n)`Ce nom est trop long.`)
-    if (!Number.isInteger(data.homeMask) || data.homeMask < 0 || data.homeMask > ALL_HOME_MASK) {
-      throw new UserError(t(i18n)`Planning invalide`)
-    }
-    const id = await storePlanning(child.id, { ...data, name }, i18n)
-    return { id }
+    return { id: await storePlanning(child.id, data, i18n) }
   })
 
 export const deletePlanning = createServerFn({ method: 'POST' })
-  .validator((data: { id: number }) => data)
+  .validator((data: { id: number }) => ({ id: id(data?.id) }))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()

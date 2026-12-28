@@ -95,6 +95,7 @@ export async function registerCode(data: NewBarcode, i18n: I18n) {
           .where(and(eq(products.id, productId), isNull(products.unitSize)))
       }
     } else if (data.newProduct) {
+      if (!data.newProduct.name) throw new UserError(t(i18n)`Le nom est obligatoire`)
       const [p] = await tx
         .insert(products)
         .values({

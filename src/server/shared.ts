@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { asc } from 'drizzle-orm'
 import { canonicalEan } from '../lib/ean'
+import { bool } from './input'
 import { db } from '../db'
 import { barcodes, products, settings } from '../db/schema'
 import { serialize } from '../../shared-data/lib.mjs'
@@ -17,7 +18,7 @@ export const getSharedSettings = createServerFn().handler(async () => {
 })
 
 export const setSharedCorrections = createServerFn({ method: 'POST' })
-  .validator((data: { enabled: boolean }) => data)
+  .validator((data: { enabled: boolean }) => ({ enabled: bool(data?.enabled) }))
   .handler(async ({ data }) => {
     await db
       .insert(settings)

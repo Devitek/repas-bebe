@@ -28,10 +28,7 @@ export type InventoryInput = {
   served: { midi: boolean; soir: boolean }
 }
 
-// Appelée dans le corps des handlers : les messages sont traduits dans la
-// langue de la requête.
 export function checkInventory(i18n: I18n, data: InventoryInput): InventoryInput {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new UserError(t(i18n)`Date invalide`)
   for (const c of data.counts) {
     if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new UserError(t(i18n)`Nombre de pots invalide`)
   }

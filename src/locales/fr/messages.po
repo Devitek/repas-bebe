@@ -1282,8 +1282,6 @@ msgstr "Dans les menus de la semaine"
 msgid "Date de naissance"
 msgstr "Date de naissance"
 
-#: src/server/children.ts
-#: src/server/inventory-store.ts
 #: src/server/menu-store.ts
 msgid "Date invalide"
 msgstr "Date invalide"
@@ -1381,6 +1379,10 @@ msgstr "Documentation"
 #: src/server/plannings.ts
 msgid "Donne un nom au planning."
 msgstr "Donne un nom au planning."
+
+#: src/server/input.ts
+msgid "Donnée invalide"
+msgstr "Donnée invalide"
 
 #: src/routes/stock.tsx
 msgid "Doublons probables"
@@ -2323,10 +2325,6 @@ msgstr "Note du pot"
 msgid "Note effacée : {name}"
 msgstr "Note effacée : {name}"
 
-#: src/server/products.ts
-msgid "Note inconnue"
-msgstr "Note inconnue"
-
 #: src/components/rating/Rating.tsx
 msgid "Noter"
 msgstr "Noter"
@@ -2599,10 +2597,6 @@ msgstr "Planning de la semaine :"
 #: src/routes/plannings.$id.tsx
 msgid "Planning introuvable"
 msgstr "Planning introuvable"
-
-#: src/server/plannings.ts
-msgid "Planning invalide"
-msgstr "Planning invalide"
 
 #: src/components/menu/MealCell.tsx
 msgid "planning supprimé"

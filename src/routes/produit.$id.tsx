@@ -350,6 +350,7 @@ function ProductPage() {
                 big
                 label={t`Nom`}
                 value={draft.name}
+                maxLength={120}
                 placeholder={t`Nom inscrit sur le pot`}
                 modified={dirty.name}
                 error={nameMissing ? t`Open Food Facts n'a pas de nom : recopie celui de l'étiquette.` : undefined}
@@ -358,6 +359,7 @@ function ProductPage() {
               <TextField
                 label={t`Marque`}
                 value={draft.brand}
+                maxLength={120}
                 placeholder={t`Marque`}
                 modified={dirty.brand}
                 onChange={(e) => setDraft({ ...draft, brand: e.target.value })}

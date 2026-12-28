@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { eq, and, sql, asc, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
-import { products, menus, menuEntries, childProducts } from '../db/schema'
+import { products, menus, menuEntries, childProducts, skipReasonEnum } from '../db/schema'
 import type { SkipReason } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { productsForChild, requireChild } from './children-store'
@@ -23,6 +23,7 @@ import {
   unskipMeal,
   validateWeekMenu,
 } from './menu-store'
+import { bool, id, isoDate, nullable, oneOf, optional, text } from './input'
 
 // Les règles et les écritures sont dans menu-store.ts. Ici : l'enfant et la
 // langue de la requête, et la réponse (lue une fois l'action enregistrée).
@@ -31,17 +32,22 @@ import {
 // sort jamais) et envoyé seulement pour ce calcul. Absent : pas de filtre d'âge.
 type AgeInput = { ageMonths?: number | null }
 function ageOf(data: AgeInput): number | null {
-  const a = data.ageMonths
+  const a = data?.ageMonths
   return typeof a === 'number' && Number.isInteger(a) && a >= 0 && a < 240 ? a : null
 }
+
+const SLOTS = ['midi', 'soir'] as const
+
+// Semaine lue dans l'adresse de la page : absente ou illisible, la semaine en cours
+const weekInput = (data: { weekStart?: string }) => ({ weekStart: normalizeWeek(optional(data?.weekStart, (w) => text(w, 100))) })
 
 // ---------- Server functions ----------
 
 export const generateMenu = createServerFn({ method: 'POST' })
-  .validator((data: { weekStart?: string } & AgeInput) => data)
+  .validator((data: { weekStart?: string } & AgeInput) => ({ ...weekInput(data), ageMonths: ageOf(data) }))
   .handler(async ({ data }) => {
     const child = await requireChild()
-    const { menuId } = await generateWeekMenu(child.id, normalizeWeek(data.weekStart), ageOf(data), serverI18n())
+    const { menuId } = await generateWeekMenu(child.id, data.weekStart, data.ageMonths, serverI18n())
     return getMenuPayload(menuId)
   })
 
@@ -95,11 +101,11 @@ async function getMenuPayload(menuId: number) {
 
 // Contexte de la semaine affichée (en-tête, navigation, état vide).
 export const getWeekInfo = createServerFn()
-  .validator((data: { weekStart?: string }) => data)
+  .validator((data: { weekStart?: string }) => weekInput(data))
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
-    const weekStart = normalizeWeek(data.weekStart)
+    const { weekStart } = data
     const [{ total }] = await db
       .select({ total: sql<number>`coalesce(sum(${products.stock}), 0)::int` })
       .from(products)
@@ -125,10 +131,10 @@ export const getWeekInfo = createServerFn()
   })
 
 export const getMenuForWeek = createServerFn()
-  .validator((data: { weekStart?: string }) => data)
+  .validator((data: { weekStart?: string }) => weekInput(data))
   .handler(async ({ data }) => {
     const child = await requireChild()
-    const weekStart = normalizeWeek(data.weekStart)
+    const { weekStart } = data
     const menu = await db.query.menus.findFirst({
       where: and(eq(menus.childId, child.id), eq(menus.weekStart, weekStart)),
     })
@@ -137,7 +143,7 @@ export const getMenuForWeek = createServerFn()
   })
 
 export const getAlternatives = createServerFn()
-  .validator((data: { entryId: number } & AgeInput) => data)
+  .validator((data: { entryId: number } & AgeInput) => ({ entryId: id(data?.entryId), ageMonths: ageOf(data) }))
   .handler(async ({ data }) => {
     const ctx = await loadEntryContext(db, data.entryId, serverI18n())
     return rankAlternatives({
@@ -146,7 +152,7 @@ export const getAlternatives = createServerFn()
       plan: ctx.plan,
       candidates: ctx.candidates,
       currentId: ctx.entry.productId,
-      ageMonths: ageOf(data),
+      ageMonths: data.ageMonths,
     }).map((a) => ({
       productId: a.product.id,
       name: a.product.name,
@@ -171,14 +177,18 @@ export const getAlternatives = createServerFn()
   })
 
 export const replaceEntry = createServerFn({ method: 'POST' })
-  .validator((data: { entryId: number; productId: number } & AgeInput) => data)
+  .validator((data: { entryId: number; productId: number } & AgeInput) => ({
+    entryId: id(data?.entryId),
+    productId: id(data.productId),
+    ageMonths: ageOf(data),
+  }))
   .handler(async ({ data }) => {
-    const { menuId } = await replaceEntryProduct(data.entryId, data.productId, ageOf(data), serverI18n())
+    const { menuId } = await replaceEntryProduct(data.entryId, data.productId, data.ageMonths, serverI18n())
     return getMenuPayload(menuId)
   })
 
 export const validateMenu = createServerFn({ method: 'POST' })
-  .validator((data: { menuId: number }) => data)
+  .validator((data: { menuId: number }) => ({ menuId: id(data?.menuId) }))
   .handler(async ({ data }) => {
     await validateWeekMenu(data.menuId, serverI18n())
     return getMenuPayload(data.menuId)
@@ -187,37 +197,52 @@ export const validateMenu = createServerFn({ method: 'POST' })
 // ---------- Planning de la semaine ----------
 
 export const setWeekPlanning = createServerFn({ method: 'POST' })
-  .validator((data: { weekStart: string; planningId: number; today: string } & AgeInput) => data)
+  .validator((data: { weekStart: string; planningId: number; today: string } & AgeInput) => ({
+    weekStart: normalizeWeek(isoDate(data?.weekStart)),
+    planningId: id(data.planningId),
+    today: isoDate(data.today),
+    ageMonths: ageOf(data),
+  }))
   .handler(async ({ data }) => {
     const child = await requireChild()
-    const week = { ...data, weekStart: normalizeWeek(data.weekStart), ageMonths: ageOf(data) }
-    await chooseWeekPlanning(child.id, week, serverI18n())
+    await chooseWeekPlanning(child.id, data, serverI18n())
     return { ok: true }
   })
 
 export const setMealHome = createServerFn({ method: 'POST' })
   .validator(
-    (data: { weekStart: string; day: string; slot: Slot; home: boolean; today: string; productId?: number } & AgeInput) =>
-      data,
+    (data: { weekStart: string; day: string; slot: Slot; home: boolean; today: string; productId?: number } & AgeInput) => ({
+      weekStart: normalizeWeek(isoDate(data?.weekStart)),
+      day: isoDate(data.day),
+      slot: oneOf(data.slot, SLOTS),
+      home: bool(data.home),
+      today: isoDate(data.today),
+      productId: optional(data.productId, id),
+      ageMonths: ageOf(data),
+    }),
   )
   .handler(async ({ data }) => {
     const child = await requireChild()
-    const meal = { ...data, weekStart: normalizeWeek(data.weekStart), ageMonths: ageOf(data) }
-    await chooseMealHome(child.id, meal, serverI18n())
+    await chooseMealHome(child.id, data, serverI18n())
     return { ok: true }
   })
 
 // ---------- Pot non servi ----------
 
 export const markNotServed = createServerFn({ method: 'POST' })
-  .validator((data: { entryId: number; reason: SkipReason; note?: string | null; today: string }) => data)
+  .validator((data: { entryId: number; reason: SkipReason; note?: string | null; today: string }) => ({
+    entryId: id(data?.entryId),
+    reason: oneOf(data.reason, skipReasonEnum.enumValues),
+    note: optional(data.note, (n) => nullable(n, (v) => text(v, 1000))),
+    today: isoDate(data.today),
+  }))
   .handler(async ({ data }) => {
     const { menuId } = await skipMeal(data.entryId, data, serverI18n())
     return getMenuPayload(menuId)
   })
 
 export const markServed = createServerFn({ method: 'POST' })
-  .validator((data: { entryId: number }) => data)
+  .validator((data: { entryId: number }) => ({ entryId: id(data?.entryId) }))
   .handler(async ({ data }) => {
     const { menuId } = await unskipMeal(data.entryId, serverI18n())
     return getMenuPayload(menuId)
