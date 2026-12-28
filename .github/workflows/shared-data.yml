@@ -6,10 +6,14 @@ name: Shared corrections
 # - analyse-correction : contrôle la proposition et répond dans l'issue avec un
 #   aperçu (ajouts, confirmations, valeurs complétées, conflits). Rien n'est
 #   modifié. Le label est retiré ensuite : le reposer relance l'analyse.
-# - correction-acceptée : intègre la proposition dans shared-data/corrections.json
-#   par une PR, validée puis fusionnée par l'action ; relance la publication du
-#   site, remercie le contributeur et ferme l'issue. Un lot en conflit avec la
-#   base n'est pas intégré : les conflits sont listés dans l'issue.
+# - correction-acceptée : prépare une PR qui intègre la proposition dans
+#   shared-data/corrections.json, et donne son lien dans l'issue. Un mainteneur
+#   approuve ses vérifications (GitHub l'exige pour une PR ouverte par l'action),
+#   la relit et la fusionne. Un lot en conflit avec la base n'est pas intégré :
+#   les conflits sont listés dans l'issue.
+#
+# À la fusion, shared-data-merged.yml remercie le contributeur et ferme l'issue ;
+# docs.yml publie le site.
 #
 # Les autres événements d'issues apparaissent comme « skipped » : c'est normal.
 on:
@@ -84,8 +88,6 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      actions: write
-      checks: read
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -143,7 +145,7 @@ jobs:
       - name: Validate the database
         run: node shared-data/cli.mjs validate
 
-      - name: Merge into the database
+      - name: Prepare the pull request
         env:
           TITLE: ${{ steps.apply.outputs.title }}
         run: |
@@ -155,39 +157,26 @@ jobs:
           git commit -m "chore(shared-data): $TITLE" -m "Closes #$ISSUE"
           git push --force origin "$branch"
           {
-            echo "Correction proposée dans #$ISSUE par @$AUTHOR, acceptée par @$SENDER et intégrée par l'action « Shared corrections ». Closes #$ISSUE"
+            echo "Correction proposée dans #$ISSUE par @$AUTHOR, acceptée par @$SENDER et préparée par l'action « Shared corrections ». Closes #$ISSUE"
             echo
             cat "$RUNNER_TEMP/report.md" 2>/dev/null || true
           } > "$RUNNER_TEMP/body.md"
-          gh pr create --repo "$REPO" --base main --head "$branch" \
-            --title "chore(shared-data): $TITLE" --body-file "$RUNNER_TEMP/body.md" \
-            || true
-          # Fusion seulement quand la CI de la PR est verte (sinon ses
-          # vérifications démarrent sur une PR déjà fusionnée et échouent)
-          # Attendre que les vérifications apparaissent (5 min au plus)
-          for i in $(seq 1 30); do
-            gh pr checks "$branch" --repo "$REPO" 2>&1 | grep -q "no checks reported" || break
-            sleep 10
-          done
-          if ! gh pr checks "$branch" --repo "$REPO" --watch --interval 15; then
-            gh issue comment "$ISSUE" --repo "$REPO" --body "La correction est prête mais la CI de la pull request a échoué : elle n'a pas été fusionnée. Un mainteneur doit regarder la PR. / The CI failed: the pull request was not merged."
-            exit 1
+          # Label reposé : la PR déjà ouverte est mise à jour. Une PR venue d'un
+          # fork peut porter le même nom de branche : elle ne compte pas.
+          number=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number,isCrossRepository \
+            -q '[.[] | select(.isCrossRepository | not)][0].number // empty')
+          if [ -n "$number" ]; then
+            url=$(gh api -X PATCH "repos/$REPO/pulls/$number" -f title="chore(shared-data): $TITLE" \
+              -F body=@"$RUNNER_TEMP/body.md" -q .html_url)
+          else
+            url=$(gh pr create --repo "$REPO" --base main --head "$branch" \
+              --title "chore(shared-data): $TITLE" --body-file "$RUNNER_TEMP/body.md")
           fi
-          gh pr merge "$branch" --repo "$REPO" --squash --delete-branch
-
-      # Un commit fait par l'action ne déclenche pas les autres workflows : on
-      # relance explicitement la publication du site
-      - name: Publish the site
-        run: gh workflow run docs.yml --repo "$REPO" --ref main
-
-      - name: Thank the contributor and close the issue
-        run: |
           {
-            echo "Merci @$AUTHOR ! La correction est intégrée à la base partagée. / Thanks! The correction is now in the shared database."
+            echo "La correction est prête : $url"
             echo
-            cat "$RUNNER_TEMP/report.md" 2>/dev/null || true
+            echo "Un mainteneur doit encore approuver les vérifications de la pull request (« Approve and run workflows »), la relire puis la fusionner. Cette issue sera fermée à ce moment-là."
             echo
-            echo "Le site sera à jour dans quelques minutes : https://devitek.github.io/repas-bebe/shared-data/explore/ . Les apps qui utilisent la base partagée la récupèrent sous 24 h."
-          } > "$RUNNER_TEMP/thanks.md"
-          gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/thanks.md"
-          gh issue close "$ISSUE" --repo "$REPO" --reason completed
+            echo "The correction is ready in the pull request above. A maintainer still has to approve its checks, review it and merge it; this issue will then be closed."
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"

@@ -113,7 +113,7 @@ if (cmd === 'validate') {
     }
     lines.push(
       '',
-      "Pour l'intégrer, un mainteneur ajoute le label `correction-acceptée` : elle rejoint alors la base et l'issue est fermée. / To apply it, a maintainer adds the `correction-acceptée` label: it then joins the database and the issue is closed.",
+      "Pour l'intégrer, un mainteneur ajoute le label `correction-acceptée` : une pull request est préparée, et l'issue est fermée quand il la fusionne. / To apply it, a maintainer adds the `correction-acceptée` label: a pull request is prepared, and the issue is closed once they merge it.",
     )
   } catch (e) {
     lines.push(

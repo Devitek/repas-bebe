@@ -62,12 +62,14 @@ l'utilisent.
    et les éventuels conflits). Rien ne change encore ; reposer le label met l'analyse à jour.
 2. Si tout est bon, le mainteneur ajoute le label `correction-acceptée`. Seuls les mainteneurs du dépôt
    peuvent utiliser ces deux labels.
-3. L'action enregistre ce que disait Open Food Facts à ce moment, ajoute la correction à
-   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json)
-   par une pull request qu'elle fusionne une fois sa CI verte, republie le site, remercie le contributeur et ferme
-   l'issue. Pour un lot, chaque correction déjà présente avec la même valeur compte comme une
-   **confirmation** ; un lot qui contient une valeur différente (un conflit) n'est pas intégré : les
-   conflits sont listés dans l'issue, à trancher d'abord.
+3. L'action enregistre ce que disait Open Food Facts à ce moment et prépare une pull request qui ajoute la
+   correction à
+   [`shared-data/corrections.json`](https://github.com/Devitek/repas-bebe/blob/main/shared-data/corrections.json).
+   Elle donne son lien dans l'issue. Pour un lot, chaque correction déjà présente avec la même valeur compte
+   comme une **confirmation** ; un lot qui contient une valeur différente (un conflit) n'est pas intégré :
+   les conflits sont listés dans l'issue, à trancher d'abord.
+4. Le mainteneur approuve les vérifications de la pull request, la relit et la fusionne. Le site est alors
+   publié, le contributeur remercié et l'issue fermée.
 
 Chaque changement est un commit relu : l'historique de la base est celui de ce fichier.
 
