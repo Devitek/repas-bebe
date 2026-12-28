@@ -319,6 +319,9 @@ async function reconcileMenu(
           .where(eq(menuEntries.id, entry.id))
         continue
       }
+      // Case qui a gardé son pot (planning par défaut modifié après la création
+      // du menu) : il est déjà compté, on le laisse
+      if (entry.productId) continue
       // Case réintégrée : même choix que « Remplacer » (meilleure suggestion
       // adaptée à l'enfant), remplaçable ensuite
       const ctx = await loadEntryContext(tx, entry.id, i18n)

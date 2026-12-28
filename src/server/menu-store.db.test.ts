@@ -220,6 +220,28 @@ describe('menu-store', () => {
     expect(await stockErrors()).toEqual([])
   })
 
+  it('garde le pot déjà en place quand on réintègre un repas', async () => {
+    const child = await setup()
+    const { defaultId } = await ensurePlannings(db, child.id, fr)
+    const { menuId, entry } = await newMenu(child.id)
+    const before = await entriesOf(menuId)
+    // Le planning par défaut exclut ensuite ce repas : le menu déjà fait garde son pot
+    const homeMask = setHome(ALL_HOME_MASK, 0, entry.slot, false)
+    await db.update(plannings).set({ homeMask }).where(eq(plannings.id, defaultId))
+
+    const meal = { weekStart: week, day: entry.day, slot: entry.slot, today: week, ageMonths: null }
+    await chooseMealHome(child.id, { ...meal, home: true }, fr)
+    expect(await entriesOf(menuId)).toEqual(before)
+    expect(await stockErrors()).toEqual([])
+
+    // Même chose en changeant le planning de toute la semaine
+    await db.delete(weekPlans)
+    const [all] = await db.insert(plannings).values({ childId: child.id, name: 'Tout', homeMask: ALL_HOME_MASK }).returning()
+    await chooseWeekPlanning(child.id, { weekStart: week, planningId: all.id, today: week, ageMonths: null }, fr)
+    expect(await entriesOf(menuId)).toEqual(before)
+    expect(await stockErrors()).toEqual([])
+  })
+
   it('régénère un brouillon, mais pas un menu validé ni une semaine passée', async () => {
     const child = await setup()
     const { menuId } = await newMenu(child.id, false)
