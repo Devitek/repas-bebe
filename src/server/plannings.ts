@@ -19,7 +19,7 @@ const toInfo = (p: { id: number; name: string; homeMask: number }, defaultId: nu
 
 export const listPlannings = createServerFn().handler(async () => {
   const child = await requireChild()
-  const { list, defaultId } = await ensurePlannings(child.id)
+  const { list, defaultId } = await ensurePlannings(db, child.id, serverI18n())
   return list.map((p) => toInfo(p, defaultId))
 })
 
@@ -27,7 +27,7 @@ export const getPlanning = createServerFn()
   .validator((data: { id: number }) => data)
   .handler(async ({ data }) => {
     const child = await requireChild()
-    const { list, defaultId } = await ensurePlannings(child.id)
+    const { list, defaultId } = await ensurePlannings(db, child.id, serverI18n())
     const p = list.find((x) => x.id === data.id)
     return p ? toInfo(p, defaultId) : null
   })
@@ -44,7 +44,7 @@ export const savePlanning = createServerFn({ method: 'POST' })
     if (!Number.isInteger(data.homeMask) || data.homeMask < 0 || data.homeMask > ALL_HOME_MASK) {
       throw new Error(t(i18n)`Planning invalide`)
     }
-    const { defaultId } = await ensurePlannings(child.id)
+    const { defaultId } = await ensurePlannings(db, child.id, serverI18n())
     let id = data.id
     if (id) {
       const [updated] = await db
@@ -69,7 +69,7 @@ export const deletePlanning = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     const child = await requireChild()
-    const { defaultId } = await ensurePlannings(child.id)
+    const { defaultId } = await ensurePlannings(db, child.id, i18n)
     if (data.id === defaultId) throw new Error(t(i18n)`Le planning par défaut ne peut pas être supprimé.`)
     // Les semaines qui le suivaient gardent leurs repas (week_plans.planning_id → null)
     await db.delete(plannings).where(and(eq(plannings.id, data.id), eq(plannings.childId, child.id)))

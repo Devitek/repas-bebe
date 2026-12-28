@@ -18,6 +18,8 @@ export default defineConfig({
     env: { DATABASE_URL: url },
     globalSetup: './src/test/db-migrate.ts',
     setupFiles: './src/test/db-clean.ts',
+    // Cas rejoués plusieurs fois, processus lancés : lent sur une machine chargée
+    testTimeout: 60_000,
     // Une seule base pour tous les fichiers
     fileParallelism: false,
   },

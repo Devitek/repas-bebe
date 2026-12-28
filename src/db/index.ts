@@ -16,6 +16,11 @@ pool.on('error', (e) => console.error('[base] connexion perdue :', e.message))
 
 export const db = drizzle(pool, { schema })
 
+/** Transaction en cours. */
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+/** Ce qui sait lire et écrire : la base, ou une transaction en cours. */
+export type Conn = typeof db | Tx
+
 // Vérifie que la base répond. Le délai couvre une base figée, qui accepte la
 // connexion sans jamais répondre. Ne pas le mettre sur tout le groupe : une
 // transaction qui le dépasse rendrait sa connexion encore ouverte, et les

@@ -3,7 +3,24 @@ import { describe, expect, it } from 'vitest'
 import { db } from '../db'
 import { children } from '../db/schema'
 import { addChild, addProduct, getPrefs } from '../test/db-fixtures'
-import { setChildPrefs, withChildPrefs } from './children-store'
+import { ensureFirstChild, listChildren, setChildPrefs, withChildPrefs } from './children-store'
+
+describe('ensureFirstChild', () => {
+  it('ne crée qu’un enfant quand deux appareils ouvrent une base neuve', async () => {
+    for (let i = 0; i < 10; i++) {
+      await db.delete(children)
+      const results = await Promise.all([1, 2, 3].map(() => ensureFirstChild(() => 'Bébé')))
+      const all = await listChildren()
+      expect(all).toMatchObject([{ name: 'Bébé', avatar: 'renard' }])
+      expect(results).toEqual([all, all, all])
+    }
+  })
+
+  it('garde les enfants déjà là', async () => {
+    const lou = await addChild('Lou')
+    expect(await ensureFirstChild(() => 'Bébé')).toEqual([lou])
+  })
+})
 
 describe('setChildPrefs', () => {
   it('écrit puis relit la note de chaque enfant', async () => {

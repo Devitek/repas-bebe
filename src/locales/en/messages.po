@@ -751,7 +751,7 @@ msgstr "no {a}, {b} or {c} jars in stock for lunch. Some jars come back several 
 msgid "Aucun pot disponible"
 msgstr "No jar available"
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Aucun pot n'était prévu à ce repas."
 msgstr "No jar was planned for this meal."
 
@@ -937,11 +937,15 @@ msgstr "This code will be attached to this product: one stock, no duplicate."
 msgid "Ce code-barres correspond à…"
 msgstr "This barcode matches…"
 
+#: src/server/menu-store.ts
+msgid "Ce menu a été remplacé entre-temps : recharge la page."
+msgstr "This menu has been replaced in the meantime: reload the page."
+
 #: src/server/plannings.ts
 msgid "Ce nom est trop long."
 msgstr "This name is too long."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 #: src/server/plannings.ts
 msgid "Ce planning n'existe plus."
 msgstr "This schedule no longer exists."
@@ -950,7 +954,7 @@ msgstr "This schedule no longer exists."
 msgid "ce pot est proposé à tous les enfants. Recopie l'âge de l'étiquette (« dès 8 mois »…)."
 msgstr "this jar is offered to all children. Copy the age from the label (“from 8 months”…)."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Ce pot ne peut pas être servi à ce créneau (ou plus en stock)"
 msgstr "This jar cannot be served for this meal (or is out of stock)"
 
@@ -962,16 +966,16 @@ msgstr "This name is too long."
 msgid "Ce profil n'existe plus."
 msgstr "This profile no longer exists."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi."
 msgstr "This meal is marked “Not served”: first mark it as served after all."
 
 #: src/components/menu/AwaySheet.tsx
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Ce repas est passé : il ne peut plus être changé."
 msgstr "This meal is over: it can no longer be changed."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Ce repas n'a pas encore eu lieu."
 msgstr "This meal has not happened yet."
 
@@ -991,7 +995,7 @@ msgstr "This page could not be displayed"
 msgid "Cette photo n'a pas pu être lue."
 msgstr "This photo could not be read."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Cette semaine est passée : son menu ne peut plus être modifié."
 msgstr "This week is over: its menu can no longer be changed."
 
@@ -1231,7 +1235,7 @@ msgstr "meal"
 msgid "Créneau"
 msgstr "Meal"
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Créneau introuvable"
 msgstr "Meal not found"
 
@@ -1281,7 +1285,7 @@ msgstr "Date of birth"
 
 #: src/server/children.ts
 #: src/server/inventory.ts
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Date invalide"
 msgstr "Invalid date"
 
@@ -1870,7 +1874,7 @@ msgstr "The batch could not be copied."
 msgid "Le même pot enregistré deux fois (souvent le pot et son pack). Fusionner regroupe les codes-barres et additionne le stock."
 msgstr "The same jar saved twice (often the jar and its pack). Merging combines the barcodes and adds up the stock."
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Le menu de cette semaine est déjà validé : remplace les pots un par un."
 msgstr "This week's menu is already confirmed: replace the jars one by one."
 
@@ -2205,7 +2209,7 @@ msgstr "Edit the schedules"
 msgid "Motif enregistré"
 msgstr "Reason saved"
 
-#: src/server/menu.ts
+#: src/server/menu-store.ts
 msgid "Motif inconnu"
 msgstr "Unknown reason"
 
