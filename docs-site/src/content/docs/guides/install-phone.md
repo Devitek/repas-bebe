@@ -15,7 +15,11 @@ A long press on the icon offers shortcuts to the scanner and the stock. Installa
 ## Offline
 
 Once installed, the pages you already opened (menu of each week, stock, product pages) stay readable
-without network, in their last saved version; a banner says so. Changes (scan, stock, replacement,
-rating) need the network and show **No connection · Try again** otherwise.
+without network, in their last saved version; a banner says so. The same goes when the phone has
+network but cannot reach your server, for example at the shop with an instance limited to your home.
+Changes (scan, stock, replacement, rating) need the network and show **No connection · Try again**
+otherwise.
 
-When the network is back, the app always shows fresh data.
+With several children, only the pages of the last chosen child are kept: switching child clears the copies.
+
+When the server is reachable again, the banner goes away and the page refreshes on its own.

@@ -109,7 +109,9 @@ function AppFrame({ children }: { children: ReactNode }) {
   const { t } = useLingui()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const href = useRouterState({ select: (s) => s.location.href })
-  const online = useOnline()
+  const router = useRouter()
+  // Serveur de nouveau joignable : la page affichée était peut-être une copie
+  const online = useOnline(href, () => void router.invalidate())
   useEffect(registerServiceWorker, [])
   useCachePageForOffline(href)
   return (
