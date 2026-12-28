@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.4](https://github.com/Devitek/repas-bebe/compare/v1.11.3...v1.11.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **menu:** garder le pot en place quand on réintègre un repas ([#86](https://github.com/Devitek/repas-bebe/issues/86)) ([bd3f220](https://github.com/Devitek/repas-bebe/commit/bd3f220c24d5b24b9d5fe2500ec22db9a581f74c))
+* menus justes quand deux appareils agissent en même temps ([#83](https://github.com/Devitek/repas-bebe/issues/83)) ([61983d3](https://github.com/Devitek/repas-bebe/commit/61983d31e1d01a0553c26bef7d8dae9f59616c77))
+
 ## [1.11.3](https://github.com/Devitek/repas-bebe/compare/v1.11.2...v1.11.3) (2026-12-28)
 
 
