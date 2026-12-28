@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.5](https://github.com/Devitek/repas-bebe/compare/v1.11.4...v1.11.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **serveur:** contrôle des requêtes entrantes ([#88](https://github.com/Devitek/repas-bebe/issues/88)) ([4c15cb2](https://github.com/Devitek/repas-bebe/commit/4c15cb23f08929be1335daebe5c9f73e71a4d8ad))
+
 ## [1.11.4](https://github.com/Devitek/repas-bebe/compare/v1.11.3...v1.11.4) (2026-12-28)
 
 
