@@ -1,4 +1,5 @@
 # Repas Bébé auto-hébergé : base PostgreSQL, migrations, application.
+#   echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
 #   docker compose up -d   →   http://localhost:3000
 # Mets l'app derrière un reverse proxy HTTPS : la caméra, l'installation sur
 # téléphone et la consultation hors ligne l'exigent.
@@ -8,7 +9,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: repas
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      # Obligatoire. Installation d'avant sans fichier .env : POSTGRES_PASSWORD=change-me
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?Choisis un mot de passe dans le fichier .env / Set a password in the .env file}'
       POSTGRES_DB: repas_bebe
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -22,7 +24,7 @@ services:
     image: ${REPAS_BEBE_IMAGE:-ghcr.io/devitek/repas-bebe:latest}
     command: ['migrate.mjs']
     environment:
-      DATABASE_URL: postgres://repas:${POSTGRES_PASSWORD:-change-me}@db:5432/repas_bebe
+      DATABASE_URL: 'postgres://repas:${POSTGRES_PASSWORD:?Choisis un mot de passe dans le fichier .env / Set a password in the .env file}@db:5432/repas_bebe'
     depends_on:
       db:
         condition: service_healthy
@@ -31,12 +33,17 @@ services:
     image: ${REPAS_BEBE_IMAGE:-ghcr.io/devitek/repas-bebe:latest}
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      # Ouvert sur cette machine seulement, pour que personne ne contourne le proxy.
+      # Proxy sur une autre machine, ou accès par l'adresse IP : REPAS_BEBE_BIND=0.0.0.0
+      # dans .env (Docker ouvre alors le port même si un pare-feu comme ufw le ferme).
+      - '${REPAS_BEBE_BIND:-127.0.0.1}:3000:3000'
     environment:
-      DATABASE_URL: postgres://repas:${POSTGRES_PASSWORD:-change-me}@db:5432/repas_bebe
+      DATABASE_URL: 'postgres://repas:${POSTGRES_PASSWORD:?Choisis un mot de passe dans le fichier .env / Set a password in the .env file}@db:5432/repas_bebe'
       # Nom de ton instance (repas.example.com), sans port ; plusieurs noms séparés
       # par des virgules. Recommandé. Vide : l'app répond sous n'importe quel nom.
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      # Fuseau horaire du foyer (Europe/Paris) : il décide quand une semaine commence
+      TZ: ${TZ:-UTC}
       # Source de la base partagée (utilisée seulement si activée dans l'app)
       # SHARED_CORRECTIONS_URL: https://devitek.github.io/repas-bebe/data/corrections.json
     depends_on:

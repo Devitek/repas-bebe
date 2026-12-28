@@ -16,7 +16,8 @@ brand or barcode, and compare what Open Food Facts said with what the database f
 ## Use it
 
 In the app, **Settings → Use the shared database**. It is **off by
-default**: while it is off, your server never contacts the site that publishes the database.
+default**: while it is off, your server only contacts the site that publishes the database if you ask
+to download it, to compare your own corrections.
 
 Once enabled, the server downloads
 [`corrections.json`](https://devitek.github.io/repas-bebe/data/corrections.json) (a few kilobytes),

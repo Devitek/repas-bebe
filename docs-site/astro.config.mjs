@@ -29,6 +29,7 @@ export default defineConfig({
             { slug: 'start/introduction' },
             { slug: 'start/install' },
             { slug: 'start/configuration' },
+            { slug: 'start/maintenance' },
           ],
         },
         {

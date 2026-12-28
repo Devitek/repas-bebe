@@ -10,14 +10,14 @@ version.
 
 ## Run it locally
 
-Requirements: Node.js 22 or later, [pnpm](https://pnpm.io/), Docker (for PostgreSQL).
+Requirements: Node.js 22.19 or later, [pnpm](https://pnpm.io/), Docker (for PostgreSQL).
 
 ```sh
 docker run -d --name repas-bebe-pg -p 5432:5432 \
   -e POSTGRES_USER=repas -e POSTGRES_PASSWORD=repas -e POSTGRES_DB=repas_bebe postgres:17
 cp .env.example .env
 pnpm install
-node migrate.mjs
+node --env-file=.env migrate.mjs
 pnpm dev                 # http://localhost:3000
 ```
 
@@ -36,7 +36,7 @@ pnpm build
 ## Database changes
 
 Edit `src/db/schema.ts`, then `pnpm db:generate` creates the SQL migration in `drizzle/`. Commit both.
-`node migrate.mjs` applies pending migrations.
+`node --env-file=.env migrate.mjs` applies pending migrations.
 
 ## Pull requests
 
