@@ -153,7 +153,27 @@ describe('version 2', () => {
     const second = applyLot(first.data, [{ codes: [{ code: '3000000000137', units: 1 }], minAgeMonths: 15 }], OFF)
     expect(second.report.conflicts[0].conflicts).toEqual([{ field: 'minAgeMonths', current: 12, proposed: 15 }])
     expect(second.data.products.find((p) => p.codes[0].code === '3000000000137').minAgeMonths).toBe(12)
-    expect(lotReport(second.report)).toContain('| minAgeMonths | 12 | 15 |')
+    expect(lotReport(second.report)).toContain('| `3000000000137` | `minAgeMonths` | `12` | `15` |')
+  })
+
+  it('le rapport montre les textes proposés tels quels, sans que GitHub les interprète', () => {
+    const name = 'Purée @quelqu-un Closes #12 ![x](https://example.com/p.png) `code` a|b c\\|d\n# titre'
+    const shown = "Purée @quelqu-un Closes #12 ![x](https://example.com/p.png) 'code' a|b c\\|d # titre"
+    const report = {
+      added: [name],
+      confirmed: [name],
+      completed: [`${name} : brand = "Acme"`],
+      conflicts: [{ label: name, codes: [], conflicts: [{ field: 'name', current: 'Acme', proposed: name }] }],
+    }
+    const text = lotReport(report)
+    expect(text).toContain(`**Ajoutés** (1) : \`${shown}\``)
+    expect(text).toContain(`- \`${shown} : brand = "Acme"\``)
+    // Hors du code, plus rien de ce qui a été proposé ; les barres d'un tableau sont échappées
+    const outside = text.replace(/`[^`\n]*`/g, '')
+    for (const part of ['@', '#', '![', 'Closes', 'titre', 'Purée']) expect(outside, part).not.toContain(part)
+    const row = text.split('\n').find((l) => l.startsWith('| `Purée'))
+    expect(row.split(/(?<!\\)\|/)).toHaveLength(6)
+    expect(row).not.toMatch(/\\\\\|/)
   })
 
   it('lit un lot JSON et refuse un lot invalide', () => {
