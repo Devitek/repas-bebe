@@ -6,30 +6,38 @@
 // enfant est choisi d'office ; à partir de deux, l'app affiche la mire.
 import { getCookie } from '@tanstack/react-start/server'
 import { t } from '@lingui/core/macro'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '../db'
+import type { Conn } from '../db'
 import { childProducts, children, products } from '../db/schema'
 import type { Child, ChildProduct, Product } from '../db/schema'
 import { CHILD_COOKIE } from '../lib/child'
 import { serverI18n } from './i18n-server'
 
-export async function listChildren(): Promise<Child[]> {
-  return db.select().from(children).orderBy(asc(children.createdAt), asc(children.id))
+export async function listChildren(conn: Conn = db): Promise<Child[]> {
+  return conn.select().from(children).orderBy(asc(children.createdAt), asc(children.id))
 }
 
-/** Une instance neuve n'a pas d'enfant : le premier est créé (prénom à changer). */
-async function ensureFirstChild(): Promise<Child[]> {
+/**
+ * Une instance neuve n'a pas d'enfant : le premier est créé (prénom à changer).
+ * Un verrou évite d'en créer deux si deux appareils l'ouvrent en même temps.
+ */
+export async function ensureFirstChild(name: () => string): Promise<Child[]> {
   const all = await listChildren()
   if (all.length > 0) return all
-  const [first] = await db.insert(children).values({ name: t(serverI18n())`Bébé`, avatar: 'renard' }).returning()
-  return [first]
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(1)`)
+    const again = await listChildren(tx)
+    if (again.length > 0) return again
+    return tx.insert(children).values({ name: name(), avatar: 'renard' }).returning()
+  })
 }
 
 export type ChildState = { children: Child[]; current: Child | null }
 
 /** Enfants et enfant courant (null : plusieurs enfants et aucun choisi). */
 export async function resolveChild(): Promise<ChildState> {
-  const all = await ensureFirstChild()
+  const all = await ensureFirstChild(() => t(serverI18n())`Bébé`)
   const wanted = Number(getCookie(CHILD_COOKIE))
   const chosen = all.find((c) => c.id === wanted)
   if (chosen) return { children: all, current: chosen }

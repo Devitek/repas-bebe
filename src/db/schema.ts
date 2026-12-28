@@ -9,8 +9,11 @@ import {
   timestamp,
   pgEnum,
   primaryKey,
+  uniqueIndex,
+  check,
 } from 'drizzle-orm/pg-core'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 
 // Catégorie protéique du pot (pour la rotation du midi)
 export const categoryEnum = pgEnum('category', [
@@ -96,30 +99,38 @@ export const weekPlans = pgTable(
   (t) => [primaryKey({ columns: [t.childId, t.weekStart] })],
 )
 
-export const products = pgTable('products', {
-  id: serial('id').primaryKey(),
-  name: text('name').notNull(),
-  brand: text('brand'),
-  imageUrl: text('image_url'),
-  // Contenance d'un pot (« 200 g »), déduite d'Open Food Facts
-  unitSize: text('unit_size'),
-  category: categoryEnum('category').notNull(),
-  slot: slotEnum('slot').notNull(),
-  stock: integer('stock').notNull().default(0),
-  // Âge recommandé (« dès 8 mois ») : null = inconnu, le pot reste proposé
-  minAgeMonths: integer('min_age_months'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-})
+export const products = pgTable(
+  'products',
+  {
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
+    brand: text('brand'),
+    imageUrl: text('image_url'),
+    // Contenance d'un pot (« 200 g »), déduite d'Open Food Facts
+    unitSize: text('unit_size'),
+    category: categoryEnum('category').notNull(),
+    slot: slotEnum('slot').notNull(),
+    stock: integer('stock').notNull().default(0),
+    // Âge recommandé (« dès 8 mois ») : null = inconnu, le pot reste proposé
+    minAgeMonths: integer('min_age_months'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [check('products_stock_check', sql`${t.stock} >= 0`)],
+)
 
 // Un code-barres pointe vers un produit avec une quantité
 // (pot unitaire = 1, pack de 2 = 2, etc.)
-export const barcodes = pgTable('barcodes', {
-  code: text('code').primaryKey(),
-  productId: integer('product_id')
-    .notNull()
-    .references(() => products.id, { onDelete: 'cascade' }),
-  unitsPerPack: integer('units_per_pack').notNull().default(1),
-})
+export const barcodes = pgTable(
+  'barcodes',
+  {
+    code: text('code').primaryKey(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    unitsPerPack: integer('units_per_pack').notNull().default(1),
+  },
+  (t) => [check('barcodes_units_per_pack_check', sql`${t.unitsPerPack} BETWEEN 1 AND 12`)],
+)
 
 // Ce qu'un enfant pense d'un pot. Absence de ligne = pas de note, proposé
 // dans les menus.
@@ -142,31 +153,39 @@ export const childProducts = pgTable(
 )
 
 // Un menu par enfant et par semaine
-export const menus = pgTable('menus', {
-  id: serial('id').primaryKey(),
-  childId: integer('child_id')
-    .notNull()
-    .references(() => children.id, { onDelete: 'cascade' }),
-  weekStart: date('week_start').notNull(), // lundi de la semaine
-  status: menuStatusEnum('status').notNull().default('draft'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-})
+export const menus = pgTable(
+  'menus',
+  {
+    id: serial('id').primaryKey(),
+    childId: integer('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    weekStart: date('week_start').notNull(), // lundi de la semaine
+    status: menuStatusEnum('status').notNull().default('draft'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('menus_child_id_week_start_unique').on(t.childId, t.weekStart)],
+)
 
-export const menuEntries = pgTable('menu_entries', {
-  id: serial('id').primaryKey(),
-  menuId: integer('menu_id')
-    .notNull()
-    .references(() => menus.id, { onDelete: 'cascade' }),
-  day: date('day').notNull(),
-  slot: slotEnum('slot').notNull(),
-  productId: integer('product_id').references(() => products.id, {
-    onDelete: 'set null',
-  }),
-  // « Pas servi » : motif (null = servi ou à venir) et note facultative. Le pot
-  // reste noté sur la case ; s'il avait été décompté, il est revenu en stock.
-  skipReason: skipReasonEnum('skip_reason'),
-  skipNote: text('skip_note'),
-})
+export const menuEntries = pgTable(
+  'menu_entries',
+  {
+    id: serial('id').primaryKey(),
+    menuId: integer('menu_id')
+      .notNull()
+      .references(() => menus.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    slot: slotEnum('slot').notNull(),
+    productId: integer('product_id').references(() => products.id, {
+      onDelete: 'set null',
+    }),
+    // « Pas servi » : motif (null = servi ou à venir) et note facultative. Le pot
+    // reste noté sur la case ; s'il avait été décompté, il est revenu en stock.
+    skipReason: skipReasonEnum('skip_reason'),
+    skipNote: text('skip_note'),
+  },
+  (t) => [uniqueIndex('menu_entries_menu_id_day_slot_unique').on(t.menuId, t.day, t.slot)],
+)
 
 // Rapprochements refusés (« ce ne sont pas les mêmes produits ») :
 // la paire n'est plus jamais proposée à la fusion. product_a < product_b.
