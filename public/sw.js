@@ -4,11 +4,12 @@
 //   si le réseau ne répond pas ou si le serveur est en erreur → le menu, le
 //   stock et les fiches déjà vus restent consultables sans connexion. En
 //   ligne, on a toujours les données à jour.
-// - Fichiers de l'app (/assets/, nom avec empreinte) : copie locale d'abord.
-// - Icônes, manifeste, polices : copie locale, rafraîchie en arrière-plan.
+// - Fichiers de l'app et polices (/assets/, nom avec empreinte) : copie locale
+//   d'abord.
+// - Icônes, manifeste : copie locale, rafraîchie en arrière-plan.
 // - Écritures (POST) et /api/ : jamais interceptées.
 
-const VERSION = 'v4'
+const VERSION = 'v5'
 const PAGES = `rb-pages-${VERSION}`
 const ASSETS = `rb-assets-${VERSION}`
 const MAX_ASSETS = 150
@@ -90,10 +91,6 @@ self.addEventListener('fetch', (event) => {
     if (/\.(png|json|ico|svg|webmanifest|html)$/.test(url.pathname)) return event.respondWith(staleWhileRevalidate(req))
     return
   }
-  // Polices Google (Figtree, JetBrains Mono)
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(staleWhileRevalidate(req))
-  }
 })
 
 // Pages : réseau d'abord ; sinon la dernière version vue de cette page
@@ -156,7 +153,7 @@ async function staleWhileRevalidate(req) {
   const cached = await cache.match(req)
   const network = fetch(req)
     .then(async (res) => {
-      if (res.ok || res.type === 'opaque') await cache.put(req, res.clone())
+      if (res.ok) await cache.put(req, res.clone())
       return res
     })
     .catch(() => null)
