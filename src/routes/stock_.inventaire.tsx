@@ -8,7 +8,7 @@ import { BackLink } from '../components/Nav'
 import { BarcodeField, BottomSheet, Banner, Button, LoadingLine, Stepper, Thumb, useToast } from '../components/ui'
 import { ConfirmSheet } from '../components/ConfirmSheet'
 import { CameraView } from '../components/scan/CameraView'
-import { useCamera } from '../components/scan/useCamera'
+import { RETRY_DELAY_MS, useCamera } from '../components/scan/useCamera'
 import { NewCodeForm } from '../components/scan/NewCodeForm'
 import type { UnknownResult } from '../components/scan/types'
 import { packLabel } from '../components/scan/types'
@@ -54,6 +54,8 @@ function InventoryPage() {
   const productCount = lines.length
 
   const lookup = async (code: string) => {
+    // Déjà figée après une lecture ; pas après « Réessayer » ou une saisie
+    camera.pause()
     setScan({ kind: 'loading', code })
     try {
       const res = await lookupBarcode({ data: { code } })
@@ -66,7 +68,7 @@ function InventoryPage() {
       }
     } catch (e) {
       setScan(null)
-      camera.resume()
+      camera.resume(RETRY_DELAY_MS)
       toast({
         kind: 'erreur',
         message: isNetworkError(e) ? t`Pas de connexion` : errorText(i18n, e),
