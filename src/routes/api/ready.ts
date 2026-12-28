@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { sql } from 'drizzle-orm'
-import { db } from '../../db'
+import { pingDb } from '../../db'
 
 // Readiness : vérifie que la base répond (SELECT 1), 503 sinon.
 export const Route = createFileRoute('/api/ready')({
@@ -8,7 +7,7 @@ export const Route = createFileRoute('/api/ready')({
     handlers: {
       GET: async () => {
         try {
-          await db.execute(sql`SELECT 1`)
+          await pingDb()
           return Response.json({ status: 'ready' })
         } catch (err) {
           return Response.json(

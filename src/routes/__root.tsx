@@ -47,7 +47,9 @@ export const Route = createRootRoute({
     return { locale, profile }
   },
   head: ({ match }) => {
-    const i18n = createI18n(match.context.locale)
+    // Contexte sans langue si beforeLoad a échoué (base injoignable) : la page
+    // d'erreur doit quand même s'afficher
+    const i18n = createI18n(match.context.locale ?? getLocale())
     return {
       meta: [
         { charSet: 'utf-8' },
@@ -82,7 +84,9 @@ export const Route = createRootRoute({
 })
 
 function Document({ children }: { children: ReactNode }) {
-  const { locale } = Route.useRouteContext()
+  const context = Route.useRouteContext()
+  // Absente si beforeLoad a échoué, malgré le type
+  const locale = context.locale ?? getLocale()
   const i18n = useMemo(() => createI18n(locale), [locale])
   return (
     <html lang={locale}>

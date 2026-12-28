@@ -1,9 +1,9 @@
 // Service worker de Repas Bébé : consultation hors ligne.
 //
 // - Pages et lectures (fonctions serveur GET) : réseau d'abord, copie locale
-//   si le réseau ne répond pas → le menu, le stock et les fiches déjà vus
-//   restent consultables sans connexion. En ligne, on a toujours les données
-//   à jour.
+//   si le réseau ne répond pas ou si le serveur est en erreur → le menu, le
+//   stock et les fiches déjà vus restent consultables sans connexion. En
+//   ligne, on a toujours les données à jour.
 // - Fichiers de l'app (/assets/, nom avec empreinte) : copie locale d'abord.
 // - Icônes, manifeste, polices : copie locale, rafraîchie en arrière-plan.
 // - Écritures (POST) et /api/ : jamais interceptées.
@@ -105,17 +105,31 @@ async function networkFirst(req, key) {
   const cache = await caches.open(PAGES)
   const network = fetch(req)
     .then(async (res) => {
-      if (res.ok) await cache.put(key, res.clone())
-      return res
+      const failed = await isServerError(res)
+      if (res.ok && !failed) await cache.put(key, res.clone())
+      return { res, failed }
     })
     .catch(() => null)
   // Réseau lent ou serveur injoignable : on ne laisse pas l'écran vide
   const timeout = new Promise((r) => setTimeout(() => r('timeout'), NETWORK_TIMEOUT_MS))
   const first = await Promise.race([network, timeout])
-  if (first && first !== 'timeout') return first
+  if (first && first !== 'timeout' && !first.failed) return first.res
+  // Pas de réponse, ou erreur du serveur (base arrêtée) : la copie, s'il y en a une
   const cached = await cache.match(key)
   if (cached) return cached
-  return network // réponse tardive du réseau, ou null : ni réseau ni copie
+  return (await network)?.res ?? null // réponse tardive du réseau, ou null : ni réseau ni copie
+}
+
+// Une fonction serveur qui échoue répond 200 : TanStack Start met l'erreur dans
+// le corps, un objet dont la seule clé est « error » (« result » si tout va bien).
+async function isServerError(res) {
+  if (res.status >= 500) return true
+  if (!res.headers.get('x-tss-serialized')) return false
+  try {
+    return (await res.clone().json()).p.k[0] === 'error'
+  } catch {
+    return false // autre format : traité comme une réponse normale
+  }
 }
 
 async function cacheFirst(req) {
