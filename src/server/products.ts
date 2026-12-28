@@ -375,16 +375,18 @@ export const mergeProducts = createServerFn({ method: 'POST' })
     if (data.keepId === data.dropId) throw new Error(t(i18n)`Produits identiques`)
     return db.transaction(async (tx) => {
       const [drop] = await tx.select().from(products).where(eq(products.id, data.dropId))
-      if (!drop) throw new Error(t(i18n)`Produit à fusionner introuvable`)
+      const [keep] = await tx.select({ id: products.id }).from(products).where(eq(products.id, data.keepId))
+      if (!drop || !keep) throw new Error(t(i18n)`Produit à fusionner introuvable`)
       await tx.update(barcodes).set({ productId: data.keepId }).where(eq(barcodes.productId, data.dropId))
       // Notes et choix des enfants : ceux du produit conservé priment, ceux du
       // produit absorbé complètent (la suppression en cascade les perdrait).
       await tx.execute(sql`
-        INSERT INTO child_products (child_id, product_id, rating, in_menus)
-        SELECT child_id, ${data.keepId}::int, rating, in_menus FROM child_products WHERE product_id = ${data.dropId}
+        INSERT INTO child_products (child_id, product_id, rating, in_menus, age_allowed)
+        SELECT child_id, ${data.keepId}::int, rating, in_menus, age_allowed FROM child_products WHERE product_id = ${data.dropId}
         ON CONFLICT (child_id, product_id) DO UPDATE SET
           rating = COALESCE(child_products.rating, EXCLUDED.rating),
-          in_menus = child_products.in_menus AND EXCLUDED.in_menus`)
+          in_menus = child_products.in_menus AND EXCLUDED.in_menus,
+          age_allowed = child_products.age_allowed OR EXCLUDED.age_allowed`)
       await tx
         .update(menuEntries)
         .set({ productId: data.keepId })
@@ -405,7 +407,11 @@ export const mergeProducts = createServerFn({ method: 'POST' })
         .update(products)
         .set({
           stock: sql`${products.stock} + ${drop.stock}`,
+          // Le produit conservé prime, le doublon complète ce qui lui manque
+          brand: sql`COALESCE(${products.brand}, ${drop.brand})`,
           imageUrl: sql`COALESCE(${products.imageUrl}, ${drop.imageUrl})`,
+          unitSize: sql`COALESCE(${products.unitSize}, ${drop.unitSize})`,
+          minAgeMonths: sql`COALESCE(${products.minAgeMonths}, ${drop.minAgeMonths})`,
         })
         .where(eq(products.id, data.keepId))
         .returning()
