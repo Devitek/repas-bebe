@@ -29,7 +29,7 @@ docker compose pull && docker compose up -d
 :::tip[Figer une version]
 `ghcr.io/devitek/repas-bebe:latest` est la dernière
 [version publiée](https://github.com/Devitek/repas-bebe/releases). Pour choisir quand mettre à jour,
-indique une version (par exemple `ghcr.io/devitek/repas-bebe:1.11.6`) dans la variable `REPAS_BEBE_IMAGE`
+indique une version (par exemple `ghcr.io/devitek/repas-bebe:1.11.7`) dans la variable `REPAS_BEBE_IMAGE`
 de `.env`. Le tag `main` suit le développement : il peut être instable. Pour revenir à une version plus
 ancienne, il faut [restaurer une sauvegarde](/repas-bebe/fr/start/maintenance/).
 :::

@@ -42,7 +42,7 @@ docker compose pull && docker compose up -d
 
 An earlier version may not understand a database that a newer one has changed. You need **both**:
 
-1. the earlier image: set it in `.env`, for example `REPAS_BEBE_IMAGE=ghcr.io/devitek/repas-bebe:1.11.6`;
+1. the earlier image: set it in `.env`, for example `REPAS_BEBE_IMAGE=ghcr.io/devitek/repas-bebe:1.11.7`;
 2. the backup made with that version: [restore it](#restore).
 
 What was recorded since the backup is lost.

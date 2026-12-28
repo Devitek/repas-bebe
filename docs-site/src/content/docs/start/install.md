@@ -27,7 +27,7 @@ docker compose pull && docker compose up -d
 
 :::tip[Pin a version]
 `ghcr.io/devitek/repas-bebe:latest` is the last [release](https://github.com/Devitek/repas-bebe/releases).
-To update deliberately, use a version (for example `ghcr.io/devitek/repas-bebe:1.11.6`) through the
+To update deliberately, use a version (for example `ghcr.io/devitek/repas-bebe:1.11.7`) through the
 `REPAS_BEBE_IMAGE` variable in `.env`. The `main` tag follows development: it may break. Going back
 to an earlier version requires [restoring a backup](/repas-bebe/start/maintenance/).
 :::

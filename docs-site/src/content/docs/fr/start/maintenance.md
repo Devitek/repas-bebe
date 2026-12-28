@@ -45,7 +45,7 @@ docker compose pull && docker compose up -d
 Une version plus ancienne peut ne pas comprendre une base modifiée par une plus récente. Il faut **les
 deux** :
 
-1. l'ancienne image : indique-la dans `.env`, par exemple `REPAS_BEBE_IMAGE=ghcr.io/devitek/repas-bebe:1.11.6` ;
+1. l'ancienne image : indique-la dans `.env`, par exemple `REPAS_BEBE_IMAGE=ghcr.io/devitek/repas-bebe:1.11.7` ;
 2. la sauvegarde faite avec cette version : [restaure-la](#restaurer).
 
 Ce qui a été enregistré depuis la sauvegarde est perdu.
