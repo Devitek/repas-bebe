@@ -147,7 +147,7 @@ export function ShareConsent() {
               <Trans>Utiliser la base partagée</Trans>
             </span>
             <span className="set-row__sub">
-              <Trans>Désactivé : l'app ne contacte jamais le site qui la publie.</Trans>
+              <Trans>Désactivé : l'app ne contacte le site qui la publie que si tu le demandes.</Trans>
             </span>
           </span>
           <span className="switch" aria-hidden="true">
