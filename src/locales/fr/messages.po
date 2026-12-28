@@ -3405,6 +3405,7 @@ msgid "Un repas déjà servi n'est plus dans le placard ; un repas à venir y es
 msgstr "Un repas déjà servi n'est plus dans le placard ; un repas à venir y est encore et sera déduit du compte."
 
 #: src/lib/errors.ts
+#: src/start.ts
 msgid "Une erreur est survenue."
 msgstr "Une erreur est survenue."
 

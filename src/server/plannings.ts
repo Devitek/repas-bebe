@@ -7,6 +7,7 @@ import { ALL_HOME_MASK } from '../lib/planning'
 import { serverI18n } from './i18n-server'
 import { requireChild } from './children-store'
 import { ensurePlannings } from './plannings-store'
+import { UserError } from './errors'
 
 // ---------- Plannings nommés de l'enfant courant ----------
 
@@ -39,10 +40,10 @@ export const savePlanning = createServerFn({ method: 'POST' })
     const i18n = serverI18n()
     const child = await requireChild()
     const name = data.name.trim()
-    if (!name) throw new Error(t(i18n)`Donne un nom au planning.`)
-    if (name.length > 40) throw new Error(t(i18n)`Ce nom est trop long.`)
+    if (!name) throw new UserError(t(i18n)`Donne un nom au planning.`)
+    if (name.length > 40) throw new UserError(t(i18n)`Ce nom est trop long.`)
     if (!Number.isInteger(data.homeMask) || data.homeMask < 0 || data.homeMask > ALL_HOME_MASK) {
-      throw new Error(t(i18n)`Planning invalide`)
+      throw new UserError(t(i18n)`Planning invalide`)
     }
     const { defaultId } = await ensurePlannings(db, child.id, serverI18n())
     let id = data.id
@@ -52,7 +53,7 @@ export const savePlanning = createServerFn({ method: 'POST' })
         .set({ name, homeMask: data.homeMask })
         .where(and(eq(plannings.id, id), eq(plannings.childId, child.id)))
         .returning()
-      if (!updated) throw new Error(t(i18n)`Ce planning n'existe plus.`)
+      if (!updated) throw new UserError(t(i18n)`Ce planning n'existe plus.`)
     } else {
       const [created] = await db.insert(plannings).values({ childId: child.id, name, homeMask: data.homeMask }).returning()
       id = created.id
@@ -70,7 +71,7 @@ export const deletePlanning = createServerFn({ method: 'POST' })
     const i18n = serverI18n()
     const child = await requireChild()
     const { defaultId } = await ensurePlannings(db, child.id, i18n)
-    if (data.id === defaultId) throw new Error(t(i18n)`Le planning par défaut ne peut pas être supprimé.`)
+    if (data.id === defaultId) throw new UserError(t(i18n)`Le planning par défaut ne peut pas être supprimé.`)
     // Les semaines qui le suivaient gardent leurs repas (week_plans.planning_id → null)
     await db.delete(plannings).where(and(eq(plannings.id, data.id), eq(plannings.childId, child.id)))
     return { ok: true }

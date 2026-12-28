@@ -15,6 +15,7 @@ import { serverI18n } from './i18n-server'
 import { requireChild, resolveChild, setChildPrefs, withChildPrefs } from './children-store'
 import { cleanAge, mergeInto, saveChanges } from './products-store'
 import type { ProductChanges } from './products-store'
+import { UserError } from './errors'
 
 async function loadCodeRefs(): Promise<CodeRef[]> {
   return db
@@ -534,10 +535,10 @@ export const rateProduct = createServerFn({ method: 'POST' })
   .validator((data: { productId: number; rating: Rating | null }) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
-    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new Error(t(i18n)`Note inconnue`)
+    if (data.rating !== null && !RATINGS.includes(data.rating)) throw new UserError(t(i18n)`Note inconnue`)
     const child = await requireChild()
     const [plain] = await db.select().from(products).where(eq(products.id, data.productId))
-    if (!plain) throw new Error(t(i18n)`Produit introuvable`)
+    if (!plain) throw new UserError(t(i18n)`Produit introuvable`)
     const [before] = await withChildPrefs(child.id, [plain])
     await setChildPrefs(child.id, data.productId, { rating: data.rating })
     return { previous: before.rating, rating: data.rating }

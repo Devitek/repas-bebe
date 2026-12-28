@@ -7,6 +7,7 @@ import type { Avatar } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { childById, resolveChild } from './children-store'
 import { upcomingMeals } from './meals-store'
+import { UserError } from './errors'
 
 // ---------- Profils enfants ----------
 
@@ -25,9 +26,9 @@ export const getProfileState = createServerFn().handler(async () => {
 function checkProfile(data: { name: string; avatar: string }) {
   const i18n = serverI18n()
   const name = data.name.trim()
-  if (!name) throw new Error(t(i18n)`Indique un prénom (ou un surnom).`)
-  if (name.length > 40) throw new Error(t(i18n)`Ce prénom est trop long.`)
-  if (!(AVATARS as readonly string[]).includes(data.avatar)) throw new Error(t(i18n)`Avatar inconnu`)
+  if (!name) throw new UserError(t(i18n)`Indique un prénom (ou un surnom).`)
+  if (name.length > 40) throw new UserError(t(i18n)`Ce prénom est trop long.`)
+  if (!(AVATARS as readonly string[]).includes(data.avatar)) throw new UserError(t(i18n)`Avatar inconnu`)
   return { name, avatar: data.avatar as Avatar }
 }
 
@@ -42,7 +43,7 @@ export const updateChild = createServerFn({ method: 'POST' })
   .validator((data: { id: number; name: string; avatar: string }) => data)
   .handler(async ({ data }) => {
     const [child] = await db.update(children).set(checkProfile(data)).where(eq(children.id, data.id)).returning()
-    if (!child) throw new Error(t(serverI18n())`Ce profil n'existe plus.`)
+    if (!child) throw new UserError(t(serverI18n())`Ce profil n'existe plus.`)
     return toInfo(child)
   })
 
@@ -55,7 +56,7 @@ export const deleteChild = createServerFn({ method: 'POST' })
   .validator((data: { id: number; today: string; served: { midi: boolean; soir: boolean } }) => data)
   .handler(async ({ data }) => {
     const i18n = serverI18n()
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new Error(t(i18n)`Date invalide`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new UserError(t(i18n)`Date invalide`)
     const child = await childById(data.id)
     if (!child) return { returned: 0 }
     const upcoming = await upcomingMeals(data.today, data.served, data.id)

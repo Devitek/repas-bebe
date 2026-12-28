@@ -9,7 +9,23 @@ description: Variables d'environnement et réglages.
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://repas:repas@localhost:5432/repas_bebe` | Connexion à la base PostgreSQL. |
 | `PORT` | `3000` | Port d'écoute du serveur. |
+| `ALLOWED_HOSTS` | vide | [Noms sous lesquels l'app répond](#noms-autorisés), par exemple `repas.example.com`. Recommandé. |
 | `SHARED_CORRECTIONS_URL` | `https://devitek.github.io/repas-bebe/data/corrections.json` | Adresse de la [base partagée](/repas-bebe/fr/shared-data/), quand elle est activée. Pointe vers ta propre copie pour relire les changements avant de les utiliser. |
+
+### Noms autorisés
+
+Donne à `ALLOWED_HOSTS` le nom que tu tapes dans le navigateur, sans `https://` ni port. Sépare
+plusieurs noms par des virgules : `ALLOWED_HOSTS=repas.example.com,192.168.1.20`. L'app refuse alors les
+requêtes faites sous un autre nom (statut 421). Avec Compose, mets cette ligne dans un fichier `.env` à
+côté de `compose.yaml`.
+
+- Si tu ouvres l'app par son adresse IP ou sur `localhost`, ajoute-les à la liste.
+- Ton reverse proxy doit transmettre le nom d'origine (en-tête `Host`). Caddy et Traefik le font ; avec
+  nginx, ajoute `proxy_set_header Host $host;`.
+- `/api/health` et `/api/ready` répondent toujours, pour les sondes.
+
+Quand la variable est vide, l'app répond sous n'importe quel nom et l'indique dans son journal au
+démarrage.
 
 ## Réglages dans l'app
 

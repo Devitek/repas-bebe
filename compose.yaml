@@ -34,6 +34,9 @@ services:
       - '3000:3000'
     environment:
       DATABASE_URL: postgres://repas:${POSTGRES_PASSWORD:-change-me}@db:5432/repas_bebe
+      # Nom de ton instance (repas.example.com), sans port ; plusieurs noms séparés
+      # par des virgules. Recommandé. Vide : l'app répond sous n'importe quel nom.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
       # Source de la base partagée (utilisée seulement si activée dans l'app)
       # SHARED_CORRECTIONS_URL: https://devitek.github.io/repas-bebe/data/corrections.json
     depends_on:

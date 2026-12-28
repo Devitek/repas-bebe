@@ -16,6 +16,7 @@ import type { Slot } from '../lib/planning'
 import { productsForChild, withChildLock } from './children-store'
 import { addDays, generateWeekPlan, mondayOf, rankAlternatives, suitsAge } from './menu-logic'
 import { ensurePlannings, saveWeekHome, weekHome } from './plannings-store'
+import { UserError } from './errors'
 
 // ---------- Semaines ----------
 
@@ -97,7 +98,7 @@ function dayIndexFrom(weekStart: string, today: string): number {
 // Contexte d'un créneau : menu, plan de la semaine et disponibilités.
 export async function loadEntryContext(conn: Conn, entryId: number, i18n: I18n) {
   const [entry] = await conn.select().from(menuEntries).where(eq(menuEntries.id, entryId))
-  if (!entry) throw new Error(t(i18n)`Créneau introuvable`)
+  if (!entry) throw new UserError(t(i18n)`Créneau introuvable`)
   const [menu] = await conn.select().from(menus).where(eq(menus.id, entry.menuId))
   const entries = await conn
     .select()
@@ -137,8 +138,8 @@ export async function loadEntryContext(conn: Conn, entryId: number, i18n: I18n) 
 // ---------- Actions ----------
 
 /** Le menu a été régénéré par un autre appareil. */
-export function menuGone(i18n: I18n): Error {
-  return new Error(t(i18n)`Ce menu a été remplacé entre-temps : recharge la page.`)
+export function menuGone(i18n: I18n): UserError {
+  return new UserError(t(i18n)`Ce menu a été remplacé entre-temps : recharge la page.`)
 }
 
 /** Une action sur un menu, sous le verrou de son enfant (pas toujours l'enfant courant). */
@@ -161,10 +162,10 @@ async function withEntryLock<T>(
 ): Promise<T> {
   const find = (conn: Conn) => conn.select().from(menuEntries).where(eq(menuEntries.id, entryId))
   const [before] = await find(db)
-  if (!before) throw new Error(t(i18n)`Créneau introuvable`)
+  if (!before) throw new UserError(t(i18n)`Créneau introuvable`)
   return withMenuLock(before.menuId, i18n, async (tx, menu) => {
     const [entry] = await find(tx)
-    if (!entry) throw new Error(t(i18n)`Créneau introuvable`)
+    if (!entry) throw new UserError(t(i18n)`Créneau introuvable`)
     return fn(tx, menu, entry)
   })
 }
@@ -192,14 +193,14 @@ export async function generateWeekMenu(
   ageMonths: number | null,
   i18n: I18n,
 ): Promise<{ menuId: number }> {
-  if (isPastWeek(weekStart)) throw new Error(i18n._(PAST_WEEK))
+  if (isPastWeek(weekStart)) throw new UserError(i18n._(PAST_WEEK))
   return withChildLock(childId, async (tx) => {
     const thisWeek = and(eq(menus.childId, childId), eq(menus.weekStart, weekStart))
     // Un menu validé a déjà décompté le stock : le régénérer créerait un double
     // décompte. On remplace alors pot par pot.
     const [existing] = await tx.select().from(menus).where(thisWeek)
     if (existing?.status === 'validated') {
-      throw new Error(t(i18n)`Le menu de cette semaine est déjà validé : remplace les pots un par un.`)
+      throw new UserError(t(i18n)`Le menu de cette semaine est déjà validé : remplace les pots un par un.`)
     }
 
     // Pots « retirés des menus » : jamais tirés au sort (restent dans Remplacer)
@@ -236,7 +237,7 @@ export async function generateWeekMenu(
 /** Validation : retire du stock tous les pots du menu (rien si c'est déjà fait). */
 export async function validateWeekMenu(menuId: number, i18n: I18n) {
   await withMenuLock(menuId, i18n, async (tx, menu) => {
-    if (isPastWeek(menu.weekStart)) throw new Error(i18n._(PAST_WEEK))
+    if (isPastWeek(menu.weekStart)) throw new UserError(i18n._(PAST_WEEK))
     if (menu.status === 'validated') return
     await tx.update(menus).set({ status: 'validated' }).where(eq(menus.id, menuId))
     const entries = await tx.select().from(menuEntries).where(eq(menuEntries.menuId, menuId))
@@ -254,9 +255,9 @@ export async function validateWeekMenu(menuId: number, i18n: I18n) {
  */
 export async function replaceEntryProduct(entryId: number, productId: number, ageMonths: number | null, i18n: I18n) {
   return withEntryLock(entryId, i18n, async (tx, menu, entry) => {
-    if (isPastWeek(menu.weekStart)) throw new Error(i18n._(PAST_WEEK))
+    if (isPastWeek(menu.weekStart)) throw new UserError(i18n._(PAST_WEEK))
     if (entry.skipReason) {
-      throw new Error(t(i18n)`Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi.`)
+      throw new UserError(t(i18n)`Ce repas est marqué « Pas servi » : indique d'abord qu'il a finalement été servi.`)
     }
     // Déjà en place (double appui)
     if (entry.productId === productId) return { menuId: menu.id }
@@ -269,7 +270,7 @@ export async function replaceEntryProduct(entryId: number, productId: number, ag
       currentId: entry.productId,
       ageMonths,
     }).some((a) => a.product.id === productId)
-    if (!allowed) throw new Error(t(i18n)`Ce pot ne peut pas être servi à ce créneau (ou plus en stock)`)
+    if (!allowed) throw new UserError(t(i18n)`Ce pot ne peut pas être servi à ce créneau (ou plus en stock)`)
 
     if (menu.status === 'validated') {
       await changeStock(tx, [...(entry.productId ? [[entry.productId, 1] as [number, number]] : []), [productId, -1]])
@@ -353,11 +354,11 @@ export async function chooseWeekPlanning(
 ) {
   const { weekStart } = data
   const from = dayIndexFrom(weekStart, data.today)
-  if (from >= 7) throw new Error(i18n._(PAST_WEEK))
+  if (from >= 7) throw new UserError(i18n._(PAST_WEEK))
   await withChildLock(childId, async (tx) => {
     const { list } = await ensurePlannings(tx, childId, i18n)
     const planning = list.find((p) => p.id === data.planningId)
-    if (!planning) throw new Error(t(i18n)`Ce planning n'existe plus.`)
+    if (!planning) throw new UserError(t(i18n)`Ce planning n'existe plus.`)
     const before = (await weekHome(tx, childId, weekStart, i18n)).mask
     const after = applyFrom(before, planning.homeMask, from)
     await saveWeekHome(tx, childId, weekStart, planning.id, after)
@@ -381,8 +382,8 @@ export async function chooseMealHome(
 ) {
   const { weekStart } = data
   const dayIndex = dayIndexFrom(weekStart, data.day)
-  if (dayIndex >= 7 || addDays(weekStart, dayIndex) !== data.day) throw new Error(t(i18n)`Date invalide`)
-  if (data.day < data.today) throw new Error(t(i18n)`Ce repas est passé : il ne peut plus être changé.`)
+  if (dayIndex >= 7 || addDays(weekStart, dayIndex) !== data.day) throw new UserError(t(i18n)`Date invalide`)
+  if (data.day < data.today) throw new UserError(t(i18n)`Ce repas est passé : il ne peut plus être changé.`)
   await withChildLock(childId, async (tx) => {
     const current = await weekHome(tx, childId, weekStart, i18n)
     const after = setHome(current.mask, dayIndex, data.slot, data.home)
@@ -403,11 +404,11 @@ export async function skipMeal(
   data: { reason: SkipReason; note?: string | null; today: string },
   i18n: I18n,
 ) {
-  if (!SKIP_REASONS.includes(data.reason)) throw new Error(t(i18n)`Motif inconnu`)
+  if (!SKIP_REASONS.includes(data.reason)) throw new UserError(t(i18n)`Motif inconnu`)
   const note = data.note?.trim().slice(0, 200) || null
   return withEntryLock(entryId, i18n, async (tx, menu, entry) => {
-    if (entry.day > data.today) throw new Error(t(i18n)`Ce repas n'a pas encore eu lieu.`)
-    if (!entry.productId) throw new Error(t(i18n)`Aucun pot n'était prévu à ce repas.`)
+    if (entry.day > data.today) throw new UserError(t(i18n)`Ce repas n'a pas encore eu lieu.`)
+    if (!entry.productId) throw new UserError(t(i18n)`Aucun pot n'était prévu à ce repas.`)
     if (!entry.skipReason && menu.status === 'validated') await changeStock(tx, [[entry.productId, 1]])
     await tx.update(menuEntries).set({ skipReason: data.reason, skipNote: note }).where(eq(menuEntries.id, entryId))
     return { menuId: menu.id }

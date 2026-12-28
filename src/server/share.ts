@@ -5,6 +5,7 @@ import { sharedSent } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { loadIndex, peekIndex, sharedEnabled } from './shared-store'
 import { comparisonState, computeCorrections, markSent, missingCount, startComparison, unmarkSent } from './share-store'
+import { UserError } from './errors'
 
 // ---------- « Partager mes corrections » (Réglages) ----------
 
@@ -28,7 +29,7 @@ export const startShareComparison = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const i18n = serverI18n()
     if (!(await sharedEnabled()) && !data.download && !peekIndex()) return { needsConsent: true as const }
-    if (!(await loadIndex())) throw new Error(t(i18n)`La base partagée n'a pas pu être téléchargée, réessaie dans un instant.`)
+    if (!(await loadIndex())) throw new UserError(t(i18n)`La base partagée n'a pas pu être téléchargée, réessaie dans un instant.`)
     await startComparison()
     return { needsConsent: false as const, comparison: comparisonState() }
   })

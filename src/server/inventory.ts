@@ -7,6 +7,7 @@ import { menuEntries, menus, products } from '../db/schema'
 import { serverI18n } from './i18n-server'
 import { upcomingMeals } from './meals-store'
 import type { UpcomingMeal } from './meals-store'
+import { UserError } from './errors'
 
 // Inventaire : on compte les pots réellement présents dans le placard.
 //
@@ -30,9 +31,9 @@ export type InventoryInput = {
 // Appelée dans le corps des handlers : les messages sont traduits dans la
 // langue de la requête.
 function validate(i18n: I18n, data: InventoryInput): InventoryInput {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new Error(t(i18n)`Date invalide`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.today)) throw new UserError(t(i18n)`Date invalide`)
   for (const c of data.counts) {
-    if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new Error(t(i18n)`Nombre de pots invalide`)
+    if (!Number.isInteger(c.count) || c.count < 0 || c.count > 9999) throw new UserError(t(i18n)`Nombre de pots invalide`)
   }
   return data
 }
