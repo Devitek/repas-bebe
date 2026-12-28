@@ -58,7 +58,7 @@ export function ShareProgress({
   /** Fiches lues : la liste se prépare. */
   listing: boolean
 }) {
-  const { i18n } = useLingui()
+  const { t, i18n } = useLingui()
   const shown = listing ? total : Math.min(done, total)
   const ratio = total > 0 ? shown / total : 1
   const left = Math.max(0, total - shown)
@@ -77,6 +77,7 @@ export function ShareProgress({
       <div
         className="share-meter"
         role="progressbar"
+        aria-label={t`Codes comparés à Open Food Facts`}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={shown}

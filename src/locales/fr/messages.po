@@ -48,6 +48,10 @@ msgstr "(menu non validé). Il ne demandera pas « Il a aimé ? »."
 msgid "(menu validé). Il ne demandera pas « Il a aimé ? »."
 msgstr "(menu validé). Il ne demandera pas « Il a aimé ? »."
 
+#: src/routes/scan.tsx
+msgid "{added, plural, one {# pot ajouté} other {# pots ajoutés}}"
+msgstr "{added, plural, one {# pot ajouté} other {# pots ajoutés}}"
+
 #: src/routes/index.tsx
 msgid "{adjusted, plural, one {· # ajustement} other {· # ajustements}}"
 msgstr "{adjusted, plural, one {· # ajustement} other {· # ajustements}}"
@@ -230,6 +234,18 @@ msgstr "{invPots, plural, one {# pot déjà compté sur ce téléphone.} other {
 #: src/components/rating/RatingSheet.tsx
 msgid "{kidName} a aimé ?"
 msgstr "{kidName} a aimé ?"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{knownCount, plural, one {# pot compté} other {# pots comptés}}"
+msgstr "{knownCount, plural, one {# pot compté} other {# pots comptés}}"
+
+#: src/routes/scan.tsx
+msgid "{knownName} : {addedText}, {stock} en stock"
+msgstr "{knownName} : {addedText}, {stock} en stock"
+
+#: src/routes/stock_.inventaire.tsx
+msgid "{knownName} : {knownText}"
+msgstr "{knownName} : {knownText}"
 
 #: src/components/scan/ResultCards.tsx
 msgid "{meta} · stock : <0>{stock}</0>"
@@ -1140,6 +1156,10 @@ msgstr "Code-barres voisin de <0>{siblingCode}</0> et nom proche."
 #: src/components/scan/NewCodeForm.tsx
 msgid "Code-barres voisin de <0>{siblingCode}</0>."
 msgstr "Code-barres voisin de <0>{siblingCode}</0>."
+
+#: src/components/share/ShareSteps.tsx
+msgid "Codes comparés à Open Food Facts"
+msgstr "Codes comparés à Open Food Facts"
 
 #: src/routes/produit.$id.tsx
 msgid "Codes-barres"
@@ -2114,6 +2134,14 @@ msgstr "Marque"
 #: src/components/stock/StockRow.tsx
 msgid "Marque inconnue"
 msgstr "Marque inconnue"
+
+#: src/components/menu/MealCell.tsx
+msgid "Marquer « Pas servi » le midi de {day}"
+msgstr "Marquer « Pas servi » le midi de {day}"
+
+#: src/components/menu/MealCell.tsx
+msgid "Marquer « Pas servi » le soir de {day}"
+msgstr "Marquer « Pas servi » le soir de {day}"
 
 #: src/routes/stock.tsx
 msgid "Même marque, nom proche"

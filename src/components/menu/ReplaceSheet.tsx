@@ -92,40 +92,40 @@ export function ReplaceSheet({
   const sepTitle = t`Pas adaptés à ${childName} · ${age}`
 
   const row = ({ available, ...a }: Alternative, suggested: boolean) => (
-    <button
-      type="button"
-      role="listitem"
-      key={a.productId}
-      className={`alt${suggested ? ' alt--suggested' : ''}${a.tooYoung ? ' alt--too-big' : ''}`}
-      disabled={busy}
-      onClick={() => onPick({ ...a, available })}
-    >
-      <Thumb src={a.imageUrl} alt={a.name} size={44} />
-      <span className="alt__body">
-        <span className="alt__top">
-          <span className="alt__name">{a.name}</span>
-          <span className="alt__dispo">
-            <Trans>{available} dispo</Trans>
+    <li key={a.productId}>
+      <button
+        type="button"
+        className={`alt${suggested ? ' alt--suggested' : ''}${a.tooYoung ? ' alt--too-big' : ''}`}
+        disabled={busy}
+        onClick={() => onPick({ ...a, available })}
+      >
+        <Thumb src={a.imageUrl} alt={a.name} size={44} />
+        <span className="alt__body">
+          <span className="alt__top">
+            <span className="alt__name">{a.name}</span>
+            <span className="alt__dispo">
+              <Trans>{available} dispo</Trans>
+            </span>
+          </span>
+          <span className="alt__tags">
+            {suggested && <StatusBadge kind="suggestion" />}
+            <CategoryBadge category={a.category} />
+            <RatingTag rating={a.rating} inMenus={a.inMenus} />
+            {a.notes.map((n, j) => {
+              const note = i18n._(n)
+              // Pot trop grand : la première remarque est « dès N mois »
+              return a.tooYoung && j === 0 ? (
+                <span key={note} className="remark remark--age">
+                  {note}
+                </span>
+              ) : (
+                <RemarkTag key={note}>{note}</RemarkTag>
+              )
+            })}
           </span>
         </span>
-        <span className="alt__tags">
-          {suggested && <StatusBadge kind="suggestion" />}
-          <CategoryBadge category={a.category} />
-          <RatingTag rating={a.rating} inMenus={a.inMenus} />
-          {a.notes.map((n, j) => {
-            const note = i18n._(n)
-            // Pot trop grand : la première remarque est « dès N mois »
-            return a.tooYoung && j === 0 ? (
-              <span key={note} className="remark remark--age">
-                {note}
-              </span>
-            ) : (
-              <RemarkTag key={note}>{note}</RemarkTag>
-            )
-          })}
-        </span>
-      </span>
-    </button>
+      </button>
+    </li>
   )
 
   return (
@@ -199,8 +199,8 @@ export function ReplaceSheet({
         </div>
       )}
       {alts && alts.length > 0 && (
-        <div className="alt-list" role="list">
-          {list.map((a, i) => row(a, i === 0))}
+        <div className="alt-list">
+          <ul className="alt-items">{list.map((a, i) => row(a, i === 0))}</ul>
           {suited.length > VISIBLE && !showAll && (
             <button type="button" className="alt-more" onClick={() => setShowAll(true)}>
               {tooBig.length > 0 ? (
@@ -212,13 +212,17 @@ export function ReplaceSheet({
           )}
           {tooBig.length > 0 && (
             <>
-              <div className="alt-sep" role="presentation">
-                <span className="alt-sep__title">{sepTitle}</span>
+              <div className="alt-sep">
+                <span className="alt-sep__title" id="alt-too-big">
+                  {sepTitle}
+                </span>
                 <span className="alt-sep__help">
                   <Trans>Jamais tirés au sort. Tu peux quand même les choisir ici, ou les autoriser sur leur fiche.</Trans>
                 </span>
               </div>
-              {tooBig.map((a) => row(a, false))}
+              <ul className="alt-items" aria-labelledby="alt-too-big">
+                {tooBig.map((a) => row(a, false))}
+              </ul>
             </>
           )}
         </div>

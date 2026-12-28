@@ -112,7 +112,9 @@
 
 /* ---------- Feuille « Remplacer » ---------- */
 .alt-list { display: flex; flex-direction: column; background: var(--carte); border-radius: var(--r-carte); overflow: hidden; }
+.alt-items { list-style: none; margin: 0; padding: 0; }
 .alt {
+  width: 100%;
   display: flex; gap: 10px; align-items: center;
   min-height: 60px;
   padding: 10px var(--e-3);
@@ -120,7 +122,7 @@
   background: var(--carte); color: var(--texte);
   text-align: left;
 }
-.alt:first-child { border-top: none; }
+.alt-list > .alt-items:first-child > li:first-child > .alt { border-top: none; }
 .alt--suggested { background: var(--suggestion-bg); }
 .alt:disabled { cursor: progress; opacity: .7; }
 @media (hover: hover) { .alt:hover:not(:disabled) { background: var(--ligne-survol); } }
@@ -132,6 +134,8 @@
 /* Pots trop grands pour l'enfant (33a) : atténués, étiquette d'âge */
 .alt--too-big .thumb, .alt--too-big .alt__name { opacity: .6; }
 .remark--age { border-color: var(--alerte-texte); color: var(--alerte-texte); font-weight: 700; }
+/* Contour vers l'intérieur : la liste coupe ce qui dépasse */
+.alt:focus-visible, .alt-more:focus-visible { outline-offset: -2px; }
 .alt-sep {
   display: flex; flex-direction: column; gap: 2px;
   padding: 10px var(--e-3) 8px;

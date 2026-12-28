@@ -157,7 +157,7 @@
 .share-check {
   width: 24px; height: 24px;
   display: grid; place-items: center;
-  border: 2px solid var(--bord); border-radius: 7px;
+  border: 2px solid var(--texte-3); border-radius: 7px;
   background: var(--carte);
 }
 .share-check.is-on { background: var(--texte); border-color: var(--texte); color: var(--blanc); }

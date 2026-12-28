@@ -264,7 +264,7 @@
 .agecheck__box {
   width: 24px; height: 24px; flex: none;
   display: grid; place-items: center;
-  border: 2px solid var(--bord); border-radius: 7px;
+  border: 2px solid var(--texte-3); border-radius: 7px;
   background: var(--carte);
   font-size: var(--fs-14); font-weight: 800;
 }

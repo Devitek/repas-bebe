@@ -129,6 +129,8 @@ function InventoryPage() {
 
   const known = scan?.kind === 'known' ? lines.find((l) => l.productId === scan.productId) : undefined
   const knownName = known?.name
+  const knownCount = known?.count ?? 0
+  const knownText = i18n._(msg({ message: plural(knownCount, { one: '# pot compté', other: '# pots comptés' }) }))
 
   return (
     <div className="inv">
@@ -156,6 +158,10 @@ function InventoryPage() {
 
       <CameraView viewId={VIEW_ID} state={cam} onStart={() => void camera.start()} compact={!!scan} pausedLabel={t`pot compté · image figée`} />
 
+      {/* Lecteurs d'écran : toujours présent, sinon l'annonce peut être manquée */}
+      <p className="sr-only" role="status">
+        {knownName ? t`${knownName} : ${knownText}` : ''}
+      </p>
       <div className="scan__results">
         {scan?.kind === 'loading' && (
           <div className="result-card">
