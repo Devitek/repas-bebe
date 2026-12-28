@@ -12,12 +12,14 @@ export function CategorySelect({
   onChange,
   locked = false,
   modified = false,
+  disabled = false,
   label,
 }: {
   value: Category
   onChange: (c: Category) => void
   locked?: boolean
   modified?: boolean
+  disabled?: boolean
   label?: string
 }) {
   const { t, i18n } = useLingui()
@@ -42,7 +44,7 @@ export function CategorySelect({
         id={id}
         className="catselect__native"
         value={shown}
-        disabled={locked}
+        disabled={locked || disabled}
         onChange={(e) => onChange(e.target.value as Category)}
       >
         {CATEGORY_ORDER.map((c) => (

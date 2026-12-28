@@ -67,6 +67,8 @@ export function NewCodeForm({
   const [category, setCategory] = useState<Category>(
     (shared?.slot ?? guess.slot) === 'soir' ? 'vege' : (shared?.category ?? guess.category),
   )
+  // Le soir impose « végétarien » ; `category` garde le choix du midi
+  const effectiveCategory: Category = slot === 'soir' ? 'vege' : category
   const [units, setUnits] = useState(initialUnits)
   // Âge recommandé : base partagée, sinon Open Food Facts (catégorie ou nom)
   const initialAge = shared?.minAgeMonths ?? off?.minAgeMonths ?? null
@@ -131,7 +133,7 @@ export function NewCodeForm({
                   brand: brand.trim() || undefined,
                   imageUrl: off?.imageUrl ?? undefined,
                   unitSize,
-                  category,
+                  category: effectiveCategory,
                   slot,
                   minAgeMonths: minAge,
                 },
@@ -374,17 +376,14 @@ export function NewCodeForm({
                 options={SLOT_NEW}
                 value={slot}
                 label={t`Créneau`}
-                onChange={(s) => {
-                  setSlot(s)
-                  if (s === 'soir') setCategory('vege')
-                }}
+                onChange={setSlot}
               />
             </div>
             <div className="field">
               <span className="field__label">
                 <Trans>Catégorie</Trans>
               </span>
-              <CategorySelect value={category} onChange={setCategory} locked={slot === 'soir'} />
+              <CategorySelect value={effectiveCategory} onChange={setCategory} locked={slot === 'soir'} />
             </div>
             {showGuess && offAge ? (
               <div className="detect">

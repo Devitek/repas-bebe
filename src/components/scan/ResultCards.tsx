@@ -13,6 +13,8 @@ export function KnownCard({ result }: { result: KnownResult }) {
   const toast = useToast()
   const p = result.product
   const [slot, setSlot] = useState<Slot>(p.slot)
+  // Catégorie du midi : gardée au soir (affiché « végétarien »), pour la
+  // retrouver si on revient sur « Midi »
   const [category, setCategory] = useState<Category>(p.category)
   const [corrected, setCorrected] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -20,12 +22,12 @@ export function KnownCard({ result }: { result: KnownResult }) {
   const save = async (nextSlot: Slot, nextCategory: Category) => {
     const prev = { slot, category }
     setSlot(nextSlot)
-    setCategory(nextSlot === 'soir' ? 'vege' : nextCategory)
+    setCategory(nextCategory)
     setSaving(true)
     try {
       const updated = await updateProduct({ data: { productId: p.id, slot: nextSlot, category: nextCategory } })
       setSlot(updated.slot)
-      setCategory(updated.category)
+      if (updated.slot === 'midi') setCategory(updated.category)
       setCorrected(true)
     } catch {
       setSlot(prev.slot)
@@ -72,8 +74,15 @@ export function KnownCard({ result }: { result: KnownResult }) {
             </span>
           )}
         </div>
-        <Segmented options={SLOT_OPTIONS} value={slot} onChange={(s) => void save(s, category)} label={t`Créneau`} />
-        <CategorySelect value={category} onChange={(c) => void save(slot, c)} locked={slot === 'soir'} />
+        {/* Désactivés pendant l'envoi : deux appuis rapides ne se croisent pas */}
+        <Segmented
+          options={SLOT_OPTIONS}
+          value={slot}
+          onChange={(s) => void save(s, category)}
+          label={t`Créneau`}
+          disabled={saving}
+        />
+        <CategorySelect value={category} onChange={(c) => void save(slot, c)} locked={slot === 'soir'} disabled={saving} />
         {slot === 'soir' && <span className="result-card__help">{t`Pot du soir → toujours végétarien.`}</span>}
       </div>
       <Link to="/produit/$id" params={{ id: String(p.id) }} search={{ from: 'scan' }} className="result-card__link">
