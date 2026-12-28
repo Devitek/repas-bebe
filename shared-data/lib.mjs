@@ -319,17 +319,25 @@ export function lotFromIssue(body) {
   return part ? parseLot(part.slice(part.indexOf('\n') + 1).trim()) : null
 }
 
+/**
+ * Texte proposé par un inconnu, montré comme du code : GitHub n'y interprète ni
+ * mention, ni mot-clé (« Closes #12 »), ni image, ni lien.
+ */
+const code = (text) => `\`${String(text).replace(/`/g, "'").replace(/\s+/g, ' ').trim()}\``
+/** Le même dans un tableau, où une barre verticale couperait la cellule, même dans du code. */
+const cell = (text) => code(text).replace(/\\*\|/g, '\\|')
+
 /** Rapport d'un lot en Markdown (corps de la PR). */
 export function lotReport(report) {
   const lines = []
   const list = (title, items) => {
-    if (items.length) lines.push(`**${title}** (${items.length}) : ${items.join(' · ')}`, '')
+    if (items.length) lines.push(`**${title}** (${items.length}) : ${items.map(code).join(' · ')}`, '')
   }
   list('Ajoutés', report.added)
   list('Confirmés', report.confirmed)
   if (report.completed.length) {
     lines.push(`**Complétés** (${report.completed.length}) : valeurs ajoutées à des produits déjà présents, à vérifier.`, '')
-    for (const c of report.completed) lines.push(`- ${c}`)
+    for (const c of report.completed) lines.push(`- ${code(c)}`)
     lines.push('')
   }
   if (report.conflicts.length) {
@@ -339,7 +347,10 @@ export function lotReport(report) {
     )
     lines.push('| Produit | Champ | Base | Proposé |', '| --- | --- | --- | --- |')
     for (const c of report.conflicts) {
-      for (const f of c.conflicts) lines.push(`| ${c.label} | ${f.field} | ${JSON.stringify(f.current)} | ${JSON.stringify(f.proposed)} |`)
+      for (const f of c.conflicts) {
+        const cells = [c.label, f.field, JSON.stringify(f.current), JSON.stringify(f.proposed)]
+        lines.push(`| ${cells.map(cell).join(' | ')} |`)
+      }
     }
     lines.push('')
   }

@@ -1,0 +1,41 @@
+name: Shared corrections merged
+
+# Suite de shared-data.yml : quand un mainteneur fusionne la PR d'une correction,
+# remercie le contributeur et ferme l'issue. La fusion publie le site (docs.yml).
+#
+# Les autres PR fermées apparaissent comme « skipped » : c'est normal.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  thank:
+    # Seulement une PR fusionnée, préparée par l'action dans ce dépôt : une PR
+    # venue d'un fork peut porter n'importe quel nom de branche
+    if: >-
+      github.event.pull_request.merged == true
+      && startsWith(github.event.pull_request.head.ref, 'shared-data/issue-')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Thank the contributor and close the issue
+        run: |
+          issue="${BRANCH//[^0-9]/}"
+          author=$(gh api "repos/$REPO/issues/$issue" -q .user.login)
+          {
+            echo "Merci @$author ! La correction est intégrée à la base partagée (#$PR). / Thanks! The correction is now in the shared database."
+            echo
+            echo "Le site sera à jour dans quelques minutes : https://devitek.github.io/repas-bebe/shared-data/explore/ . Les apps qui utilisent la base partagée la récupèrent sous 24 h. / The site will be up to date in a few minutes; apps that use the shared database get it within 24 hours."
+          } > "$RUNNER_TEMP/thanks.md"
+          gh issue comment "$issue" --repo "$REPO" --body-file "$RUNNER_TEMP/thanks.md"
+          gh issue close "$issue" --repo "$REPO" --reason completed
