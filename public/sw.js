@@ -8,7 +8,7 @@
 // - Icônes, manifeste, polices : copie locale, rafraîchie en arrière-plan.
 // - Écritures (POST) et /api/ : jamais interceptées.
 
-const VERSION = 'v3'
+const VERSION = 'v4'
 const PAGES = `rb-pages-${VERSION}`
 const ASSETS = `rb-assets-${VERSION}`
 const MAX_ASSETS = 150
@@ -37,9 +37,12 @@ async function precache() {
   const assets = await caches.open(ASSETS)
   await assets.addAll([OFFLINE_PAGE, '/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon-32.png'])
   try {
+    const pages = await caches.open(PAGES)
     const res = await fetch('/', { credentials: 'same-origin' })
     if (!res.ok) return
-    await (await caches.open(PAGES)).put('/', res.clone())
+    // Redirigé (plusieurs enfants, aucun choisi) : le navigateur refuserait
+    // d'ouvrir cette copie ; on garde quand même les fichiers de la page
+    if (!res.redirected) await pages.put('/', res.clone())
     const html = await res.text()
     const urls = [...html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map((m) => m[1])
     await assets.addAll([...new Set(urls)])
@@ -61,7 +64,7 @@ self.addEventListener('message', (event) => {
         // efface ce cache et une réponse tardive ne revient pas dans le nouveau
         const cache = await caches.open(PAGES)
         const res = await fetch(data.path, { credentials: 'same-origin', headers: { accept: 'text/html' } })
-        if (res.ok && (res.headers.get('content-type') ?? '').includes('text/html')) {
+        if (res.ok && !res.redirected && (res.headers.get('content-type') ?? '').includes('text/html')) {
           await cache.put(data.path, res)
         }
       } catch {
