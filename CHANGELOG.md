@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.2](https://github.com/Devitek/repas-bebe/compare/v1.11.1...v1.11.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* résister aux coupures de la base de données ([#72](https://github.com/Devitek/repas-bebe/issues/72)) ([ef6f297](https://github.com/Devitek/repas-bebe/commit/ef6f297f974877ebe2f2d49d6894b67a556abb67))
+
 ## [1.11.1](https://github.com/Devitek/repas-bebe/compare/v1.11.0...v1.11.1) (2026-12-13)
 
 
