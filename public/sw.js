@@ -57,9 +57,12 @@ self.addEventListener('message', (event) => {
   event.waitUntil(
     (async () => {
       try {
+        // Cache ouvert avant la requête : si l'enfant change entre-temps, l'app
+        // efface ce cache et une réponse tardive ne revient pas dans le nouveau
+        const cache = await caches.open(PAGES)
         const res = await fetch(data.path, { credentials: 'same-origin', headers: { accept: 'text/html' } })
         if (res.ok && (res.headers.get('content-type') ?? '').includes('text/html')) {
-          await (await caches.open(PAGES)).put(data.path, res)
+          await cache.put(data.path, res)
         }
       } catch {
         // hors ligne : rien à copier
@@ -102,6 +105,7 @@ async function page(req, url) {
 }
 
 async function networkFirst(req, key) {
+  // À ouvrir avant la requête (voir le message « cache-page »)
   const cache = await caches.open(PAGES)
   const network = fetch(req)
     .then(async (res) => {

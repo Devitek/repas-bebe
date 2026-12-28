@@ -9,8 +9,27 @@ export function registerServiceWorker() {
   })
 }
 
-// Après une navigation interne, demande au service worker de garder une copie
-// de la page (le chargement initial, lui, est copié au passage).
+/** Demande au service worker de garder une copie de cette page. */
+export function cachePageForOffline(path: string) {
+  if (!navigator.onLine) return
+  navigator.serviceWorker?.controller?.postMessage({ type: 'cache-page', path })
+}
+
+/**
+ * Efface les copies de pages et de lectures : elles sont rangées par adresse,
+ * sans dire pour quel enfant elles ont été faites. À appeler quand il change.
+ */
+export async function clearOfflinePages() {
+  if (typeof caches === 'undefined') return
+  try {
+    for (const key of await caches.keys()) if (key.startsWith('rb-pages-')) await caches.delete(key)
+  } catch {
+    // un échec ne doit pas empêcher de changer d'enfant
+  }
+}
+
+// Après une navigation interne, garde une copie de la page (le chargement
+// initial, lui, est copié au passage).
 export function useCachePageForOffline(path: string) {
   const first = useRef(true)
   useEffect(() => {
@@ -18,8 +37,7 @@ export function useCachePageForOffline(path: string) {
       first.current = false
       return
     }
-    if (!navigator.onLine) return
-    navigator.serviceWorker?.controller?.postMessage({ type: 'cache-page', path })
+    cachePageForOffline(path)
   }, [path])
 }
 
