@@ -1,6 +1,10 @@
 /* Repas Bébé — design tokens (direction 1a « Crème & corail »)
    Import once at app root: import './tokens.css' */
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+/* Polices servies par l'app, jamais par un tiers (page Confidentialité).
+   JetBrains Mono (codes-barres, petites valeurs) : caractères latins seulement. */
+@import '@fontsource-variable/figtree';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
 
 :root {
   /* Surfaces */
@@ -43,7 +47,7 @@
   --soir-bg: #e4e6f6;        --soir: #33407f;
 
   /* Type */
-  --font: 'Figtree', system-ui, sans-serif;
+  --font: 'Figtree Variable', system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, monospace;
   --t-ecran: 800 24px/1.15 var(--font);    /* screen title (desktop 26px) */
   --t-titre: 800 22px/1.15 var(--font);    /* menu header title */
