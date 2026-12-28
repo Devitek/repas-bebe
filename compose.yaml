@@ -42,6 +42,8 @@ services:
       # Nom de ton instance (repas.example.com), sans port ; plusieurs noms séparés
       # par des virgules. Recommandé. Vide : l'app répond sous n'importe quel nom.
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      # Fuseau horaire du foyer (Europe/Paris) : il décide quand une semaine commence
+      TZ: ${TZ:-UTC}
       # Source de la base partagée (utilisée seulement si activée dans l'app)
       # SHARED_CORRECTIONS_URL: https://devitek.github.io/repas-bebe/data/corrections.json
     depends_on:

@@ -32,7 +32,7 @@ français et en anglais.
 
 ## Installation
 
-Avec Docker Compose : une base PostgreSQL, les migrations, et l'app sur le port 3000.
+Avec Docker Compose : une base PostgreSQL, les migrations, et l'app sur <http://localhost:3000>.
 
 ```sh
 curl -O https://raw.githubusercontent.com/Devitek/repas-bebe/main/compose.yaml
@@ -44,8 +44,10 @@ Sers-la en HTTPS derrière un reverse proxy : les navigateurs n'autorisent la ca
 sur téléphone et le mode hors ligne que sur des pages sécurisées. L'app n'a pas de connexion ;
 garde-la sur le réseau de la maison ou derrière un proxy qui en ajoute une.
 
-L'installation avec Node.js et ta propre base, les sondes de santé et les détails de l'image sont dans
-le [guide d'installation](https://devitek.github.io/repas-bebe/fr/start/install/).
+L'installation avec Node.js et ta propre base, l'accès depuis une autre machine, les sondes de santé et
+les détails de l'image sont dans le
+[guide d'installation](https://devitek.github.io/repas-bebe/fr/start/install/). Avant chaque mise à jour,
+[sauvegarde la base](https://devitek.github.io/repas-bebe/fr/start/maintenance/).
 
 ## Utilisation
 
@@ -71,6 +73,8 @@ hors ligne.
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://repas:repas@localhost:5432/repas_bebe` | Connexion à la base PostgreSQL. |
 | `PORT` | `3000` | Port d'écoute du serveur. |
+| `ALLOWED_HOSTS` | vide | Noms sous lesquels l'app répond, par exemple `repas.example.com`. Recommandé. |
+| `TZ` | `UTC` avec Docker | Fuseau horaire du foyer : il décide quand une semaine commence. |
 | `SHARED_CORRECTIONS_URL` | `https://devitek.github.io/repas-bebe/data/corrections.json` | Base partagée, utilisée seulement si elle est activée dans l'app. |
 
 ## Base partagée
@@ -78,7 +82,7 @@ hors ligne.
 Open Food Facts se trompe souvent sur les petits pots : un nom manquant, un pack vu comme un seul pot.
 Une [base de corrections](https://devitek.github.io/repas-bebe/fr/shared-data/) facultative, tenue par
 la communauté, corrige ça. Elle est désactivée par défaut ; tant qu'elle l'est, ton serveur ne la
-contacte jamais. Propose une correction depuis une fiche produit (« Proposer une correction ») ou avec
+contacte que si tu demandes à comparer tes propres corrections. Propose une correction depuis une fiche produit (« Proposer une correction ») ou avec
 le [formulaire de correction](https://github.com/Devitek/repas-bebe/issues/new?template=correction.yml).
 
 ## Documentation

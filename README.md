@@ -31,7 +31,7 @@ own server, with no account and no tracking. The interface and the
 
 ## Installation
 
-With Docker Compose: a PostgreSQL database, the migrations, and the app on port 3000.
+With Docker Compose: a PostgreSQL database, the migrations, and the app on <http://localhost:3000>.
 
 ```sh
 curl -O https://raw.githubusercontent.com/Devitek/repas-bebe/main/compose.yaml
@@ -43,25 +43,26 @@ Serve it over HTTPS behind a reverse proxy: browsers only allow the camera, the 
 and offline mode on secure pages. The app has no login; keep it on your home network or behind a
 proxy that adds one.
 
-Running it with Node.js and your own PostgreSQL, the health checks and the image details are in the
-[installation guide](https://devitek.github.io/repas-bebe/start/install/).
+Running it with Node.js and your own PostgreSQL, access from another machine, the health checks and the image
+details are in the [installation guide](https://devitek.github.io/repas-bebe/start/install/). Before each update,
+[back up the database](https://devitek.github.io/repas-bebe/start/maintenance/).
 
 ## Usage
 
-**Scan**: Scanner tab, point the camera at a barcode. Known jars go into the stock; unknown ones are
+**Scan**: Scan tab, point the camera at a barcode. Known jars go into the stock; unknown ones are
 filled in from Open Food Facts. Packs count all their jars.
 
-**Plan**: Menu tab, « Générer le menu ». Replace any jar in one tap, then « Valider » takes the jars
+**Plan**: Menu tab, “Generate the menu”. Replace any jar in one tap, then “Confirm” takes the jars
 out of the stock.
 
-**Check**: Stock tab, « Inventaire » to scan the whole cupboard and fix the differences.
+**Check**: Stock tab, “Inventory” to scan the whole cupboard and fix the differences.
 
 **Rate**: tell what the baby loved or disliked; favourites come back more often.
 
 **Several children**: one profile each, with their own menus and ratings, and a shared stock. The
 photo and date of birth stay on the phone.
 
-Install it on the phone from the browser menu (« Installer l'application ») to use it offline.
+Install it on the phone from the browser menu (“Install app”) to use it offline.
 
 ## Configuration
 
@@ -69,14 +70,17 @@ Install it on the phone from the browser menu (« Installer l'application ») to
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://repas:repas@localhost:5432/repas_bebe` | PostgreSQL connection string. |
 | `PORT` | `3000` | Port the server listens on. |
+| `ALLOWED_HOSTS` | empty | Names the app answers to, for example `repas.example.com`. Recommended. |
+| `TZ` | `UTC` in Docker | Time zone of the household: it decides when a week starts. |
 | `SHARED_CORRECTIONS_URL` | `https://devitek.github.io/repas-bebe/data/corrections.json` | Shared corrections, used only when enabled in the app. |
 
 ## Shared corrections
 
 Open Food Facts often gets baby food wrong: a missing name, a pack seen as one jar. An optional,
 community-maintained [corrections database](https://devitek.github.io/repas-bebe/shared-data/) fixes
-that. It is off by default; while it is off, your server never contacts it. Suggest a fix from a
-product page (« Proposer une correction ») or with the
+that. It is off by default; while it is off, your server only contacts it if you ask to compare
+your own corrections. Suggest a fix from a
+product page (“Suggest a correction”) or with the
 [correction form](https://github.com/Devitek/repas-bebe/issues/new?template=correction.yml).
 
 ## Documentation
