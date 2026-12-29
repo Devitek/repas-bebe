@@ -30,6 +30,28 @@
     {
       "codes": [
         {
+          "code": "3041091677563",
+          "units": 2
+        }
+      ],
+      "name": "Epinard, semoule et merlu blanc",
+      "brand": "Blédina",
+      "unitSize": "200 g",
+      "minAgeMonths": 6,
+      "confirmations": 1,
+      "off": {
+        "name": "Epinard semoule merlu blanc",
+        "brand": null,
+        "unitSize": null,
+        "minAgeMonths": null,
+        "units": {
+          "3041091677563": 1
+        }
+      }
+    },
+    {
+      "codes": [
+        {
           "code": "3041091677662",
           "units": 2
         }
@@ -50,6 +72,23 @@
       ],
       "confirmations": 1,
       "off": {}
+    },
+    {
+      "codes": [
+        {
+          "code": "3041091677693",
+          "units": 1
+        }
+      ],
+      "name": "Légumes verts et poulet",
+      "unitSize": "200 g",
+      "minAgeMonths": 6,
+      "confirmations": 1,
+      "off": {
+        "name": "Légumes verts Poulet",
+        "unitSize": null,
+        "minAgeMonths": null
+      }
     },
     {
       "codes": [
@@ -315,7 +354,7 @@
       "category": "vege",
       "slot": "soir",
       "unitSize": "200 g",
-      "confirmations": 1,
+      "confirmations": 2,
       "off": {
         "name": "200G Petit Pot Bebe Menu Soir petits pois mais riz",
         "category": "vege",
@@ -421,6 +460,39 @@
     {
       "codes": [
         {
+          "code": "3288131510361",
+          "units": 2
+        }
+      ],
+      "name": "Maïs doux, patate douce et quinoa",
+      "unitSize": "200 g",
+      "minAgeMonths": 8,
+      "confirmations": 1,
+      "off": {
+        "name": "Maïs doux d’aquitaine patate douce quinoa",
+        "unitSize": null,
+        "minAgeMonths": null,
+        "units": {
+          "3288131510361": 1
+        }
+      }
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131510507",
+          "units": 2
+        }
+      ],
+      "name": "Pots pomme de terre, Petits Pois & Jambon",
+      "confirmations": 1,
+      "off": {
+        "name": "Petits Pots Pomme deTerre, Petits Pois & Jambon de France"
+      }
+    },
+    {
+      "codes": [
+        {
           "code": "3288131510590",
           "units": 2
         }
@@ -446,6 +518,23 @@
       "slot": "soir",
       "confirmations": 1,
       "off": {
+        "category": "vege",
+        "slot": "midi"
+      }
+    },
+    {
+      "codes": [
+        {
+          "code": "3288131520872",
+          "units": 2
+        }
+      ],
+      "name": "Patate douce, légumes du soleil et riz",
+      "category": "vege",
+      "slot": "soir",
+      "confirmations": 1,
+      "off": {
+        "name": "Patate Douce et Légumes du Soleil",
         "category": "vege",
         "slot": "midi"
       }
@@ -534,12 +623,67 @@
     {
       "codes": [
         {
+          "code": "4062300260023",
+          "units": 1
+        }
+      ],
+      "category": "boeuf",
+      "minAgeMonths": 12,
+      "confirmations": 1,
+      "off": {
+        "category": "vege",
+        "minAgeMonths": null
+      }
+    },
+    {
+      "codes": [
+        {
           "code": "4062300445000",
           "units": 2
         }
       ],
       "confirmations": 1,
       "off": {}
+    },
+    {
+      "codes": [
+        {
+          "code": "4062300445017",
+          "units": 2
+        }
+      ],
+      "name": "Poêlée de carottes riz et veau",
+      "unitSize": "190 g",
+      "minAgeMonths": 6,
+      "confirmations": 1,
+      "off": {
+        "name": "Petits mijotés",
+        "unitSize": null,
+        "minAgeMonths": null,
+        "units": {
+          "4062300445017": 1
+        }
+      }
+    },
+    {
+      "codes": [
+        {
+          "code": "4062300445376",
+          "units": 2
+        }
+      ],
+      "name": "Semoule aux poulet",
+      "brand": "HiPP",
+      "unitSize": "190 g",
+      "confirmations": 1,
+      "off": {
+        "name": "Hipp Semoule aux poulet",
+        "brand": null,
+        "unitSize": null,
+        "units": {
+          "4062300445376": 1
+        }
+      }
     },
     {
       "codes": [
