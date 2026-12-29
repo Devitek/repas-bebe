@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+# Correctif de sécurité que Dependabot ne peut pas faire seul : @esbuild-kit,
+# abandonné, bloque une vieille version. À retirer quand drizzle-kit s'en passera.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.4
